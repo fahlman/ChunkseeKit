@@ -161,7 +161,7 @@ public struct ChunkSection: Sendable {
     public var hasPerBlockBiomes: Bool { biomes?.hasPerBlockBiomes == true }
 
     init(_ nbt: NBT) throws {
-        guard let y = nbt["Y"]?.compoundByte else { throw ChunkError.missingField("sections[].Y") }
+        guard let y = nbt["Y"]?.int else { throw ChunkError.missingField("sections[].Y") }
         self.y = Int(y)
 
         if let states = nbt["block_states"], let palette = states["palette"]?.list {
