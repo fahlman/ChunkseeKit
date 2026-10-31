@@ -49,7 +49,7 @@ extension NBT {
         case .int(let value): Int64(value)
         case .long(let value): value
         case .float(let value): Self.javaLong(Double(value))
-        case .double(let value): Self.javaLong(value.rounded(.down))
+        case .double(let value): Self.javaLong(value)
         default: nil
         }
     }
