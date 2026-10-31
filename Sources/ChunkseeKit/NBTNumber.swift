@@ -55,7 +55,7 @@ extension NBT {
     }
 
     /// CompoundTag.getBoolean tests the converted byte, not the original number.
-    var compoundBoolean: Bool? { compoundByte.map { $0 != 0 } }
+    var compoundBoolean: Bool? { compoundInt.map { $0 != 0 } }
 
     private static func javaInt(_ value: Double) -> Int32 {
         if value.isNaN { return 0 }
