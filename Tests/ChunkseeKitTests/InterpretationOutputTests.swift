@@ -6,7 +6,7 @@ import Testing
 /// These fixture outputs are the persisted reader contract, not a second implementation.
 /// A changed output requires a new reviewed contract and baseline; retain earlier entries.
 /// Unexercised behavior still needs review of the owning interpretation version.
-@Suite struct InterpretationOutputTests {
+@Suite(.serialized) struct InterpretationOutputTests {
     // Freeze the complete published contract rather than looking up today's generated constants.
     // A generated/dependent identity change needs a new baseline, not a copied reader counter.
     private let terrain1 = InterpretationVersion(domain: "terrain", revision: 1,
@@ -219,6 +219,7 @@ import Testing
             ])
             #expect(input.serialized() == bytes)
         }
+        print("NUMERIC_TERRAIN_ROWS " + String(decoding: try JSONEncoder().encode(rows), as: UTF8.self))
         #expect(rows.count == 434)
         try check(rows, version: Chunk.interpretationVersion,
                   baselines: [terrain2: "ffef99876ac54f98aef4107fa75bbb9963fc79e95379962d0fcbc2faa7f78e84"])
@@ -283,6 +284,7 @@ import Testing
             ])
             #expect((chunk?.blockDeposits.count ?? 0) <= 1)
         }
+        print("NUMERIC_REGION_ROWS " + String(decoding: try JSONEncoder().encode(rows), as: UTF8.self))
         #expect(rows.count == 435)
         try check(rows, version: RegionFacts.interpretationVersion,
                   baselines: [regionFacts30: "bcfe02de242dd9693b9846f1d226df840ab1b9a93225bdd767dea5fce2d9e321"])
