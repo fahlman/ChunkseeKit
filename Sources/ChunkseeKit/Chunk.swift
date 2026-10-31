@@ -325,7 +325,7 @@ public struct Chunk: Sendable {
         guard nbt["Level"]?["Sections"] == nil else {
             throw ChunkError.unsupportedLegacyFormat(dataVersion: dataVersion)
         }
-        guard let x = nbt["xPos"]?.compoundInt, let z = nbt["zPos"]?.compoundInt else {
+        guard let x = nbt["xPos"]?.int, let z = nbt["zPos"]?.int else {
             throw ChunkError.missingField("xPos/zPos")
         }
         self.dataVersion = dataVersion
