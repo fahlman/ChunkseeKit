@@ -335,7 +335,7 @@ public struct Chunk: Sendable {
         self.lastUpdate = (nbt["LastUpdate"]?.compoundLong).map(Int.init)
         self.inhabitedTime = input.inhabitedTime
         self.sections = try (nbt["sections"]?.list ?? []).map(ChunkSection.init).sorted { $0.y < $1.y }
-        self.minSectionY = nbt["yPos"]?.int ?? sections.first?.y ?? 0
+        self.minSectionY = (nbt["yPos"]?.compoundInt).map(Int.init) ?? sections.first?.y ?? 0
         self.nbt = nbt
         self.blockEntities = input.blockEntities
         self.structureStartsNBT = input.structureStarts
