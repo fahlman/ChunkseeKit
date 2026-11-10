@@ -9,7 +9,7 @@ struct SavedChunkFields: Sendable {
     let structureStarts: NBT?
 
     init(_ nbt: NBT) {
-        dataVersion = nbt["DataVersion"]?.int
+        dataVersion = (nbt["DataVersion"]?.compoundInt).map(Int.init)
         let rootBlocks = nbt["block_entities"]
         blockEntities = rootBlocks?.list ?? nbt["Level"]?["TileEntities"]?.list ?? []
         // Containers historically use presence fallback; signs and spawners use list fallback.
