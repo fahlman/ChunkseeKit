@@ -67,7 +67,7 @@ enum EntityHealth {
             // The save stores size minus one. ValueInput narrows to a Java int before
             // adding one (including overflow); setSize clamps before setting health.
             // Cube mobs do this before loading attributes, so an explicit saved base wins.
-            let size = (nbt["Size"]?.javaInt ?? 0) &+ 1
+            let size = (nbt["Size"]?.int ?? 0) &+ 1
             let clamped = min(GeneratedHealthDefaults.maximumCubeSize,
                               max(GeneratedHealthDefaults.minimumCubeSize, Int(size)))
             return GeneratedHealthDefaults.cubeBases[kind][clamped - GeneratedHealthDefaults.minimumCubeSize]
