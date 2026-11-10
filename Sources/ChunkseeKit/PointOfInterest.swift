@@ -28,7 +28,7 @@ public struct PointOfInterest: Sendable, Equatable, Codable {
             return (section["Records"]?.list ?? []).compactMap { record in
                 guard let type = record["type"]?.string, let pos = record["pos"]?.blockPosition else { return nil }
                 return PointOfInterest(type: type, x: pos.x, y: pos.y, z: pos.z,
-                                       freeTickets: record["free_tickets"]?.int ?? 0)
+                                       freeTickets: (record["free_tickets"]?.compoundInt).map(Int.init) ?? 0)
             }
         }
     }
