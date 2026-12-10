@@ -131,6 +131,15 @@ enum SaveDataUpgrade {
             blockEntity = blockEntity.filter { version >= GeneratedSaveRenames.blockEntityIntroductions[$0.key, default: -1] }
         }
 
+        /// NamespacedSchema.ensureNamespaced, which the data fixer applies to every namespaced string it
+        /// reads. Since 26.4 it is textual: a string that is not a valid identifier still gains the
+        /// namespace. Java indexes UTF-16 units; `:` is ASCII, so its UTF-8 position agrees.
+        static func ensureNamespaced(_ name: String) -> String {
+            if name == "DUMMY" { return name }
+            guard let colon = name.utf8.firstIndex(of: 58) else { return "minecraft:" + name }
+            return colon == name.utf8.startIndex ? "minecraft" + name : name
+        }
+
         private static func append(_ changes: [String: String], to names: inout [String: String]) {
             // Apply each step simultaneously: A->B and B->C in one step must leave A as B.
             // Only a later step may take an earlier result further along the chain.
@@ -142,7 +151,7 @@ enum SaveDataUpgrade {
 
         func renamed(_ value: NBT, kind: Kind, namespaced: Bool = true) -> NBT {
             guard let raw = value.string else { return value }
-            let key = namespaced ? Identifier(raw)?.description ?? raw : raw
+            let key = namespaced ? Self.ensureNamespaced(raw) : raw
             let changed: String?
             switch kind {
             case .block: changed = block[key]
@@ -164,7 +173,7 @@ enum SaveDataUpgrade {
             for step in attributeSteps {
                 if let changed = step.changes[name] { name = changed }
                 if !step.prefixes.isEmpty {
-                    let lookup = Identifier(name)?.description ?? name
+                    let lookup = Self.ensureNamespaced(name)
                     if let prefix = step.prefixes.first(where: { lookup.hasPrefix($0.from) }) {
                         name = prefix.to + lookup.dropFirst(prefix.from.count)
                     }
@@ -179,7 +188,7 @@ enum SaveDataUpgrade {
                 value = .string(GeneratedSaveRenames.numericItems[number] ?? GeneratedSaveRenames.numericItemFallback)
             }
             guard flattensItems, let raw = value.string else { return renamed(value, kind: .item) }
-            let identifier = Identifier(raw)?.description ?? raw
+            let identifier = Self.ensureNamespaced(raw)
             let before = itemBeforeFlattening[identifier] ?? identifier
             let variants = GeneratedSaveRenames.itemNames[before]
             let savedDamage = Self.damage(fields["Damage"])
