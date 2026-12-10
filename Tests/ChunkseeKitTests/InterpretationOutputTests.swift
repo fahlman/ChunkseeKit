@@ -183,7 +183,8 @@ import Testing
         }
         try check(outputs, version: MonsterSpawnLight.interpretationVersion,
                   baselines: [light1: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb",
-                              light1Terrain2: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb"],
+                              light1Terrain2: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb",
+                              light1Terrain3: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb"],
                   propertyListBaselines: [light1Terrain2: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da",
                                           light1Terrain3: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da"])
     }
@@ -292,7 +293,8 @@ import Testing
         }
         #expect(rows.count == 434)
         try check(rows, version: Chunk.interpretationVersion,
-                  baselines: [terrain2: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409"],
+                  baselines: [terrain2: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409",
+                              terrain3: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409"],
                   propertyListBaselines: [terrain2: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c",
                                           terrain3: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c"])
     }
@@ -320,7 +322,8 @@ import Testing
         }
         #expect(rows.count == 1736)
         try check(rows, version: MonsterSpawnLight.interpretationVersion,
-                  baselines: [light1Terrain2: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8"],
+                  baselines: [light1Terrain2: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8",
+                              light1Terrain3: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8"],
                   propertyListBaselines: [light1Terrain2: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7",
                                           light1Terrain3: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7"])
     }

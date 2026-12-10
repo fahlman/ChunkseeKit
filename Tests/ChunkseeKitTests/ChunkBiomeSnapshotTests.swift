@@ -163,6 +163,14 @@ import Testing
         #expect(try Chunk(nbt: both).section(atBlockY: 0)?.hasPerBlockBiomes == true)
     }
 
+    /// Clients of the published test support may hold the helper as a function value.
+    @Test func publishedChunkHelperKeepsItsDeclaration() throws {
+        let make: (Int, Int, Int, [NBT], [String: NBT]) -> NBT = Fixtures.chunk(x:z:dataVersion:sections:extra:)
+        let chunk = try #require(make(2, 3, 5119, [], [:]).compound)
+        #expect(chunk["status"] == .string("minecraft:full") && chunk["Status"] == nil)
+        #expect(chunk["xPos"] == .int(2) && chunk["zPos"] == .int(3))
+    }
+
     @Test func packedBiomeDataDecidesWhateverTheSpelling() throws {
         let air: [NBT] = [.compound(["Name": .string("minecraft:air")])]
         let biomes = ["minecraft:plains", "minecraft:desert"]
