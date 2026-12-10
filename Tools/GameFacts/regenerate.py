@@ -741,7 +741,7 @@ def generated_sources(facts, entities):
             raise ValueError("Unsupported dye identifier")
         parts = dye["name"].split("_")
         cases[dye["id"]] = parts[0] + "".join(part.title() for part in parts[1:])
-    dye_source = notice + "// Source: net.minecraft.world.item.DyeColor getId/getSerializedName/getTextureDiffuseColor.\n"
+    dye_source = notice + "// Source: net.minecraft.world.item.DyeColor getId/getSerializedName; CommonColors.TEXTURE_TINT_COLORS.\n"
     dye_source += "/// The game's saved dye identities. Display names stay client-owned.\n"
     dye_source += "public enum DyeColor: String, CaseIterable, Sendable, Hashable {\n"
     dye_source += "".join(f"    case {cases[d['id']]} = {quoted(d['name'])}\n" for d in dyes)

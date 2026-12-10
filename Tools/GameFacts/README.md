@@ -222,8 +222,8 @@ Sources and interpretation:
   records only these code facts. Dimension and biome contents are always read at runtime.
   `MobSpawnSettingsModifier.overlay` establishes replacement of named categories, including
   empty ones, and inheritance of unmentioned categories; it is not a list append operation.
-- `DyeColor.getId`, `getSerializedName` and `getTextureDiffuseColor` supply dye identities and
-  the texture multiplier used by banners/shields, collars and sheep.
+- `DyeColor.getId` and `getSerializedName` supply dye identities. `CommonColors.TEXTURE_TINT_COLORS`
+  supplies the texture multiplier that banners/shields, collars and sheep pick by dye color.
 - Axolotl, Parrot and Llama `Variant`, and equine `Variant`, supply `getId`/`getSerializedName`.
   Equine `Markings` has no serialized name; its enum symbols supply engine keys. `NONE` is
   represented by absent markings. Horse's saved integer packs coat and markings into bytes.
@@ -327,7 +327,10 @@ Sources and interpretation:
   Every possible state is sampled. Properties are removed from each result only when all
   registered combinations prove them irrelevant; this keeps unrelated saved errors independent.
   The shared generated block defaults supply omitted properties at runtime. These facts are not
-  an existence catalog, texture-coverage estimate, fluid simulation or version gate.
+  an existence catalog, texture-coverage estimate, fluid simulation or version gate. Fluid
+  identity follows the generating release whichever game's files are selected: since 26.4 every
+  water or lava level is `minecraft:water` or `minecraft:lava`, so a tag naming only those IDs
+  includes flowing levels that an older game left out (#217).
 
 `BlockStateValues` owns the property reduction shared by the tint, fluid and upper-face
 extractors. It removes a property only when projecting it away leaves one equal result for

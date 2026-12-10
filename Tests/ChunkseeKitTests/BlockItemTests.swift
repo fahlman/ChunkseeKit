@@ -31,6 +31,13 @@ import Testing
         for block in ["stone", ":stone"] { #expect(reader.blockItemID(for: block)?.description == "minecraft:stone") }
     }
 
+    /// Some of the 25 blocks first registered by the latest release, each with its own item (#217).
+    @Test func newlyRegisteredBlocksHaveTheirItems() throws {
+        let blocks = ["minecraft:calcite_pillar", "minecraft:icicle", "minecraft:snow_bricks", "minecraft:calcite_slab"]
+        let reader = try assets(blocks)
+        for block in blocks { #expect(reader.blockItemID(for: block)?.description == block) }
+    }
+
     @Test func neitherNamesNorPicturesInventMissingRelationships() throws {
         let reader = try assets(["minecraft:air", "minecraft:water", "test:stone", "minecraft:made_up",
                                  "minecraft:oak_wall_sign", "minecraft:oak_sign"])

@@ -15,7 +15,7 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
         let output = try jsonNBT(record.output)
         let original = input
         let actual = try Chunk(nbt: input)
-        let expected = try Chunk(nbt: output)
+        let expected = try Chunk(nbt: retainedTerrain(output, record))
         #expect(actual.x == expected.x && actual.z == expected.z)
         #expect(actual.minSectionY == expected.minSectionY)
         #expect(actual.lastUpdate == expected.lastUpdate && actual.inhabitedTime == expected.inhabitedTime)
@@ -108,6 +108,29 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
         #expect(throws: ChunkError.self) { try Chunk(nbt: .compound(fields)) }
     }
 
+    /// Since 26.4, the game's fix chain leaves a full chunk part way through its biome upgrade:
+    /// MoveNoiseBiomesFix moves each section's 4×4×4 cells to `noise_biomes` and queues the biome
+    /// step to rerun when the world next loads the chunk (#217). Kit reads the saved cells and
+    /// status, so they are compared with the cells the game kept, in the cell layout it kept them
+    /// in, and the status it will finish at, after checking that it queued exactly that work.
+    /// Every record is a full chunk without earlier retrogen, so each one must show this state.
+    private func retainedTerrain(_ output: NBT, _ record: GeneratedLegacyChunkProofs.Record) throws -> NBT {
+        let context: Comment = "\(record.name), saved \(record.version)"
+        var root = try #require(output.compound, context)
+        let retrogen = try #require(root.removeValue(forKey: "retrogen")?.compound, context)
+        let status = root.removeValue(forKey: "status")
+        #expect(status?.string == "minecraft:noise_biomes", context)
+        #expect(retrogen["statuses_to_rerun"]?.list?.compactMap(\.string) == ["minecraft:biomes"], context)
+        root["Status"] = try #require(retrogen["target_status"], context)
+        root["sections"] = .list(try (root["sections"]?.list ?? []).map { section in
+            var fields = try #require(section.compound, context)
+            #expect(fields["biomes"] == nil, context)
+            fields["biomes"] = fields.removeValue(forKey: "noise_biomes")
+            return .compound(fields)
+        })
+        return .compound(root)
+    }
+
     private func jsonNBT(_ text: String) throws -> NBT {
         func convert(_ object: Any, key: String = "", parent: String = "") -> NBT {
             if let value = object as? String { return .string(value) }
@@ -119,7 +142,8 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
             if let values = object as? [Any] {
                 if key == "Pos" { return .list(values.map { .double(($0 as! NSNumber).doubleValue) }) }
                 if key == "BlockLight" || key == "SkyLight" { return .byteArray(values.map { ($0 as! NSNumber).int8Value }) }
-                if key == "BlockStates" || (key == "data" && ["block_states", "biomes"].contains(parent)) || parent == "Heightmaps" {
+                if key == "BlockStates" || (key == "data" && ["block_states", "biomes", "noise_biomes"].contains(parent))
+                    || parent == "Heightmaps" {
                     return .longArray(values.map { ($0 as! NSNumber).int64Value })
                 }
                 if key == "Biomes" || key == "UUID" { return .intArray(values.map { ($0 as! NSNumber).int32Value }) }

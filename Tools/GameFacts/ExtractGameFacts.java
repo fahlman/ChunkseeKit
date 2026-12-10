@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.animal.panda.Panda;
@@ -30,7 +31,8 @@ public final class ExtractGameFacts {
             var entry = new JsonObject();
             entry.addProperty("id", color.getId());
             entry.addProperty("name", color.getSerializedName());
-            entry.addProperty("textureRGB", color.getTextureDiffuseColor() & 0xffffff);
+            // The banner, collar and sheep renderers pick from this shared collection.
+            entry.addProperty("textureRGB", CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xffffff);
             dyes.add(entry);
         }
         facts.add("dyes", dyes);
