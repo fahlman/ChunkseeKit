@@ -47,6 +47,14 @@ import Testing
             dependencies: [terrain3])
         let blockCounts1Terrain3 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain3])
+        let terrain4 = InterpretationVersion(domain: "terrain", revision: 4,
+            generatedFacts: "bf59cfb13ab554267afaad8c5a58fc79e18cb599c52460e71bcfb50c7687eb62",
+            dependencies: [])
+        let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
+            dependencies: [terrain4])
+        let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain4])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -85,6 +93,10 @@ import Testing
             // cached reader reads the layout; both inherit terrain revision 3.
             regionFacts36Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
             blockCounts1Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
+            // Minecraft 26.4 (#217): regenerated facts; terrain revision 4 follows the game's textual
+            // namespace rule in save upgrades. Both cached readers inherit it.
+            regionFacts36Terrain4: ["bb10d3c679eea0b61d7a2aa41e718b1877aec65645e2bf8e0f32f9dcb6ace888"],
+            blockCounts1Terrain4: ["bb10d3c679eea0b61d7a2aa41e718b1877aec65645e2bf8e0f32f9dcb6ace888"],
         ]
     }
 

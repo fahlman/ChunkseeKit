@@ -16,12 +16,18 @@ import Testing
         generatedFacts: "ecf3d4cb262728a6dc1418c48cb262fa32d4415dcdb64287ea520c87ba1b8702", dependencies: [])
     private let terrain3 = InterpretationVersion(domain: "terrain", revision: 3,
         generatedFacts: "ecf3d4cb262728a6dc1418c48cb262fa32d4415dcdb64287ea520c87ba1b8702", dependencies: [])
+    // Minecraft 26.4 (#217): regenerated facts and the game's textual namespace rule in save upgrades.
+    private let terrain4 = InterpretationVersion(domain: "terrain", revision: 4,
+        generatedFacts: "bf59cfb13ab554267afaad8c5a58fc79e18cb599c52460e71bcfb50c7687eb62", dependencies: [])
     private let assets1 = InterpretationVersion(domain: "assets", revision: 1,
         generatedFacts: "ef1322bcbb857bc0cbf1cba79338b436fa18acb2bc11c88f95287a16fb361d7c", dependencies: [])
     private let assets2 = InterpretationVersion(domain: "assets", revision: 2,
         generatedFacts: "ef1322bcbb857bc0cbf1cba79338b436fa18acb2bc11c88f95287a16fb361d7c", dependencies: [])
     private let assets2VillagerDefaults = InterpretationVersion(domain: "assets", revision: 2,
         generatedFacts: "f3de48d22ee2c5331d70aa3384aa9bf309dec48627777ce616dd20f043adf115", dependencies: [])
+    // Minecraft 26.4 (#217): regenerated facts and Gson 2.15's number rule in the shared JSON reader.
+    private let assets3 = InterpretationVersion(domain: "assets", revision: 3,
+        generatedFacts: "e0e052c4db344d3260804ccca40fc06f739ac012fd5d6043e397367e5089b625", dependencies: [])
     private var light1: InterpretationVersion {
         .init(domain: "light", revision: 1,
             generatedFacts: "e665beb8560af59ac4835d84dcd2a21b455e44c097d2e82853c5fb88bc626ccc", dependencies: [terrain1])
@@ -33,6 +39,10 @@ import Testing
     private var light1Terrain3: InterpretationVersion {
         .init(domain: "light", revision: 1,
             generatedFacts: "e665beb8560af59ac4835d84dcd2a21b455e44c097d2e82853c5fb88bc626ccc", dependencies: [terrain3])
+    }
+    private var light1Terrain4: InterpretationVersion {
+        .init(domain: "light", revision: 1,
+            generatedFacts: "e665beb8560af59ac4835d84dcd2a21b455e44c097d2e82853c5fb88bc626ccc", dependencies: [terrain4])
     }
     private var regionFacts29: InterpretationVersion {
         .init(domain: "regionFacts", revision: 29,
@@ -70,6 +80,10 @@ import Testing
     private var regionFacts36Terrain3: InterpretationVersion {
         .init(domain: "regionFacts", revision: 36,
             generatedFacts: "5c5168ccdb0d4407fc19f2e7decc7178dd453dd4a3327b4136e9bf2a44c99574", dependencies: [terrain3])
+    }
+    private var regionFacts36Terrain4: InterpretationVersion {
+        .init(domain: "regionFacts", revision: 36,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e", dependencies: [terrain4])
     }
 
     private func check(_ output: some Encodable, version: InterpretationVersion,
@@ -144,7 +158,8 @@ import Testing
                   baselines: [terrain1: "ae9a3a62f0596f582fbb599d79c3e54c67561c96aba3cd644fa803883c5aeeff",
                               terrain2: "ae9a3a62f0596f582fbb599d79c3e54c67561c96aba3cd644fa803883c5aeeff"],
                   propertyListBaselines: [terrain2: "5f1c251c8e6ee29525e6d44ecabd120f74dc8049fc94e25e42465c1a7e854c1b",
-                                          terrain3: "58164e362aa054b9379873d5dadee8bb3468d2f8ef318c6d5d83dec93d8c8219"])
+                                          terrain3: "58164e362aa054b9379873d5dadee8bb3468d2f8ef318c6d5d83dec93d8c8219",
+                                          terrain4: "58164e362aa054b9379873d5dadee8bb3468d2f8ef318c6d5d83dec93d8c8219"])
     }
 
     private struct LightOutput: Encodable {
@@ -184,9 +199,11 @@ import Testing
         try check(outputs, version: MonsterSpawnLight.interpretationVersion,
                   baselines: [light1: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb",
                               light1Terrain2: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb",
-                              light1Terrain3: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb"],
+                              light1Terrain3: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb",
+                              light1Terrain4: "e2031b194a46173a4fdbb2fe315f70816af820d8081a54cf537b8726bb7ecefb"],
                   propertyListBaselines: [light1Terrain2: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da",
-                                          light1Terrain3: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da"])
+                                          light1Terrain3: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da",
+                                          light1Terrain4: "9b56aedf1ad4e3a8e754c414ab2903ae3c99252ac9bf8daa7bb5d4d3779089da"])
     }
 
     @Test func regionArchiveOutputMatchesItsRevision() throws {
@@ -210,7 +227,8 @@ import Testing
                               regionFacts34: "1771b2cce9e3308c4e5a00ced2b402e0a7e4efba6d230cc3491597fc7ea805f2",
                               regionFacts35: "332a6537d38f40549930defbdebae1dbc2dcf14fed89e2de4742877550d125b7"],
                   propertyListBaselines: [regionFacts36: "40c5dcec19ed56c5aca85545a189e37ca5a36cbb1430a9849c93d7b1752f328d",
-                                          regionFacts36Terrain3: "cd9e152597dbb0c00b3e0967386f794dc61d4f19aeb290ee774042ad8b4e2caf"])
+                                          regionFacts36Terrain3: "cd9e152597dbb0c00b3e0967386f794dc61d4f19aeb290ee774042ad8b4e2caf",
+                                          regionFacts36Terrain4: "802f793faaf28c884d0b0e5d358ff772e6d7975d8f4dcd19494b71e88e1f05b6"])
     }
 
     private struct NumericCase {
@@ -294,9 +312,11 @@ import Testing
         #expect(rows.count == 434)
         try check(rows, version: Chunk.interpretationVersion,
                   baselines: [terrain2: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409",
-                              terrain3: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409"],
+                              terrain3: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409",
+                              terrain4: "d04dd6272c3deabe0292f97923df3b080ede05e742fd85ec3ee651b9f82ca409"],
                   propertyListBaselines: [terrain2: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c",
-                                          terrain3: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c"])
+                                          terrain3: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c",
+                                          terrain4: "8042173d4715db2f3d6dd5ce1fc2b3ae3f6dadd6615ec6002ae0e22edbb3789c"])
     }
 
     @Test func numericLightOutputMatchesItsRevision() throws {
@@ -323,9 +343,11 @@ import Testing
         #expect(rows.count == 1736)
         try check(rows, version: MonsterSpawnLight.interpretationVersion,
                   baselines: [light1Terrain2: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8",
-                              light1Terrain3: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8"],
+                              light1Terrain3: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8",
+                              light1Terrain4: "19c9400af6529cb7162d22380b42b519fd3a80c0cef456e24be2334adbe2c5a8"],
                   propertyListBaselines: [light1Terrain2: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7",
-                                          light1Terrain3: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7"])
+                                          light1Terrain3: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7",
+                                          light1Terrain4: "ae53ead3c78b421bf59307922311d3f249d57c48038e75b16f0efa963593c5f7"])
     }
 
     @Test func numericRegionArchiveOutputMatchesItsRevision() throws {
@@ -366,7 +388,8 @@ import Testing
                               regionFacts34: "1b92386b70f6cb06a87b809939cefe34a164592c22b53f8e11d0a9616eca2374",
                               regionFacts35: "1b92386b70f6cb06a87b809939cefe34a164592c22b53f8e11d0a9616eca2374"],
                   propertyListBaselines: [regionFacts36: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
-                                          regionFacts36Terrain3: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
+                                          regionFacts36Terrain3: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
+                                          regionFacts36Terrain4: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
     }
 
     @Test func blockCountArchiveOutputMatchesItsRevision() throws {
@@ -380,9 +403,12 @@ import Testing
         // The archive embeds its interpretation identity, which includes the terrain revision.
         let versionTerrain3 = InterpretationVersion(domain: "blockCounts", revision: 1, generatedFacts: "",
                                                     dependencies: [terrain3])
+        let versionTerrain4 = InterpretationVersion(domain: "blockCounts", revision: 1, generatedFacts: "",
+                                                    dependencies: [terrain4])
         try check(counts, version: RegionBlockCounts.interpretationVersion, baselines: [:],
                   propertyListBaselines: [version: "c910ab79f831d6cdee938eeafdd40a9043fcd43bb0d935348321024a6e244861",
-                                          versionTerrain3: "6e67a720ec090dd82277ee507475f0a4643c67088c99566f5f51736c02c1a854"])
+                                          versionTerrain3: "6e67a720ec090dd82277ee507475f0a4643c67088c99566f5f51736c02c1a854",
+                                          versionTerrain4: "861ffde92592f5b81ecbff1043a6331c0bd9042dcef1f06003826dcb6d6bd312"])
     }
 
     private struct MaterialOutput: Encodable {
@@ -429,7 +455,9 @@ import Testing
                   version: GameAssets.interpretationVersion,
                   baselines: [assets1: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
                               assets2: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
-                              assets2VillagerDefaults: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4"],
-                  propertyListBaselines: [assets2VillagerDefaults: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59"])
+                              assets2VillagerDefaults: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
+                              assets3: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4"],
+                  propertyListBaselines: [assets2VillagerDefaults: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
+                                          assets3: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59"])
     }
 }
