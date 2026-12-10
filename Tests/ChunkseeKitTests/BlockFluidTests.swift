@@ -106,7 +106,9 @@ import Testing
         #expect(BlockState("water").containsFluid(in: empty) == false)
         #expect(BlockState("water").containsFluid(in: nil) == nil)
         #expect(BlockState("stone").containsFluid(in: nil) == false)
-        #expect(BlockState("water", properties: ["level": "16"]).containsFluid(in: ordinary) == nil)
+        // Every legal level holds the same registered fluid, so level does not decide membership and
+        // an impossible one is ignored like any other independent property.
+        #expect(BlockState("water", properties: ["level": "16"]).containsFluid(in: ordinary) == true)
         for id in ["pack:unfamiliar", "minecraft:unfamiliar"] {
             let state = BlockState(id, properties: ["waterlogged": "true"])
             #expect(state.containsFluid(in: ordinary) == nil && state.hasSolidUpperFace == nil)

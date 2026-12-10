@@ -31,7 +31,7 @@ public final class ExtractGameFacts {
             var entry = new JsonObject();
             entry.addProperty("id", color.getId());
             entry.addProperty("name", color.getSerializedName());
-            // The banner, collar and sheep renderers pick from this shared collection.
+            // The banner/shield and cat/wolf collar renderers pick from this shared collection.
             entry.addProperty("textureRGB", CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xffffff);
             dyes.add(entry);
         }

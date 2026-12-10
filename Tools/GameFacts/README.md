@@ -223,7 +223,7 @@ Sources and interpretation:
   `MobSpawnSettingsModifier.overlay` establishes replacement of named categories, including
   empty ones, and inheritance of unmentioned categories; it is not a list append operation.
 - `DyeColor.getId` and `getSerializedName` supply dye identities. `CommonColors.TEXTURE_TINT_COLORS`
-  supplies the texture multiplier that banners/shields, collars and sheep pick by dye color.
+  supplies the texture multiplier that banners/shields and cat/wolf collars pick by dye color.
 - Axolotl, Parrot and Llama `Variant`, and equine `Variant`, supply `getId`/`getSerializedName`.
   Equine `Markings` has no serialized name; its enum symbols supply engine keys. `NONE` is
   represented by absent markings. Horse's saved integer packs coat and markings into bytes.
