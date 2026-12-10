@@ -144,7 +144,7 @@ import Testing
                   baselines: [terrain1: "ae9a3a62f0596f582fbb599d79c3e54c67561c96aba3cd644fa803883c5aeeff",
                               terrain2: "ae9a3a62f0596f582fbb599d79c3e54c67561c96aba3cd644fa803883c5aeeff"],
                   propertyListBaselines: [terrain2: "5f1c251c8e6ee29525e6d44ecabd120f74dc8049fc94e25e42465c1a7e854c1b",
-                                          terrain3: "TBD-terrain3-output"])
+                                          terrain3: "58164e362aa054b9379873d5dadee8bb3468d2f8ef318c6d5d83dec93d8c8219"])
     }
 
     private struct LightOutput: Encodable {
@@ -210,7 +210,7 @@ import Testing
                               regionFacts34: "1771b2cce9e3308c4e5a00ced2b402e0a7e4efba6d230cc3491597fc7ea805f2",
                               regionFacts35: "332a6537d38f40549930defbdebae1dbc2dcf14fed89e2de4742877550d125b7"],
                   propertyListBaselines: [regionFacts36: "40c5dcec19ed56c5aca85545a189e37ca5a36cbb1430a9849c93d7b1752f328d",
-                                          regionFacts36Terrain3: "TBD-region-archive"])
+                                          regionFacts36Terrain3: "cd9e152597dbb0c00b3e0967386f794dc61d4f19aeb290ee774042ad8b4e2caf"])
     }
 
     private struct NumericCase {
@@ -382,7 +382,7 @@ import Testing
                                                     dependencies: [terrain3])
         try check(counts, version: RegionBlockCounts.interpretationVersion, baselines: [:],
                   propertyListBaselines: [version: "c910ab79f831d6cdee938eeafdd40a9043fcd43bb0d935348321024a6e244861",
-                                          versionTerrain3: "TBD-block-counts"])
+                                          versionTerrain3: "6e67a720ec090dd82277ee507475f0a4643c67088c99566f5f51736c02c1a854"])
     }
 
     private struct MaterialOutput: Encodable {

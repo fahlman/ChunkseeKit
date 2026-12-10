@@ -83,8 +83,8 @@ import Testing
             ],
             // One-name biome palettes follow the chunk's saved status spelling (#217). Neither
             // cached reader reads the layout; both inherit terrain revision 3.
-            regionFacts36Terrain3: ["TBD-source-digest"],
-            blockCounts1Terrain3: ["TBD-source-digest"],
+            regionFacts36Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
+            blockCounts1Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
         ]
     }
 
