@@ -410,18 +410,10 @@ extension AssetJSON {
         var cursor = start
         if bytes[cursor] == 45 { cursor += 1 }
         guard cursor < bytes.count, digit(bytes[cursor]) else { throw AssetReadError.invalidData }
+        // Since Gson 2.15 (26.4) peekNumber rejects a zero accumulator only while the value still
+        // fits a long, which is only a leading zero; a wrapped overflow no longer ends the number.
         if bytes[cursor] == 48 { cursor += 1 }
-        else {
-            // Gson JsonReader.peekNumber keeps a wrapped long accumulator even after
-            // overflow. Its zero check rejects a following integer digit in that case too.
-            var integer: UInt64 = 0
-            let firstDigit = cursor
-            while cursor < bytes.count, digit(bytes[cursor]) {
-                guard !limitsNumbers || cursor == firstDigit || integer != 0 else { throw AssetReadError.invalidData }
-                integer = integer &* 10 &+ UInt64(bytes[cursor] - 48)
-                cursor += 1
-            }
-        }
+        else { while cursor < bytes.count, digit(bytes[cursor]) { cursor += 1 } }
         if cursor < bytes.count, bytes[cursor] == 46 {
             cursor += 1
             let fraction = cursor

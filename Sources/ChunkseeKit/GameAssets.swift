@@ -7,7 +7,7 @@ public struct GameAssets: Sendable {
     /// color palette. Bump for handwritten reader changes; generated facts update automatically.
     /// The selected files and resolved definitions remain separate cache inputs.
     public static let interpretationVersion = InterpretationVersion(
-        domain: "assets", revision: 2, generatedFacts: GeneratedInterpretationDigests.assets,
+        domain: "assets", revision: 3, generatedFacts: GeneratedInterpretationDigests.assets,
         dependencies: [])
 
     public let version: Version
