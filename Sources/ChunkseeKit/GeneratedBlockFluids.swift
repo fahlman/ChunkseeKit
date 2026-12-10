@@ -7,12 +7,6 @@ enum GeneratedBlockFluids {
             for name in names.split(whereSeparator: \.isWhitespace) { result[String(name)] = fact }
         }
         add("""
-        minecraft:lava
-        """, .init(properties: ["level"], values: [["0"]: "minecraft:lava", ["1"]: "minecraft:flowing_lava", ["10"]: "minecraft:flowing_lava", ["11"]: "minecraft:flowing_lava", ["12"]: "minecraft:flowing_lava", ["13"]: "minecraft:flowing_lava", ["14"]: "minecraft:flowing_lava", ["15"]: "minecraft:flowing_lava", ["2"]: "minecraft:flowing_lava", ["3"]: "minecraft:flowing_lava", ["4"]: "minecraft:flowing_lava", ["5"]: "minecraft:flowing_lava", ["6"]: "minecraft:flowing_lava", ["7"]: "minecraft:flowing_lava", ["8"]: "minecraft:flowing_lava", ["9"]: "minecraft:flowing_lava"]))
-        add("""
-        minecraft:water
-        """, .init(properties: ["level"], values: [["0"]: "minecraft:water", ["1"]: "minecraft:flowing_water", ["10"]: "minecraft:flowing_water", ["11"]: "minecraft:flowing_water", ["12"]: "minecraft:flowing_water", ["13"]: "minecraft:flowing_water", ["14"]: "minecraft:flowing_water", ["15"]: "minecraft:flowing_water", ["2"]: "minecraft:flowing_water", ["3"]: "minecraft:flowing_water", ["4"]: "minecraft:flowing_water", ["5"]: "minecraft:flowing_water", ["6"]: "minecraft:flowing_water", ["7"]: "minecraft:flowing_water", ["8"]: "minecraft:flowing_water", ["9"]: "minecraft:flowing_water"]))
-        add("""
         minecraft:acacia_fence minecraft:acacia_hanging_sign minecraft:acacia_leaves minecraft:acacia_shelf
         minecraft:acacia_sign minecraft:acacia_slab minecraft:acacia_stairs minecraft:acacia_trapdoor
         minecraft:acacia_wall_hanging_sign minecraft:acacia_wall_sign minecraft:activator_rail
@@ -34,6 +28,7 @@ enum GeneratedBlockFluids {
         minecraft:brown_candle minecraft:brown_concrete_slab minecraft:brown_concrete_stairs
         minecraft:brown_stained_glass_pane minecraft:brown_wool_slab minecraft:brown_wool_stairs
         minecraft:bubble_coral minecraft:bubble_coral_fan minecraft:bubble_coral_wall_fan
+        minecraft:calcite_slab minecraft:calcite_stairs minecraft:calcite_wall
         minecraft:calibrated_sculk_sensor minecraft:campfire minecraft:candle minecraft:cherry_fence
         minecraft:cherry_hanging_sign minecraft:cherry_leaves minecraft:cherry_shelf minecraft:cherry_sign
         minecraft:cherry_slab minecraft:cherry_stairs minecraft:cherry_trapdoor
@@ -75,19 +70,20 @@ enum GeneratedBlockFluids {
         minecraft:green_candle minecraft:green_concrete_slab minecraft:green_concrete_stairs
         minecraft:green_stained_glass_pane minecraft:green_wool_slab minecraft:green_wool_stairs
         minecraft:hanging_roots minecraft:heavy_core minecraft:horn_coral minecraft:horn_coral_fan
-        minecraft:horn_coral_wall_fan minecraft:iron_bars minecraft:iron_chain minecraft:iron_trapdoor
-        minecraft:jungle_fence minecraft:jungle_hanging_sign minecraft:jungle_leaves minecraft:jungle_shelf
-        minecraft:jungle_sign minecraft:jungle_slab minecraft:jungle_stairs minecraft:jungle_trapdoor
-        minecraft:jungle_wall_hanging_sign minecraft:jungle_wall_sign minecraft:ladder minecraft:lantern
-        minecraft:large_amethyst_bud minecraft:light minecraft:light_blue_candle
-        minecraft:light_blue_concrete_slab minecraft:light_blue_concrete_stairs
-        minecraft:light_blue_stained_glass_pane minecraft:light_blue_wool_slab
-        minecraft:light_blue_wool_stairs minecraft:light_gray_candle minecraft:light_gray_concrete_slab
-        minecraft:light_gray_concrete_stairs minecraft:light_gray_stained_glass_pane
-        minecraft:light_gray_wool_slab minecraft:light_gray_wool_stairs minecraft:lightning_rod
-        minecraft:lime_candle minecraft:lime_concrete_slab minecraft:lime_concrete_stairs
-        minecraft:lime_stained_glass_pane minecraft:lime_wool_slab minecraft:lime_wool_stairs
-        minecraft:magenta_candle minecraft:magenta_concrete_slab minecraft:magenta_concrete_stairs
+        minecraft:horn_coral_wall_fan minecraft:ice_crystal minecraft:icicle minecraft:iron_bars
+        minecraft:iron_chain minecraft:iron_trapdoor minecraft:jungle_fence minecraft:jungle_hanging_sign
+        minecraft:jungle_leaves minecraft:jungle_shelf minecraft:jungle_sign minecraft:jungle_slab
+        minecraft:jungle_stairs minecraft:jungle_trapdoor minecraft:jungle_wall_hanging_sign
+        minecraft:jungle_wall_sign minecraft:ladder minecraft:lantern minecraft:large_amethyst_bud
+        minecraft:light minecraft:light_blue_candle minecraft:light_blue_concrete_slab
+        minecraft:light_blue_concrete_stairs minecraft:light_blue_stained_glass_pane
+        minecraft:light_blue_wool_slab minecraft:light_blue_wool_stairs minecraft:light_gray_candle
+        minecraft:light_gray_concrete_slab minecraft:light_gray_concrete_stairs
+        minecraft:light_gray_stained_glass_pane minecraft:light_gray_wool_slab
+        minecraft:light_gray_wool_stairs minecraft:lightning_rod minecraft:lime_candle
+        minecraft:lime_concrete_slab minecraft:lime_concrete_stairs minecraft:lime_stained_glass_pane
+        minecraft:lime_wool_slab minecraft:lime_wool_stairs minecraft:magenta_candle
+        minecraft:magenta_concrete_slab minecraft:magenta_concrete_stairs
         minecraft:magenta_stained_glass_pane minecraft:magenta_wool_slab minecraft:magenta_wool_stairs
         minecraft:mangrove_fence minecraft:mangrove_hanging_sign minecraft:mangrove_leaves
         minecraft:mangrove_propagule minecraft:mangrove_roots minecraft:mangrove_shelf
@@ -107,7 +103,8 @@ enum GeneratedBlockFluids {
         minecraft:oxidized_copper_golem_statue minecraft:oxidized_copper_grate
         minecraft:oxidized_copper_lantern minecraft:oxidized_copper_trapdoor
         minecraft:oxidized_cut_copper_slab minecraft:oxidized_cut_copper_stairs
-        minecraft:oxidized_lightning_rod minecraft:pale_oak_fence minecraft:pale_oak_hanging_sign
+        minecraft:oxidized_lightning_rod minecraft:packed_ice_brick_slab minecraft:packed_ice_brick_stairs
+        minecraft:packed_ice_brick_wall minecraft:pale_oak_fence minecraft:pale_oak_hanging_sign
         minecraft:pale_oak_leaves minecraft:pale_oak_shelf minecraft:pale_oak_sign minecraft:pale_oak_slab
         minecraft:pale_oak_stairs minecraft:pale_oak_trapdoor minecraft:pale_oak_wall_hanging_sign
         minecraft:pale_oak_wall_sign minecraft:petrified_oak_slab minecraft:pink_candle
@@ -117,7 +114,10 @@ enum GeneratedBlockFluids {
         minecraft:polished_blackstone_brick_slab minecraft:polished_blackstone_brick_stairs
         minecraft:polished_blackstone_brick_wall minecraft:polished_blackstone_slab
         minecraft:polished_blackstone_stairs minecraft:polished_blackstone_wall
-        minecraft:polished_cinnabar_slab minecraft:polished_cinnabar_stairs minecraft:polished_cinnabar_wall
+        minecraft:polished_calcite_brick_slab minecraft:polished_calcite_brick_stairs
+        minecraft:polished_calcite_brick_wall minecraft:polished_calcite_slab
+        minecraft:polished_calcite_stairs minecraft:polished_calcite_wall minecraft:polished_cinnabar_slab
+        minecraft:polished_cinnabar_stairs minecraft:polished_cinnabar_wall
         minecraft:polished_deepslate_slab minecraft:polished_deepslate_stairs
         minecraft:polished_deepslate_wall minecraft:polished_diorite_slab minecraft:polished_diorite_stairs
         minecraft:polished_granite_slab minecraft:polished_granite_stairs minecraft:polished_sulfur_slab
@@ -141,15 +141,15 @@ enum GeneratedBlockFluids {
         minecraft:small_amethyst_bud minecraft:small_dripleaf minecraft:smooth_quartz_slab
         minecraft:smooth_quartz_stairs minecraft:smooth_red_sandstone_slab
         minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone_slab
-        minecraft:smooth_sandstone_stairs minecraft:smooth_stone_slab minecraft:soul_campfire
-        minecraft:soul_lantern minecraft:spruce_fence minecraft:spruce_hanging_sign minecraft:spruce_leaves
-        minecraft:spruce_shelf minecraft:spruce_sign minecraft:spruce_slab minecraft:spruce_stairs
-        minecraft:spruce_trapdoor minecraft:spruce_wall_hanging_sign minecraft:spruce_wall_sign
-        minecraft:stone_brick_slab minecraft:stone_brick_stairs minecraft:stone_brick_wall
-        minecraft:stone_slab minecraft:stone_stairs minecraft:sulfur_brick_slab
-        minecraft:sulfur_brick_stairs minecraft:sulfur_brick_wall minecraft:sulfur_slab
-        minecraft:sulfur_spike minecraft:sulfur_stairs minecraft:sulfur_wall minecraft:trapped_chest
-        minecraft:tube_coral minecraft:tube_coral_fan minecraft:tube_coral_wall_fan
+        minecraft:smooth_sandstone_stairs minecraft:smooth_stone_slab minecraft:snow_brick_slab
+        minecraft:snow_brick_stairs minecraft:snow_brick_wall minecraft:soul_campfire minecraft:soul_lantern
+        minecraft:spruce_fence minecraft:spruce_hanging_sign minecraft:spruce_leaves minecraft:spruce_shelf
+        minecraft:spruce_sign minecraft:spruce_slab minecraft:spruce_stairs minecraft:spruce_trapdoor
+        minecraft:spruce_wall_hanging_sign minecraft:spruce_wall_sign minecraft:stone_brick_slab
+        minecraft:stone_brick_stairs minecraft:stone_brick_wall minecraft:stone_slab minecraft:stone_stairs
+        minecraft:sulfur_brick_slab minecraft:sulfur_brick_stairs minecraft:sulfur_brick_wall
+        minecraft:sulfur_slab minecraft:sulfur_spike minecraft:sulfur_stairs minecraft:sulfur_wall
+        minecraft:trapped_chest minecraft:tube_coral minecraft:tube_coral_fan minecraft:tube_coral_wall_fan
         minecraft:tuff_brick_slab minecraft:tuff_brick_stairs minecraft:tuff_brick_wall minecraft:tuff_slab
         minecraft:tuff_stairs minecraft:tuff_wall minecraft:warped_fence minecraft:warped_hanging_sign
         minecraft:warped_shelf minecraft:warped_sign minecraft:warped_slab minecraft:warped_stairs
@@ -204,21 +204,23 @@ enum GeneratedBlockFluids {
         minecraft:blue_orchid minecraft:blue_shulker_box minecraft:blue_stained_glass
         minecraft:blue_terracotta minecraft:blue_wall_banner minecraft:blue_wool minecraft:bone_block
         minecraft:bookshelf minecraft:brain_coral_block minecraft:brewing_stand minecraft:bricks
-        minecraft:brown_banner minecraft:brown_bed minecraft:brown_candle_cake minecraft:brown_carpet
-        minecraft:brown_concrete minecraft:brown_concrete_powder minecraft:brown_glazed_terracotta
-        minecraft:brown_mushroom minecraft:brown_mushroom_block minecraft:brown_shulker_box
-        minecraft:brown_stained_glass minecraft:brown_terracotta minecraft:brown_wall_banner
-        minecraft:brown_wool minecraft:bubble_coral_block minecraft:budding_amethyst minecraft:bush
-        minecraft:cactus minecraft:cactus_flower minecraft:cake minecraft:calcite minecraft:candle_cake
-        minecraft:carrots minecraft:cartography_table minecraft:carved_pumpkin minecraft:cauldron
-        minecraft:cave_air minecraft:cave_vines minecraft:cave_vines_plant minecraft:chain_command_block
+        minecraft:brittle_ice minecraft:brown_banner minecraft:brown_bed minecraft:brown_candle_cake
+        minecraft:brown_carpet minecraft:brown_concrete minecraft:brown_concrete_powder
+        minecraft:brown_glazed_terracotta minecraft:brown_mushroom minecraft:brown_mushroom_block
+        minecraft:brown_shulker_box minecraft:brown_stained_glass minecraft:brown_terracotta
+        minecraft:brown_wall_banner minecraft:brown_wool minecraft:bubble_coral_block
+        minecraft:budding_amethyst minecraft:bush minecraft:cactus minecraft:cactus_flower minecraft:cake
+        minecraft:calcite minecraft:calcite_pillar minecraft:candle_cake minecraft:carrots
+        minecraft:cartography_table minecraft:carved_pumpkin minecraft:cauldron minecraft:cave_air
+        minecraft:cave_vines minecraft:cave_vines_plant minecraft:chain_command_block
         minecraft:cherry_button minecraft:cherry_door minecraft:cherry_fence_gate minecraft:cherry_log
         minecraft:cherry_planks minecraft:cherry_pressure_plate minecraft:cherry_sapling
         minecraft:cherry_wood minecraft:chipped_anvil minecraft:chiseled_bookshelf
         minecraft:chiseled_cinnabar minecraft:chiseled_copper minecraft:chiseled_deepslate
-        minecraft:chiseled_nether_bricks minecraft:chiseled_polished_blackstone
-        minecraft:chiseled_quartz_block minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks
-        minecraft:chiseled_sandstone minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
+        minecraft:chiseled_nether_bricks minecraft:chiseled_packed_ice
+        minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
+        minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks minecraft:chiseled_sandstone
+        minecraft:chiseled_soulshale minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
         minecraft:chiseled_tuff minecraft:chiseled_tuff_bricks minecraft:chorus_flower
         minecraft:chorus_plant minecraft:cinnabar minecraft:cinnabar_bricks minecraft:clay
         minecraft:closed_eyeblossom minecraft:coal_block minecraft:coal_ore minecraft:coarse_dirt
@@ -311,24 +313,26 @@ enum GeneratedBlockFluids {
         minecraft:orange_wall_banner minecraft:orange_wool minecraft:oxeye_daisy
         minecraft:oxidized_chiseled_copper minecraft:oxidized_copper minecraft:oxidized_copper_bulb
         minecraft:oxidized_copper_door minecraft:oxidized_cut_copper minecraft:packed_ice
-        minecraft:packed_mud minecraft:pale_hanging_moss minecraft:pale_moss_block
-        minecraft:pale_moss_carpet minecraft:pale_oak_button minecraft:pale_oak_door
-        minecraft:pale_oak_fence_gate minecraft:pale_oak_log minecraft:pale_oak_planks
-        minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling minecraft:pale_oak_wood
-        minecraft:pearlescent_froglight minecraft:peony minecraft:piglin_head minecraft:piglin_wall_head
-        minecraft:pink_banner minecraft:pink_bed minecraft:pink_candle_cake minecraft:pink_carpet
-        minecraft:pink_concrete minecraft:pink_concrete_powder minecraft:pink_glazed_terracotta
-        minecraft:pink_petals minecraft:pink_shulker_box minecraft:pink_stained_glass
-        minecraft:pink_terracotta minecraft:pink_tulip minecraft:pink_wall_banner minecraft:pink_wool
-        minecraft:piston minecraft:piston_head minecraft:pitcher_crop minecraft:pitcher_plant
-        minecraft:player_head minecraft:player_wall_head minecraft:podzol minecraft:polished_andesite
-        minecraft:polished_basalt minecraft:polished_blackstone minecraft:polished_blackstone_bricks
-        minecraft:polished_blackstone_button minecraft:polished_blackstone_pressure_plate
-        minecraft:polished_cinnabar minecraft:polished_deepslate minecraft:polished_diorite
-        minecraft:polished_granite minecraft:polished_sulfur minecraft:polished_tuff minecraft:poplar_button
-        minecraft:poplar_door minecraft:poplar_fence_gate minecraft:poplar_log minecraft:poplar_planks
-        minecraft:poplar_pressure_plate minecraft:poplar_sapling minecraft:poplar_wood minecraft:poppy
-        minecraft:potatoes minecraft:potent_sulfur minecraft:potted_acacia_sapling minecraft:potted_allium
+        minecraft:packed_ice_bricks minecraft:packed_mud minecraft:pale_hanging_moss
+        minecraft:pale_moss_block minecraft:pale_moss_carpet minecraft:pale_oak_button
+        minecraft:pale_oak_door minecraft:pale_oak_fence_gate minecraft:pale_oak_log
+        minecraft:pale_oak_planks minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling
+        minecraft:pale_oak_wood minecraft:pearlescent_froglight minecraft:peony minecraft:piglin_head
+        minecraft:piglin_wall_head minecraft:pink_banner minecraft:pink_bed minecraft:pink_candle_cake
+        minecraft:pink_carpet minecraft:pink_concrete minecraft:pink_concrete_powder
+        minecraft:pink_glazed_terracotta minecraft:pink_petals minecraft:pink_shulker_box
+        minecraft:pink_stained_glass minecraft:pink_terracotta minecraft:pink_tulip
+        minecraft:pink_wall_banner minecraft:pink_wool minecraft:piston minecraft:piston_head
+        minecraft:pitcher_crop minecraft:pitcher_plant minecraft:player_head minecraft:player_wall_head
+        minecraft:podzol minecraft:polished_andesite minecraft:polished_basalt minecraft:polished_blackstone
+        minecraft:polished_blackstone_bricks minecraft:polished_blackstone_button
+        minecraft:polished_blackstone_pressure_plate minecraft:polished_calcite
+        minecraft:polished_calcite_bricks minecraft:polished_cinnabar minecraft:polished_deepslate
+        minecraft:polished_diorite minecraft:polished_granite minecraft:polished_sulfur
+        minecraft:polished_tuff minecraft:poplar_button minecraft:poplar_door minecraft:poplar_fence_gate
+        minecraft:poplar_log minecraft:poplar_planks minecraft:poplar_pressure_plate
+        minecraft:poplar_sapling minecraft:poplar_wood minecraft:poppy minecraft:potatoes
+        minecraft:potent_sulfur minecraft:potted_acacia_sapling minecraft:potted_allium
         minecraft:potted_azalea_bush minecraft:potted_azure_bluet minecraft:potted_bamboo
         minecraft:potted_birch_sapling minecraft:potted_blue_orchid minecraft:potted_brown_mushroom
         minecraft:potted_cactus minecraft:potted_cherry_sapling minecraft:potted_closed_eyeblossom
@@ -363,10 +367,10 @@ enum GeneratedBlockFluids {
         minecraft:shulker_box minecraft:skeleton_skull minecraft:skeleton_wall_skull minecraft:slime_block
         minecraft:smithing_table minecraft:smoker minecraft:smooth_basalt minecraft:smooth_quartz
         minecraft:smooth_red_sandstone minecraft:smooth_sandstone minecraft:smooth_stone
-        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:soul_fire minecraft:soul_sand
-        minecraft:soul_soil minecraft:soul_torch minecraft:soul_wall_torch minecraft:spawner
-        minecraft:sponge minecraft:spore_blossom minecraft:spruce_button minecraft:spruce_door
-        minecraft:spruce_fence_gate minecraft:spruce_log minecraft:spruce_planks
+        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:snow_bricks minecraft:soul_fire
+        minecraft:soul_sand minecraft:soul_soil minecraft:soul_torch minecraft:soul_wall_torch
+        minecraft:spawner minecraft:sponge minecraft:spore_blossom minecraft:spruce_button
+        minecraft:spruce_door minecraft:spruce_fence_gate minecraft:spruce_log minecraft:spruce_planks
         minecraft:spruce_pressure_plate minecraft:spruce_sapling minecraft:spruce_wood
         minecraft:sticky_piston minecraft:stone minecraft:stone_bricks minecraft:stone_button
         minecraft:stone_pressure_plate minecraft:stonecutter minecraft:straw_bed
@@ -413,8 +417,11 @@ enum GeneratedBlockFluids {
         minecraft:yellow_wall_banner minecraft:yellow_wool minecraft:zombie_head minecraft:zombie_wall_head
         """, .init(properties: [], values: [[]: ""]))
         add("""
+        minecraft:lava
+        """, .init(properties: [], values: [[]: "minecraft:lava"]))
+        add("""
         minecraft:bubble_column minecraft:kelp minecraft:kelp_plant minecraft:seagrass
-        minecraft:tall_seagrass
+        minecraft:tall_seagrass minecraft:water
         """, .init(properties: [], values: [[]: "minecraft:water"]))
         return result
     }()
@@ -444,22 +451,24 @@ enum GeneratedBlockFluids {
         minecraft:bamboo_stairs minecraft:birch_stairs minecraft:black_concrete_stairs
         minecraft:black_wool_stairs minecraft:blackstone_stairs minecraft:blue_concrete_stairs
         minecraft:blue_wool_stairs minecraft:brick_stairs minecraft:brown_concrete_stairs
-        minecraft:brown_wool_stairs minecraft:cherry_stairs minecraft:cinnabar_brick_stairs
-        minecraft:cinnabar_stairs minecraft:cobbled_deepslate_stairs minecraft:cobblestone_stairs
-        minecraft:crimson_stairs minecraft:cut_copper_stairs minecraft:cyan_concrete_stairs
-        minecraft:cyan_wool_stairs minecraft:dark_oak_stairs minecraft:dark_prismarine_stairs
-        minecraft:deepslate_brick_stairs minecraft:deepslate_tile_stairs minecraft:diorite_stairs
-        minecraft:end_stone_brick_stairs minecraft:exposed_cut_copper_stairs minecraft:granite_stairs
-        minecraft:gray_concrete_stairs minecraft:gray_wool_stairs minecraft:green_concrete_stairs
-        minecraft:green_wool_stairs minecraft:jungle_stairs minecraft:light_blue_concrete_stairs
-        minecraft:light_blue_wool_stairs minecraft:light_gray_concrete_stairs
-        minecraft:light_gray_wool_stairs minecraft:lime_concrete_stairs minecraft:lime_wool_stairs
-        minecraft:magenta_concrete_stairs minecraft:magenta_wool_stairs minecraft:mangrove_stairs
-        minecraft:mossy_cobblestone_stairs minecraft:mossy_stone_brick_stairs minecraft:mud_brick_stairs
-        minecraft:nether_brick_stairs minecraft:oak_stairs minecraft:orange_concrete_stairs
-        minecraft:orange_wool_stairs minecraft:oxidized_cut_copper_stairs minecraft:pale_oak_stairs
-        minecraft:pink_concrete_stairs minecraft:pink_wool_stairs minecraft:polished_andesite_stairs
+        minecraft:brown_wool_stairs minecraft:calcite_stairs minecraft:cherry_stairs
+        minecraft:cinnabar_brick_stairs minecraft:cinnabar_stairs minecraft:cobbled_deepslate_stairs
+        minecraft:cobblestone_stairs minecraft:crimson_stairs minecraft:cut_copper_stairs
+        minecraft:cyan_concrete_stairs minecraft:cyan_wool_stairs minecraft:dark_oak_stairs
+        minecraft:dark_prismarine_stairs minecraft:deepslate_brick_stairs minecraft:deepslate_tile_stairs
+        minecraft:diorite_stairs minecraft:end_stone_brick_stairs minecraft:exposed_cut_copper_stairs
+        minecraft:granite_stairs minecraft:gray_concrete_stairs minecraft:gray_wool_stairs
+        minecraft:green_concrete_stairs minecraft:green_wool_stairs minecraft:jungle_stairs
+        minecraft:light_blue_concrete_stairs minecraft:light_blue_wool_stairs
+        minecraft:light_gray_concrete_stairs minecraft:light_gray_wool_stairs minecraft:lime_concrete_stairs
+        minecraft:lime_wool_stairs minecraft:magenta_concrete_stairs minecraft:magenta_wool_stairs
+        minecraft:mangrove_stairs minecraft:mossy_cobblestone_stairs minecraft:mossy_stone_brick_stairs
+        minecraft:mud_brick_stairs minecraft:nether_brick_stairs minecraft:oak_stairs
+        minecraft:orange_concrete_stairs minecraft:orange_wool_stairs minecraft:oxidized_cut_copper_stairs
+        minecraft:packed_ice_brick_stairs minecraft:pale_oak_stairs minecraft:pink_concrete_stairs
+        minecraft:pink_wool_stairs minecraft:polished_andesite_stairs
         minecraft:polished_blackstone_brick_stairs minecraft:polished_blackstone_stairs
+        minecraft:polished_calcite_brick_stairs minecraft:polished_calcite_stairs
         minecraft:polished_cinnabar_stairs minecraft:polished_deepslate_stairs
         minecraft:polished_diorite_stairs minecraft:polished_granite_stairs minecraft:polished_sulfur_stairs
         minecraft:polished_tuff_stairs minecraft:poplar_stairs minecraft:prismarine_brick_stairs
@@ -467,13 +476,14 @@ enum GeneratedBlockFluids {
         minecraft:purpur_stairs minecraft:quartz_stairs minecraft:red_concrete_stairs
         minecraft:red_nether_brick_stairs minecraft:red_sandstone_stairs minecraft:red_wool_stairs
         minecraft:resin_brick_stairs minecraft:sandstone_stairs minecraft:smooth_quartz_stairs
-        minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone_stairs minecraft:spruce_stairs
-        minecraft:stone_brick_stairs minecraft:stone_stairs minecraft:sulfur_brick_stairs
-        minecraft:sulfur_stairs minecraft:tuff_brick_stairs minecraft:tuff_stairs minecraft:warped_stairs
-        minecraft:waxed_cut_copper_stairs minecraft:waxed_exposed_cut_copper_stairs
-        minecraft:waxed_oxidized_cut_copper_stairs minecraft:waxed_weathered_cut_copper_stairs
-        minecraft:weathered_cut_copper_stairs minecraft:white_concrete_stairs minecraft:white_wool_stairs
-        minecraft:yellow_concrete_stairs minecraft:yellow_wool_stairs
+        minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone_stairs minecraft:snow_brick_stairs
+        minecraft:spruce_stairs minecraft:stone_brick_stairs minecraft:stone_stairs
+        minecraft:sulfur_brick_stairs minecraft:sulfur_stairs minecraft:tuff_brick_stairs
+        minecraft:tuff_stairs minecraft:warped_stairs minecraft:waxed_cut_copper_stairs
+        minecraft:waxed_exposed_cut_copper_stairs minecraft:waxed_oxidized_cut_copper_stairs
+        minecraft:waxed_weathered_cut_copper_stairs minecraft:weathered_cut_copper_stairs
+        minecraft:white_concrete_stairs minecraft:white_wool_stairs minecraft:yellow_concrete_stairs
+        minecraft:yellow_wool_stairs
         """, .init(properties: ["half"], values: [["bottom"]: false, ["top"]: true]))
         add("""
         minecraft:snow
@@ -482,7 +492,7 @@ enum GeneratedBlockFluids {
         minecraft:acacia_slab minecraft:andesite_slab minecraft:bamboo_mosaic_slab minecraft:bamboo_slab
         minecraft:birch_slab minecraft:black_concrete_slab minecraft:black_wool_slab
         minecraft:blackstone_slab minecraft:blue_concrete_slab minecraft:blue_wool_slab minecraft:brick_slab
-        minecraft:brown_concrete_slab minecraft:brown_wool_slab minecraft:cherry_slab
+        minecraft:brown_concrete_slab minecraft:brown_wool_slab minecraft:calcite_slab minecraft:cherry_slab
         minecraft:cinnabar_brick_slab minecraft:cinnabar_slab minecraft:cobbled_deepslate_slab
         minecraft:cobblestone_slab minecraft:crimson_slab minecraft:cut_copper_slab
         minecraft:cut_red_sandstone_slab minecraft:cut_sandstone_slab minecraft:cyan_concrete_slab
@@ -496,23 +506,24 @@ enum GeneratedBlockFluids {
         minecraft:magenta_wool_slab minecraft:mangrove_slab minecraft:mossy_cobblestone_slab
         minecraft:mossy_stone_brick_slab minecraft:mud_brick_slab minecraft:nether_brick_slab
         minecraft:oak_slab minecraft:orange_concrete_slab minecraft:orange_wool_slab
-        minecraft:oxidized_cut_copper_slab minecraft:pale_oak_slab minecraft:petrified_oak_slab
-        minecraft:pink_concrete_slab minecraft:pink_wool_slab minecraft:polished_andesite_slab
-        minecraft:polished_blackstone_brick_slab minecraft:polished_blackstone_slab
-        minecraft:polished_cinnabar_slab minecraft:polished_deepslate_slab minecraft:polished_diorite_slab
-        minecraft:polished_granite_slab minecraft:polished_sulfur_slab minecraft:polished_tuff_slab
-        minecraft:poplar_slab minecraft:prismarine_brick_slab minecraft:prismarine_slab
-        minecraft:purple_concrete_slab minecraft:purple_wool_slab minecraft:purpur_slab
-        minecraft:quartz_slab minecraft:red_concrete_slab minecraft:red_nether_brick_slab
-        minecraft:red_sandstone_slab minecraft:red_wool_slab minecraft:resin_brick_slab
-        minecraft:sandstone_slab minecraft:smooth_quartz_slab minecraft:smooth_red_sandstone_slab
-        minecraft:smooth_sandstone_slab minecraft:smooth_stone_slab minecraft:spruce_slab
-        minecraft:stone_brick_slab minecraft:stone_slab minecraft:sulfur_brick_slab minecraft:sulfur_slab
-        minecraft:tuff_brick_slab minecraft:tuff_slab minecraft:warped_slab minecraft:waxed_cut_copper_slab
-        minecraft:waxed_exposed_cut_copper_slab minecraft:waxed_oxidized_cut_copper_slab
-        minecraft:waxed_weathered_cut_copper_slab minecraft:weathered_cut_copper_slab
-        minecraft:white_concrete_slab minecraft:white_wool_slab minecraft:yellow_concrete_slab
-        minecraft:yellow_wool_slab
+        minecraft:oxidized_cut_copper_slab minecraft:packed_ice_brick_slab minecraft:pale_oak_slab
+        minecraft:petrified_oak_slab minecraft:pink_concrete_slab minecraft:pink_wool_slab
+        minecraft:polished_andesite_slab minecraft:polished_blackstone_brick_slab
+        minecraft:polished_blackstone_slab minecraft:polished_calcite_brick_slab
+        minecraft:polished_calcite_slab minecraft:polished_cinnabar_slab minecraft:polished_deepslate_slab
+        minecraft:polished_diorite_slab minecraft:polished_granite_slab minecraft:polished_sulfur_slab
+        minecraft:polished_tuff_slab minecraft:poplar_slab minecraft:prismarine_brick_slab
+        minecraft:prismarine_slab minecraft:purple_concrete_slab minecraft:purple_wool_slab
+        minecraft:purpur_slab minecraft:quartz_slab minecraft:red_concrete_slab
+        minecraft:red_nether_brick_slab minecraft:red_sandstone_slab minecraft:red_wool_slab
+        minecraft:resin_brick_slab minecraft:sandstone_slab minecraft:smooth_quartz_slab
+        minecraft:smooth_red_sandstone_slab minecraft:smooth_sandstone_slab minecraft:smooth_stone_slab
+        minecraft:snow_brick_slab minecraft:spruce_slab minecraft:stone_brick_slab minecraft:stone_slab
+        minecraft:sulfur_brick_slab minecraft:sulfur_slab minecraft:tuff_brick_slab minecraft:tuff_slab
+        minecraft:warped_slab minecraft:waxed_cut_copper_slab minecraft:waxed_exposed_cut_copper_slab
+        minecraft:waxed_oxidized_cut_copper_slab minecraft:waxed_weathered_cut_copper_slab
+        minecraft:weathered_cut_copper_slab minecraft:white_concrete_slab minecraft:white_wool_slab
+        minecraft:yellow_concrete_slab minecraft:yellow_wool_slab
         """, .init(properties: ["type"], values: [["bottom"]: false, ["double"]: true, ["top"]: true]))
         add("""
         minecraft:acacia_button minecraft:acacia_door minecraft:acacia_fence minecraft:acacia_fence_gate
@@ -539,13 +550,13 @@ enum GeneratedBlockFluids {
         minecraft:brown_candle_cake minecraft:brown_carpet minecraft:brown_mushroom
         minecraft:brown_stained_glass_pane minecraft:brown_wall_banner minecraft:bubble_column
         minecraft:bubble_coral minecraft:bubble_coral_fan minecraft:bubble_coral_wall_fan minecraft:bush
-        minecraft:cactus minecraft:cactus_flower minecraft:cake minecraft:calibrated_sculk_sensor
-        minecraft:campfire minecraft:candle minecraft:candle_cake minecraft:carrots minecraft:cauldron
-        minecraft:cave_air minecraft:cave_vines minecraft:cave_vines_plant minecraft:cherry_button
-        minecraft:cherry_door minecraft:cherry_fence minecraft:cherry_fence_gate
-        minecraft:cherry_hanging_sign minecraft:cherry_leaves minecraft:cherry_pressure_plate
-        minecraft:cherry_sapling minecraft:cherry_shelf minecraft:cherry_sign
-        minecraft:cherry_wall_hanging_sign minecraft:cherry_wall_sign minecraft:chest
+        minecraft:cactus minecraft:cactus_flower minecraft:cake minecraft:calcite_wall
+        minecraft:calibrated_sculk_sensor minecraft:campfire minecraft:candle minecraft:candle_cake
+        minecraft:carrots minecraft:cauldron minecraft:cave_air minecraft:cave_vines
+        minecraft:cave_vines_plant minecraft:cherry_button minecraft:cherry_door minecraft:cherry_fence
+        minecraft:cherry_fence_gate minecraft:cherry_hanging_sign minecraft:cherry_leaves
+        minecraft:cherry_pressure_plate minecraft:cherry_sapling minecraft:cherry_shelf
+        minecraft:cherry_sign minecraft:cherry_wall_hanging_sign minecraft:cherry_wall_sign minecraft:chest
         minecraft:chipped_anvil minecraft:chorus_flower minecraft:chorus_plant minecraft:cinnabar_brick_wall
         minecraft:cinnabar_wall minecraft:closed_eyeblossom minecraft:cobbled_deepslate_wall
         minecraft:cobblestone_wall minecraft:cobweb minecraft:cocoa minecraft:comparator minecraft:composter
@@ -583,19 +594,20 @@ enum GeneratedBlockFluids {
         minecraft:green_banner minecraft:green_bed minecraft:green_candle minecraft:green_candle_cake
         minecraft:green_carpet minecraft:green_stained_glass_pane minecraft:green_wall_banner
         minecraft:grindstone minecraft:hanging_roots minecraft:heavy_core
-        minecraft:heavy_weighted_pressure_plate minecraft:honey_block minecraft:hopper minecraft:horn_coral
-        minecraft:horn_coral_fan minecraft:horn_coral_wall_fan minecraft:iron_bars minecraft:iron_chain
-        minecraft:iron_door minecraft:jungle_button minecraft:jungle_door minecraft:jungle_fence
-        minecraft:jungle_fence_gate minecraft:jungle_hanging_sign minecraft:jungle_leaves
-        minecraft:jungle_pressure_plate minecraft:jungle_sapling minecraft:jungle_shelf
-        minecraft:jungle_sign minecraft:jungle_wall_hanging_sign minecraft:jungle_wall_sign minecraft:kelp
-        minecraft:kelp_plant minecraft:ladder minecraft:lantern minecraft:large_amethyst_bud
-        minecraft:large_fern minecraft:lava minecraft:lava_cauldron minecraft:leaf_litter minecraft:lectern
-        minecraft:lever minecraft:light minecraft:light_blue_banner minecraft:light_blue_bed
-        minecraft:light_blue_candle minecraft:light_blue_candle_cake minecraft:light_blue_carpet
-        minecraft:light_blue_stained_glass_pane minecraft:light_blue_wall_banner minecraft:light_gray_banner
-        minecraft:light_gray_bed minecraft:light_gray_candle minecraft:light_gray_candle_cake
-        minecraft:light_gray_carpet minecraft:light_gray_stained_glass_pane minecraft:light_gray_wall_banner
+        minecraft:heavy_weighted_pressure_plate minecraft:hopper minecraft:horn_coral
+        minecraft:horn_coral_fan minecraft:horn_coral_wall_fan minecraft:ice_crystal minecraft:icicle
+        minecraft:iron_bars minecraft:iron_chain minecraft:iron_door minecraft:jungle_button
+        minecraft:jungle_door minecraft:jungle_fence minecraft:jungle_fence_gate
+        minecraft:jungle_hanging_sign minecraft:jungle_leaves minecraft:jungle_pressure_plate
+        minecraft:jungle_sapling minecraft:jungle_shelf minecraft:jungle_sign
+        minecraft:jungle_wall_hanging_sign minecraft:jungle_wall_sign minecraft:kelp minecraft:kelp_plant
+        minecraft:ladder minecraft:lantern minecraft:large_amethyst_bud minecraft:large_fern minecraft:lava
+        minecraft:lava_cauldron minecraft:leaf_litter minecraft:lectern minecraft:lever minecraft:light
+        minecraft:light_blue_banner minecraft:light_blue_bed minecraft:light_blue_candle
+        minecraft:light_blue_candle_cake minecraft:light_blue_carpet minecraft:light_blue_stained_glass_pane
+        minecraft:light_blue_wall_banner minecraft:light_gray_banner minecraft:light_gray_bed
+        minecraft:light_gray_candle minecraft:light_gray_candle_cake minecraft:light_gray_carpet
+        minecraft:light_gray_stained_glass_pane minecraft:light_gray_wall_banner
         minecraft:light_weighted_pressure_plate minecraft:lightning_rod minecraft:lilac
         minecraft:lily_of_the_valley minecraft:lily_pad minecraft:lime_banner minecraft:lime_bed
         minecraft:lime_candle minecraft:lime_candle_cake minecraft:lime_carpet
@@ -618,20 +630,22 @@ enum GeneratedBlockFluids {
         minecraft:orange_tulip minecraft:orange_wall_banner minecraft:oxeye_daisy
         minecraft:oxidized_copper_bars minecraft:oxidized_copper_chain minecraft:oxidized_copper_chest
         minecraft:oxidized_copper_door minecraft:oxidized_copper_golem_statue
-        minecraft:oxidized_copper_lantern minecraft:oxidized_lightning_rod minecraft:pale_hanging_moss
-        minecraft:pale_moss_carpet minecraft:pale_oak_button minecraft:pale_oak_door
-        minecraft:pale_oak_fence minecraft:pale_oak_fence_gate minecraft:pale_oak_hanging_sign
-        minecraft:pale_oak_leaves minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling
-        minecraft:pale_oak_shelf minecraft:pale_oak_sign minecraft:pale_oak_wall_hanging_sign
-        minecraft:pale_oak_wall_sign minecraft:peony minecraft:piglin_head minecraft:piglin_wall_head
-        minecraft:pink_banner minecraft:pink_bed minecraft:pink_candle minecraft:pink_candle_cake
-        minecraft:pink_carpet minecraft:pink_petals minecraft:pink_stained_glass_pane minecraft:pink_tulip
-        minecraft:pink_wall_banner minecraft:pitcher_crop minecraft:pitcher_plant minecraft:player_head
-        minecraft:player_wall_head minecraft:pointed_dripstone minecraft:polished_blackstone_brick_wall
+        minecraft:oxidized_copper_lantern minecraft:oxidized_lightning_rod minecraft:packed_ice_brick_wall
+        minecraft:pale_hanging_moss minecraft:pale_moss_carpet minecraft:pale_oak_button
+        minecraft:pale_oak_door minecraft:pale_oak_fence minecraft:pale_oak_fence_gate
+        minecraft:pale_oak_hanging_sign minecraft:pale_oak_leaves minecraft:pale_oak_pressure_plate
+        minecraft:pale_oak_sapling minecraft:pale_oak_shelf minecraft:pale_oak_sign
+        minecraft:pale_oak_wall_hanging_sign minecraft:pale_oak_wall_sign minecraft:peony
+        minecraft:piglin_head minecraft:piglin_wall_head minecraft:pink_banner minecraft:pink_bed
+        minecraft:pink_candle minecraft:pink_candle_cake minecraft:pink_carpet minecraft:pink_petals
+        minecraft:pink_stained_glass_pane minecraft:pink_tulip minecraft:pink_wall_banner
+        minecraft:pitcher_crop minecraft:pitcher_plant minecraft:player_head minecraft:player_wall_head
+        minecraft:pointed_dripstone minecraft:polished_blackstone_brick_wall
         minecraft:polished_blackstone_button minecraft:polished_blackstone_pressure_plate
-        minecraft:polished_blackstone_wall minecraft:polished_cinnabar_wall
-        minecraft:polished_deepslate_wall minecraft:polished_sulfur_wall minecraft:polished_tuff_wall
-        minecraft:poplar_button minecraft:poplar_door minecraft:poplar_fence minecraft:poplar_fence_gate
+        minecraft:polished_blackstone_wall minecraft:polished_calcite_brick_wall
+        minecraft:polished_calcite_wall minecraft:polished_cinnabar_wall minecraft:polished_deepslate_wall
+        minecraft:polished_sulfur_wall minecraft:polished_tuff_wall minecraft:poplar_button
+        minecraft:poplar_door minecraft:poplar_fence minecraft:poplar_fence_gate
         minecraft:poplar_hanging_sign minecraft:poplar_pressure_plate minecraft:poplar_sapling
         minecraft:poplar_shelf minecraft:poplar_sign minecraft:poplar_wall_hanging_sign
         minecraft:poplar_wall_sign minecraft:poppy minecraft:potatoes minecraft:potted_acacia_sapling
@@ -661,9 +675,9 @@ enum GeneratedBlockFluids {
         minecraft:sculk_vein minecraft:sea_pickle minecraft:seagrass minecraft:shelf_mushroom
         minecraft:short_dry_grass minecraft:short_grass minecraft:skeleton_skull
         minecraft:skeleton_wall_skull minecraft:small_amethyst_bud minecraft:small_dripleaf
-        minecraft:sniffer_egg minecraft:soul_campfire minecraft:soul_fire minecraft:soul_lantern
-        minecraft:soul_torch minecraft:soul_wall_torch minecraft:spore_blossom minecraft:spruce_button
-        minecraft:spruce_door minecraft:spruce_fence minecraft:spruce_fence_gate
+        minecraft:sniffer_egg minecraft:snow_brick_wall minecraft:soul_campfire minecraft:soul_fire
+        minecraft:soul_lantern minecraft:soul_torch minecraft:soul_wall_torch minecraft:spore_blossom
+        minecraft:spruce_button minecraft:spruce_door minecraft:spruce_fence minecraft:spruce_fence_gate
         minecraft:spruce_hanging_sign minecraft:spruce_leaves minecraft:spruce_pressure_plate
         minecraft:spruce_sapling minecraft:spruce_shelf minecraft:spruce_sign
         minecraft:spruce_wall_hanging_sign minecraft:spruce_wall_sign minecraft:stone_brick_wall
@@ -714,16 +728,17 @@ enum GeneratedBlockFluids {
         minecraft:black_wool minecraft:blackstone minecraft:blast_furnace minecraft:blue_concrete
         minecraft:blue_concrete_powder minecraft:blue_glazed_terracotta minecraft:blue_ice
         minecraft:blue_stained_glass minecraft:blue_terracotta minecraft:blue_wool minecraft:bone_block
-        minecraft:bookshelf minecraft:brain_coral_block minecraft:bricks minecraft:brown_concrete
-        minecraft:brown_concrete_powder minecraft:brown_glazed_terracotta minecraft:brown_mushroom_block
-        minecraft:brown_stained_glass minecraft:brown_terracotta minecraft:brown_wool
-        minecraft:bubble_coral_block minecraft:budding_amethyst minecraft:calcite
-        minecraft:cartography_table minecraft:carved_pumpkin minecraft:chain_command_block
-        minecraft:cherry_log minecraft:cherry_planks minecraft:cherry_wood minecraft:chiseled_bookshelf
-        minecraft:chiseled_cinnabar minecraft:chiseled_copper minecraft:chiseled_deepslate
-        minecraft:chiseled_nether_bricks minecraft:chiseled_polished_blackstone
-        minecraft:chiseled_quartz_block minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks
-        minecraft:chiseled_sandstone minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
+        minecraft:bookshelf minecraft:brain_coral_block minecraft:bricks minecraft:brittle_ice
+        minecraft:brown_concrete minecraft:brown_concrete_powder minecraft:brown_glazed_terracotta
+        minecraft:brown_mushroom_block minecraft:brown_stained_glass minecraft:brown_terracotta
+        minecraft:brown_wool minecraft:bubble_coral_block minecraft:budding_amethyst minecraft:calcite
+        minecraft:calcite_pillar minecraft:cartography_table minecraft:carved_pumpkin
+        minecraft:chain_command_block minecraft:cherry_log minecraft:cherry_planks minecraft:cherry_wood
+        minecraft:chiseled_bookshelf minecraft:chiseled_cinnabar minecraft:chiseled_copper
+        minecraft:chiseled_deepslate minecraft:chiseled_nether_bricks minecraft:chiseled_packed_ice
+        minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
+        minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks minecraft:chiseled_sandstone
+        minecraft:chiseled_soulshale minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
         minecraft:chiseled_tuff minecraft:chiseled_tuff_bricks minecraft:cinnabar minecraft:cinnabar_bricks
         minecraft:clay minecraft:coal_block minecraft:coal_ore minecraft:coarse_dirt
         minecraft:cobbled_deepslate minecraft:cobblestone minecraft:command_block minecraft:copper_block
@@ -752,9 +767,10 @@ enum GeneratedBlockFluids {
         minecraft:gray_concrete_powder minecraft:gray_glazed_terracotta minecraft:gray_stained_glass
         minecraft:gray_terracotta minecraft:gray_wool minecraft:green_concrete
         minecraft:green_concrete_powder minecraft:green_glazed_terracotta minecraft:green_stained_glass
-        minecraft:green_terracotta minecraft:green_wool minecraft:hay_block minecraft:honeycomb_block
-        minecraft:horn_coral_block minecraft:ice minecraft:infested_chiseled_stone_bricks
-        minecraft:infested_cobblestone minecraft:infested_cracked_stone_bricks minecraft:infested_deepslate
+        minecraft:green_terracotta minecraft:green_wool minecraft:hay_block minecraft:honey_block
+        minecraft:honeycomb_block minecraft:horn_coral_block minecraft:ice
+        minecraft:infested_chiseled_stone_bricks minecraft:infested_cobblestone
+        minecraft:infested_cracked_stone_bricks minecraft:infested_deepslate
         minecraft:infested_mossy_stone_bricks minecraft:infested_stone minecraft:infested_stone_bricks
         minecraft:iron_block minecraft:iron_ore minecraft:jack_o_lantern minecraft:jigsaw minecraft:jukebox
         minecraft:jungle_log minecraft:jungle_planks minecraft:jungle_wood minecraft:lapis_block
@@ -778,12 +794,13 @@ enum GeneratedBlockFluids {
         minecraft:orange_glazed_terracotta minecraft:orange_stained_glass minecraft:orange_terracotta
         minecraft:orange_wool minecraft:oxidized_chiseled_copper minecraft:oxidized_copper
         minecraft:oxidized_copper_bulb minecraft:oxidized_copper_grate minecraft:oxidized_cut_copper
-        minecraft:packed_ice minecraft:packed_mud minecraft:pale_moss_block minecraft:pale_oak_log
-        minecraft:pale_oak_planks minecraft:pale_oak_wood minecraft:pearlescent_froglight
-        minecraft:pink_concrete minecraft:pink_concrete_powder minecraft:pink_glazed_terracotta
-        minecraft:pink_stained_glass minecraft:pink_terracotta minecraft:pink_wool minecraft:podzol
-        minecraft:polished_andesite minecraft:polished_basalt minecraft:polished_blackstone
-        minecraft:polished_blackstone_bricks minecraft:polished_cinnabar minecraft:polished_deepslate
+        minecraft:packed_ice minecraft:packed_ice_bricks minecraft:packed_mud minecraft:pale_moss_block
+        minecraft:pale_oak_log minecraft:pale_oak_planks minecraft:pale_oak_wood
+        minecraft:pearlescent_froglight minecraft:pink_concrete minecraft:pink_concrete_powder
+        minecraft:pink_glazed_terracotta minecraft:pink_stained_glass minecraft:pink_terracotta
+        minecraft:pink_wool minecraft:podzol minecraft:polished_andesite minecraft:polished_basalt
+        minecraft:polished_blackstone minecraft:polished_blackstone_bricks minecraft:polished_calcite
+        minecraft:polished_calcite_bricks minecraft:polished_cinnabar minecraft:polished_deepslate
         minecraft:polished_diorite minecraft:polished_granite minecraft:polished_sulfur
         minecraft:polished_tuff minecraft:poplar_log minecraft:poplar_planks minecraft:poplar_wood
         minecraft:potent_sulfur minecraft:prismarine minecraft:prismarine_bricks minecraft:pumpkin
@@ -800,38 +817,38 @@ enum GeneratedBlockFluids {
         minecraft:scaffolding minecraft:sculk minecraft:sculk_catalyst minecraft:sea_lantern
         minecraft:shroomlight minecraft:slime_block minecraft:smithing_table minecraft:smoker
         minecraft:smooth_basalt minecraft:smooth_quartz minecraft:smooth_red_sandstone
-        minecraft:smooth_sandstone minecraft:smooth_stone minecraft:snow_block minecraft:soul_sand
-        minecraft:soul_soil minecraft:spawner minecraft:sponge minecraft:spruce_log minecraft:spruce_planks
-        minecraft:spruce_wood minecraft:stone minecraft:stone_bricks minecraft:stripped_acacia_log
-        minecraft:stripped_acacia_wood minecraft:stripped_bamboo_block minecraft:stripped_birch_log
-        minecraft:stripped_birch_wood minecraft:stripped_cherry_log minecraft:stripped_cherry_wood
-        minecraft:stripped_crimson_hyphae minecraft:stripped_crimson_stem minecraft:stripped_dark_oak_log
-        minecraft:stripped_dark_oak_wood minecraft:stripped_jungle_log minecraft:stripped_jungle_wood
-        minecraft:stripped_mangrove_log minecraft:stripped_mangrove_wood minecraft:stripped_oak_log
-        minecraft:stripped_oak_wood minecraft:stripped_pale_oak_log minecraft:stripped_pale_oak_wood
-        minecraft:stripped_poplar_log minecraft:stripped_poplar_wood minecraft:stripped_spruce_log
-        minecraft:stripped_spruce_wood minecraft:stripped_warped_hyphae minecraft:stripped_warped_stem
-        minecraft:structure_block minecraft:sulfur minecraft:sulfur_bricks minecraft:suspicious_gravel
-        minecraft:suspicious_sand minecraft:target minecraft:terracotta minecraft:test_block
-        minecraft:test_instance_block minecraft:tinted_glass minecraft:tnt minecraft:trial_spawner
-        minecraft:tube_coral_block minecraft:tuff minecraft:tuff_bricks minecraft:vault
-        minecraft:verdant_froglight minecraft:warped_hyphae minecraft:warped_nylium minecraft:warped_planks
-        minecraft:warped_stem minecraft:warped_wart_block minecraft:waxed_chiseled_copper
-        minecraft:waxed_copper_block minecraft:waxed_copper_bulb minecraft:waxed_copper_grate
-        minecraft:waxed_cut_copper minecraft:waxed_exposed_chiseled_copper minecraft:waxed_exposed_copper
-        minecraft:waxed_exposed_copper_bulb minecraft:waxed_exposed_copper_grate
-        minecraft:waxed_exposed_cut_copper minecraft:waxed_oxidized_chiseled_copper
-        minecraft:waxed_oxidized_copper minecraft:waxed_oxidized_copper_bulb
-        minecraft:waxed_oxidized_copper_grate minecraft:waxed_oxidized_cut_copper
-        minecraft:waxed_weathered_chiseled_copper minecraft:waxed_weathered_copper
-        minecraft:waxed_weathered_copper_bulb minecraft:waxed_weathered_copper_grate
-        minecraft:waxed_weathered_cut_copper minecraft:weathered_chiseled_copper minecraft:weathered_copper
-        minecraft:weathered_copper_bulb minecraft:weathered_copper_grate minecraft:weathered_cut_copper
-        minecraft:wet_sponge minecraft:white_concrete minecraft:white_concrete_powder
-        minecraft:white_glazed_terracotta minecraft:white_stained_glass minecraft:white_terracotta
-        minecraft:white_wool minecraft:yellow_concrete minecraft:yellow_concrete_powder
-        minecraft:yellow_glazed_terracotta minecraft:yellow_stained_glass minecraft:yellow_terracotta
-        minecraft:yellow_wool
+        minecraft:smooth_sandstone minecraft:smooth_stone minecraft:snow_block minecraft:snow_bricks
+        minecraft:soul_sand minecraft:soul_soil minecraft:spawner minecraft:sponge minecraft:spruce_log
+        minecraft:spruce_planks minecraft:spruce_wood minecraft:stone minecraft:stone_bricks
+        minecraft:stripped_acacia_log minecraft:stripped_acacia_wood minecraft:stripped_bamboo_block
+        minecraft:stripped_birch_log minecraft:stripped_birch_wood minecraft:stripped_cherry_log
+        minecraft:stripped_cherry_wood minecraft:stripped_crimson_hyphae minecraft:stripped_crimson_stem
+        minecraft:stripped_dark_oak_log minecraft:stripped_dark_oak_wood minecraft:stripped_jungle_log
+        minecraft:stripped_jungle_wood minecraft:stripped_mangrove_log minecraft:stripped_mangrove_wood
+        minecraft:stripped_oak_log minecraft:stripped_oak_wood minecraft:stripped_pale_oak_log
+        minecraft:stripped_pale_oak_wood minecraft:stripped_poplar_log minecraft:stripped_poplar_wood
+        minecraft:stripped_spruce_log minecraft:stripped_spruce_wood minecraft:stripped_warped_hyphae
+        minecraft:stripped_warped_stem minecraft:structure_block minecraft:sulfur minecraft:sulfur_bricks
+        minecraft:suspicious_gravel minecraft:suspicious_sand minecraft:target minecraft:terracotta
+        minecraft:test_block minecraft:test_instance_block minecraft:tinted_glass minecraft:tnt
+        minecraft:trial_spawner minecraft:tube_coral_block minecraft:tuff minecraft:tuff_bricks
+        minecraft:vault minecraft:verdant_froglight minecraft:warped_hyphae minecraft:warped_nylium
+        minecraft:warped_planks minecraft:warped_stem minecraft:warped_wart_block
+        minecraft:waxed_chiseled_copper minecraft:waxed_copper_block minecraft:waxed_copper_bulb
+        minecraft:waxed_copper_grate minecraft:waxed_cut_copper minecraft:waxed_exposed_chiseled_copper
+        minecraft:waxed_exposed_copper minecraft:waxed_exposed_copper_bulb
+        minecraft:waxed_exposed_copper_grate minecraft:waxed_exposed_cut_copper
+        minecraft:waxed_oxidized_chiseled_copper minecraft:waxed_oxidized_copper
+        minecraft:waxed_oxidized_copper_bulb minecraft:waxed_oxidized_copper_grate
+        minecraft:waxed_oxidized_cut_copper minecraft:waxed_weathered_chiseled_copper
+        minecraft:waxed_weathered_copper minecraft:waxed_weathered_copper_bulb
+        minecraft:waxed_weathered_copper_grate minecraft:waxed_weathered_cut_copper
+        minecraft:weathered_chiseled_copper minecraft:weathered_copper minecraft:weathered_copper_bulb
+        minecraft:weathered_copper_grate minecraft:weathered_cut_copper minecraft:wet_sponge
+        minecraft:white_concrete minecraft:white_concrete_powder minecraft:white_glazed_terracotta
+        minecraft:white_stained_glass minecraft:white_terracotta minecraft:white_wool
+        minecraft:yellow_concrete minecraft:yellow_concrete_powder minecraft:yellow_glazed_terracotta
+        minecraft:yellow_stained_glass minecraft:yellow_terracotta minecraft:yellow_wool
         """, .init(properties: [], values: [[]: true]))
         add("""
         minecraft:black_shulker_box minecraft:blue_shulker_box minecraft:brown_shulker_box

@@ -29,28 +29,28 @@
     "saved_text_formats",
     "legacy_chunk_formats"
   ],
-  "clientSHA1": "e877b6a07acd633fb3bb475002175cec036e7b87",
+  "clientSHA1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
   "extractedSHA256": {
-    "entity-types.json": "957e6552fea999c5c2f92c9001f004d27936a112e7885f8443340ebfa88816b1",
-    "facts.json": "00ab22ae6c97595eedb1c2ca7f0f0c813b85b7fb4fca58ee62882d8cfe2dbd64"
+    "entity-types.json": "5927135eead728ba3c82d752eb40bb227d94db06a4ae7d6a9ca7df297af80fb0",
+    "facts.json": "4b91d39a4f8eaff8ea48d7b79eb41b81d6c01b6a5b15e7af86a31102b85ce726"
   },
   "minecraft": {
-    "build_time": "2026-09-15T11:20:48+00:00",
-    "id": "26.3",
+    "build_time": "2026-12-08T09:53:28+00:00",
+    "id": "26.4",
     "java_component": "java-runtime-epsilon",
     "java_version": 25,
-    "name": "26.3",
+    "name": "26.4",
     "pack_version": {
-      "data_major": 121,
+      "data_major": 129,
       "data_minor": 0,
-      "resource_major": 97,
-      "resource_minor": 1
+      "resource_major": 104,
+      "resource_minor": 0
     },
-    "protocol_version": 777,
+    "protocol_version": 778,
     "series_id": "main",
     "stable": true,
     "use_editor": false,
-    "world_version": 5023
+    "world_version": 5136
   },
   "toolSHA256": {
     "Tools/EntityTypes/ExtractEntityTypes.java": "034ef2aa06a3d896a8a5d400f43931808f84a2651e3c1767f6ae8827312d320e",
@@ -58,7 +58,7 @@
     "Tools/GameFacts/ExtractAirBlocks.java": "599c41bc387d10c3eefb418b9392c20cd75eec457e5c2617c469c6a8661137a7",
     "Tools/GameFacts/ExtractBlockDefaults.java": "aeaf59aeed1cd8f0fdd041d4342a1e42c58f0e9696094a0057650957e8250272",
     "Tools/GameFacts/ExtractBlockDefinitionFacts.java": "88c1ee549a2aea353dbfdb4beca7974f958c36c49b951c3eb77fe284df231c17",
-    "Tools/GameFacts/ExtractBlockEntityRenderers.java": "87ce6f51db76814a2ca1b549511e4a75a5d2667a9e2a92a589a520db18f90cf4",
+    "Tools/GameFacts/ExtractBlockEntityRenderers.java": "acba3fe8c40a30904148b893b8f0b25f5e2be113da8421987ed1e5114933687f",
     "Tools/GameFacts/ExtractBlockFluids.java": "18916a4b6faae3600ab6008ef3a78d8eb0a61f0fdf1c686b9bdb0f26e2724bea",
     "Tools/GameFacts/ExtractBlockItems.java": "893e8068dc8399916465122f29fa28b4ae747d8a3eb8a5dd459435a92713c95f",
     "Tools/GameFacts/ExtractBlockModelSeeds.java": "fb19695b5ea82ac2d7f419a0aacea3f58e34dbc6adee28d89560f7bc30b61e2d",
@@ -68,7 +68,7 @@
     "Tools/GameFacts/ExtractEnchantmentEffects.java": "ffaa5e1d13bf377b7b9864f212d92c29d4ef986f944881a840b2e2e111a8d6f8",
     "Tools/GameFacts/ExtractEntityRenames.java": "69e37560a0e7e55b9a65560630ce40314bdeec96a58ee628827b8066f216eeca",
     "Tools/GameFacts/ExtractEquipmentFacts.java": "d606927f602618942d6e0d6f6874f0679f2b3338f957529ec27512876bda5a86",
-    "Tools/GameFacts/ExtractGameFacts.java": "fe2199d3cb5302c1f74404a37a67eb2bcba5c6acb4145b4045d4558011fc5191",
+    "Tools/GameFacts/ExtractGameFacts.java": "f44141098dd4aef95af97502ef20cba39ad914c9619842689dd6eac87f4de682",
     "Tools/GameFacts/ExtractHealthDefaults.java": "021a2763aae089181964c60395139e8c35c957332bff51e94714f93e27b6d5f2",
     "Tools/GameFacts/ExtractItemModelFacts.java": "eb89922e3e4600f2b950357eea289a23a46053f603d7e683628bfb50d3192d61",
     "Tools/GameFacts/ExtractLegacyChunkFacts.java": "2e90b32efdd49914a7385d480cdf75aa4027b586d3ed049fb985a7c7fb80ec3d",
@@ -80,14 +80,14 @@
     "Tools/GameFacts/ExtractPortalFacts.java": "7a2bc0074479417c0db5bcd8b00a1807f283f8a2c0fec78da0cccc44d3178b2a",
     "Tools/GameFacts/ExtractPotionColors.java": "ee548fc89a1db3ad23c233830cf998d4f6467a5527d22a80242d4838bdaebfa2",
     "Tools/GameFacts/ExtractProgressRenames.java": "a2176da28296a96c3ca83c6ef189ae12f1cb044c65f60245947547e9780b958e",
-    "Tools/GameFacts/ExtractSaveRenames.java": "a970ac43124e602a10d7e77eaa0b6fe438de9675c3b03258ccb76abc693bce86",
+    "Tools/GameFacts/ExtractSaveRenames.java": "6a9cd9fcb02b0b124538f12f2d41b9956014e7c3de02ae0acab2c5f96cd81336",
     "Tools/GameFacts/ExtractSavedText.java": "bf44d1f8a4044314b7f2ae1eed6c4619e11bba5f1fa327efd8c382ae532da5ca",
-    "Tools/GameFacts/ExtractSpawnEggs.java": "7f7b6f24175c42ec56f024c806f91ca4184e4997be56768aae6f4f84565a4eba",
+    "Tools/GameFacts/ExtractSpawnEggs.java": "4d24c2ab253d19aeac9322b19ddeb590a6b1454fdb4b27ae22259d99f3d55a3a",
     "Tools/GameFacts/ExtractSpecialItemModels.java": "8fda563fc726f8d3c796bf0db514954f1e3aaf5296878478f77f2c155cc90c16",
     "Tools/GameFacts/ExtractStatisticUnits.java": "f4554079f8d2d7d2599326b58bb6ae10b48fdb61b6a9e687b79fb36315645633",
     "Tools/GameFacts/ExtractTradingFacts.java": "14569eeaa773d7fa58bc3c1ba52075992f57be99a40c48cc8d8768cefd78a8a7",
     "Tools/GameFacts/interpretation_digests.py": "beb9fe4d38a6e03d0f7ae47eddbfe15aaf349a2b325e4d1be7c8a7190710a1fe",
-    "Tools/GameFacts/regenerate.py": "e2190a6569447de5cf1c64af93edfe78cb7f3b75ff53bc317fb14d374433a7dc",
+    "Tools/GameFacts/regenerate.py": "0e6d0b1e4a4f33a80cefbc6eb6af63a863e4e02be022945aebe7a7cb179354ec",
     "Tools/GameFacts/special_item_models.py": "b530d0399a2297bb961a3d70788db26d56e48206f55eeeecf9fd26e97b9bf10e"
   }
 }

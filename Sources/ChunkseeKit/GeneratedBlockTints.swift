@@ -49,15 +49,16 @@ enum GeneratedBlockTints {
         minecraft:blue_wool minecraft:blue_wool_slab minecraft:blue_wool_stairs minecraft:bone_block
         minecraft:bookshelf minecraft:brain_coral minecraft:brain_coral_block minecraft:brain_coral_fan
         minecraft:brain_coral_wall_fan minecraft:brewing_stand minecraft:brick_slab minecraft:brick_stairs
-        minecraft:brick_wall minecraft:bricks minecraft:brown_banner minecraft:brown_bed
-        minecraft:brown_candle minecraft:brown_candle_cake minecraft:brown_carpet minecraft:brown_concrete
-        minecraft:brown_concrete_powder minecraft:brown_concrete_slab minecraft:brown_concrete_stairs
-        minecraft:brown_glazed_terracotta minecraft:brown_mushroom minecraft:brown_mushroom_block
-        minecraft:brown_shulker_box minecraft:brown_stained_glass minecraft:brown_stained_glass_pane
-        minecraft:brown_terracotta minecraft:brown_wall_banner minecraft:brown_wool
-        minecraft:brown_wool_slab minecraft:brown_wool_stairs minecraft:bubble_coral
+        minecraft:brick_wall minecraft:bricks minecraft:brittle_ice minecraft:brown_banner
+        minecraft:brown_bed minecraft:brown_candle minecraft:brown_candle_cake minecraft:brown_carpet
+        minecraft:brown_concrete minecraft:brown_concrete_powder minecraft:brown_concrete_slab
+        minecraft:brown_concrete_stairs minecraft:brown_glazed_terracotta minecraft:brown_mushroom
+        minecraft:brown_mushroom_block minecraft:brown_shulker_box minecraft:brown_stained_glass
+        minecraft:brown_stained_glass_pane minecraft:brown_terracotta minecraft:brown_wall_banner
+        minecraft:brown_wool minecraft:brown_wool_slab minecraft:brown_wool_stairs minecraft:bubble_coral
         minecraft:bubble_coral_block minecraft:bubble_coral_fan minecraft:bubble_coral_wall_fan
         minecraft:budding_amethyst minecraft:cactus minecraft:cactus_flower minecraft:cake minecraft:calcite
+        minecraft:calcite_pillar minecraft:calcite_slab minecraft:calcite_stairs minecraft:calcite_wall
         minecraft:calibrated_sculk_sensor minecraft:campfire minecraft:candle minecraft:candle_cake
         minecraft:carrots minecraft:cartography_table minecraft:carved_pumpkin minecraft:cauldron
         minecraft:cave_air minecraft:cave_vines minecraft:cave_vines_plant minecraft:chain_command_block
@@ -68,17 +69,18 @@ enum GeneratedBlockTints {
         minecraft:cherry_wall_hanging_sign minecraft:cherry_wall_sign minecraft:cherry_wood minecraft:chest
         minecraft:chipped_anvil minecraft:chiseled_bookshelf minecraft:chiseled_cinnabar
         minecraft:chiseled_copper minecraft:chiseled_deepslate minecraft:chiseled_nether_bricks
-        minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
+        minecraft:chiseled_packed_ice minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
         minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks minecraft:chiseled_sandstone
-        minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur minecraft:chiseled_tuff
-        minecraft:chiseled_tuff_bricks minecraft:chorus_flower minecraft:chorus_plant minecraft:cinnabar
-        minecraft:cinnabar_brick_slab minecraft:cinnabar_brick_stairs minecraft:cinnabar_brick_wall
-        minecraft:cinnabar_bricks minecraft:cinnabar_slab minecraft:cinnabar_stairs minecraft:cinnabar_wall
-        minecraft:clay minecraft:closed_eyeblossom minecraft:coal_block minecraft:coal_ore
-        minecraft:coarse_dirt minecraft:cobbled_deepslate minecraft:cobbled_deepslate_slab
-        minecraft:cobbled_deepslate_stairs minecraft:cobbled_deepslate_wall minecraft:cobblestone
-        minecraft:cobblestone_slab minecraft:cobblestone_stairs minecraft:cobblestone_wall minecraft:cobweb
-        minecraft:cocoa minecraft:command_block minecraft:comparator minecraft:composter minecraft:conduit
+        minecraft:chiseled_soulshale minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
+        minecraft:chiseled_tuff minecraft:chiseled_tuff_bricks minecraft:chorus_flower
+        minecraft:chorus_plant minecraft:cinnabar minecraft:cinnabar_brick_slab
+        minecraft:cinnabar_brick_stairs minecraft:cinnabar_brick_wall minecraft:cinnabar_bricks
+        minecraft:cinnabar_slab minecraft:cinnabar_stairs minecraft:cinnabar_wall minecraft:clay
+        minecraft:closed_eyeblossom minecraft:coal_block minecraft:coal_ore minecraft:coarse_dirt
+        minecraft:cobbled_deepslate minecraft:cobbled_deepslate_slab minecraft:cobbled_deepslate_stairs
+        minecraft:cobbled_deepslate_wall minecraft:cobblestone minecraft:cobblestone_slab
+        minecraft:cobblestone_stairs minecraft:cobblestone_wall minecraft:cobweb minecraft:cocoa
+        minecraft:command_block minecraft:comparator minecraft:composter minecraft:conduit
         minecraft:copper_bars minecraft:copper_block minecraft:copper_bulb minecraft:copper_chain
         minecraft:copper_chest minecraft:copper_door minecraft:copper_golem_statue minecraft:copper_grate
         minecraft:copper_lantern minecraft:copper_ore minecraft:copper_torch minecraft:copper_trapdoor
@@ -154,8 +156,8 @@ enum GeneratedBlockTints {
         minecraft:green_wool_stairs minecraft:grindstone minecraft:hanging_roots minecraft:hay_block
         minecraft:heavy_core minecraft:heavy_weighted_pressure_plate minecraft:honey_block
         minecraft:honeycomb_block minecraft:hopper minecraft:horn_coral minecraft:horn_coral_block
-        minecraft:horn_coral_fan minecraft:horn_coral_wall_fan minecraft:ice
-        minecraft:infested_chiseled_stone_bricks minecraft:infested_cobblestone
+        minecraft:horn_coral_fan minecraft:horn_coral_wall_fan minecraft:ice minecraft:ice_crystal
+        minecraft:icicle minecraft:infested_chiseled_stone_bricks minecraft:infested_cobblestone
         minecraft:infested_cracked_stone_bricks minecraft:infested_deepslate
         minecraft:infested_mossy_stone_bricks minecraft:infested_stone minecraft:infested_stone_bricks
         minecraft:iron_bars minecraft:iron_block minecraft:iron_chain minecraft:iron_door minecraft:iron_ore
@@ -228,56 +230,60 @@ enum GeneratedBlockTints {
         minecraft:oxidized_copper_golem_statue minecraft:oxidized_copper_grate
         minecraft:oxidized_copper_lantern minecraft:oxidized_copper_trapdoor minecraft:oxidized_cut_copper
         minecraft:oxidized_cut_copper_slab minecraft:oxidized_cut_copper_stairs
-        minecraft:oxidized_lightning_rod minecraft:packed_ice minecraft:packed_mud
-        minecraft:pale_hanging_moss minecraft:pale_moss_block minecraft:pale_moss_carpet
-        minecraft:pale_oak_button minecraft:pale_oak_door minecraft:pale_oak_fence
-        minecraft:pale_oak_fence_gate minecraft:pale_oak_hanging_sign minecraft:pale_oak_leaves
-        minecraft:pale_oak_log minecraft:pale_oak_planks minecraft:pale_oak_pressure_plate
-        minecraft:pale_oak_sapling minecraft:pale_oak_shelf minecraft:pale_oak_sign minecraft:pale_oak_slab
-        minecraft:pale_oak_stairs minecraft:pale_oak_trapdoor minecraft:pale_oak_wall_hanging_sign
-        minecraft:pale_oak_wall_sign minecraft:pale_oak_wood minecraft:pearlescent_froglight minecraft:peony
-        minecraft:petrified_oak_slab minecraft:piglin_head minecraft:piglin_wall_head minecraft:pink_banner
-        minecraft:pink_bed minecraft:pink_candle minecraft:pink_candle_cake minecraft:pink_carpet
-        minecraft:pink_concrete minecraft:pink_concrete_powder minecraft:pink_concrete_slab
-        minecraft:pink_concrete_stairs minecraft:pink_glazed_terracotta minecraft:pink_shulker_box
-        minecraft:pink_stained_glass minecraft:pink_stained_glass_pane minecraft:pink_terracotta
-        minecraft:pink_tulip minecraft:pink_wall_banner minecraft:pink_wool minecraft:pink_wool_slab
-        minecraft:pink_wool_stairs minecraft:piston minecraft:piston_head minecraft:pitcher_crop
-        minecraft:pitcher_plant minecraft:player_head minecraft:player_wall_head minecraft:podzol
-        minecraft:pointed_dripstone minecraft:polished_andesite minecraft:polished_andesite_slab
-        minecraft:polished_andesite_stairs minecraft:polished_basalt minecraft:polished_blackstone
-        minecraft:polished_blackstone_brick_slab minecraft:polished_blackstone_brick_stairs
-        minecraft:polished_blackstone_brick_wall minecraft:polished_blackstone_bricks
-        minecraft:polished_blackstone_button minecraft:polished_blackstone_pressure_plate
-        minecraft:polished_blackstone_slab minecraft:polished_blackstone_stairs
-        minecraft:polished_blackstone_wall minecraft:polished_cinnabar minecraft:polished_cinnabar_slab
-        minecraft:polished_cinnabar_stairs minecraft:polished_cinnabar_wall minecraft:polished_deepslate
-        minecraft:polished_deepslate_slab minecraft:polished_deepslate_stairs
-        minecraft:polished_deepslate_wall minecraft:polished_diorite minecraft:polished_diorite_slab
-        minecraft:polished_diorite_stairs minecraft:polished_granite minecraft:polished_granite_slab
-        minecraft:polished_granite_stairs minecraft:polished_sulfur minecraft:polished_sulfur_slab
-        minecraft:polished_sulfur_stairs minecraft:polished_sulfur_wall minecraft:polished_tuff
-        minecraft:polished_tuff_slab minecraft:polished_tuff_stairs minecraft:polished_tuff_wall
-        minecraft:poplar_button minecraft:poplar_door minecraft:poplar_fence minecraft:poplar_fence_gate
-        minecraft:poplar_hanging_sign minecraft:poplar_log minecraft:poplar_planks
-        minecraft:poplar_pressure_plate minecraft:poplar_sapling minecraft:poplar_shelf
-        minecraft:poplar_sign minecraft:poplar_slab minecraft:poplar_stairs minecraft:poplar_trapdoor
-        minecraft:poplar_wall_hanging_sign minecraft:poplar_wall_sign minecraft:poplar_wood minecraft:poppy
-        minecraft:potatoes minecraft:potent_sulfur minecraft:potted_acacia_sapling minecraft:potted_allium
-        minecraft:potted_azalea_bush minecraft:potted_azure_bluet minecraft:potted_bamboo
-        minecraft:potted_birch_sapling minecraft:potted_blue_orchid minecraft:potted_brown_mushroom
-        minecraft:potted_cactus minecraft:potted_cherry_sapling minecraft:potted_closed_eyeblossom
-        minecraft:potted_cornflower minecraft:potted_crimson_fungus minecraft:potted_crimson_roots
-        minecraft:potted_dandelion minecraft:potted_dark_oak_sapling minecraft:potted_dead_bush
-        minecraft:potted_flowering_azalea_bush minecraft:potted_golden_dandelion
-        minecraft:potted_jungle_sapling minecraft:potted_lily_of_the_valley
-        minecraft:potted_mangrove_propagule minecraft:potted_oak_sapling minecraft:potted_open_eyeblossom
-        minecraft:potted_orange_tulip minecraft:potted_oxeye_daisy minecraft:potted_pale_oak_sapling
-        minecraft:potted_pink_tulip minecraft:potted_poplar_sapling minecraft:potted_poppy
-        minecraft:potted_red_mushroom minecraft:potted_red_tulip minecraft:potted_spruce_sapling
-        minecraft:potted_torchflower minecraft:potted_warped_fungus minecraft:potted_warped_roots
-        minecraft:potted_white_tulip minecraft:potted_wither_rose minecraft:powder_snow
-        minecraft:powder_snow_cauldron minecraft:powered_rail minecraft:prismarine
+        minecraft:oxidized_lightning_rod minecraft:packed_ice minecraft:packed_ice_brick_slab
+        minecraft:packed_ice_brick_stairs minecraft:packed_ice_brick_wall minecraft:packed_ice_bricks
+        minecraft:packed_mud minecraft:pale_hanging_moss minecraft:pale_moss_block
+        minecraft:pale_moss_carpet minecraft:pale_oak_button minecraft:pale_oak_door
+        minecraft:pale_oak_fence minecraft:pale_oak_fence_gate minecraft:pale_oak_hanging_sign
+        minecraft:pale_oak_leaves minecraft:pale_oak_log minecraft:pale_oak_planks
+        minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling minecraft:pale_oak_shelf
+        minecraft:pale_oak_sign minecraft:pale_oak_slab minecraft:pale_oak_stairs
+        minecraft:pale_oak_trapdoor minecraft:pale_oak_wall_hanging_sign minecraft:pale_oak_wall_sign
+        minecraft:pale_oak_wood minecraft:pearlescent_froglight minecraft:peony minecraft:petrified_oak_slab
+        minecraft:piglin_head minecraft:piglin_wall_head minecraft:pink_banner minecraft:pink_bed
+        minecraft:pink_candle minecraft:pink_candle_cake minecraft:pink_carpet minecraft:pink_concrete
+        minecraft:pink_concrete_powder minecraft:pink_concrete_slab minecraft:pink_concrete_stairs
+        minecraft:pink_glazed_terracotta minecraft:pink_shulker_box minecraft:pink_stained_glass
+        minecraft:pink_stained_glass_pane minecraft:pink_terracotta minecraft:pink_tulip
+        minecraft:pink_wall_banner minecraft:pink_wool minecraft:pink_wool_slab minecraft:pink_wool_stairs
+        minecraft:piston minecraft:piston_head minecraft:pitcher_crop minecraft:pitcher_plant
+        minecraft:player_head minecraft:player_wall_head minecraft:podzol minecraft:pointed_dripstone
+        minecraft:polished_andesite minecraft:polished_andesite_slab minecraft:polished_andesite_stairs
+        minecraft:polished_basalt minecraft:polished_blackstone minecraft:polished_blackstone_brick_slab
+        minecraft:polished_blackstone_brick_stairs minecraft:polished_blackstone_brick_wall
+        minecraft:polished_blackstone_bricks minecraft:polished_blackstone_button
+        minecraft:polished_blackstone_pressure_plate minecraft:polished_blackstone_slab
+        minecraft:polished_blackstone_stairs minecraft:polished_blackstone_wall minecraft:polished_calcite
+        minecraft:polished_calcite_brick_slab minecraft:polished_calcite_brick_stairs
+        minecraft:polished_calcite_brick_wall minecraft:polished_calcite_bricks
+        minecraft:polished_calcite_slab minecraft:polished_calcite_stairs minecraft:polished_calcite_wall
+        minecraft:polished_cinnabar minecraft:polished_cinnabar_slab minecraft:polished_cinnabar_stairs
+        minecraft:polished_cinnabar_wall minecraft:polished_deepslate minecraft:polished_deepslate_slab
+        minecraft:polished_deepslate_stairs minecraft:polished_deepslate_wall minecraft:polished_diorite
+        minecraft:polished_diorite_slab minecraft:polished_diorite_stairs minecraft:polished_granite
+        minecraft:polished_granite_slab minecraft:polished_granite_stairs minecraft:polished_sulfur
+        minecraft:polished_sulfur_slab minecraft:polished_sulfur_stairs minecraft:polished_sulfur_wall
+        minecraft:polished_tuff minecraft:polished_tuff_slab minecraft:polished_tuff_stairs
+        minecraft:polished_tuff_wall minecraft:poplar_button minecraft:poplar_door minecraft:poplar_fence
+        minecraft:poplar_fence_gate minecraft:poplar_hanging_sign minecraft:poplar_log
+        minecraft:poplar_planks minecraft:poplar_pressure_plate minecraft:poplar_sapling
+        minecraft:poplar_shelf minecraft:poplar_sign minecraft:poplar_slab minecraft:poplar_stairs
+        minecraft:poplar_trapdoor minecraft:poplar_wall_hanging_sign minecraft:poplar_wall_sign
+        minecraft:poplar_wood minecraft:poppy minecraft:potatoes minecraft:potent_sulfur
+        minecraft:potted_acacia_sapling minecraft:potted_allium minecraft:potted_azalea_bush
+        minecraft:potted_azure_bluet minecraft:potted_bamboo minecraft:potted_birch_sapling
+        minecraft:potted_blue_orchid minecraft:potted_brown_mushroom minecraft:potted_cactus
+        minecraft:potted_cherry_sapling minecraft:potted_closed_eyeblossom minecraft:potted_cornflower
+        minecraft:potted_crimson_fungus minecraft:potted_crimson_roots minecraft:potted_dandelion
+        minecraft:potted_dark_oak_sapling minecraft:potted_dead_bush minecraft:potted_flowering_azalea_bush
+        minecraft:potted_golden_dandelion minecraft:potted_jungle_sapling
+        minecraft:potted_lily_of_the_valley minecraft:potted_mangrove_propagule minecraft:potted_oak_sapling
+        minecraft:potted_open_eyeblossom minecraft:potted_orange_tulip minecraft:potted_oxeye_daisy
+        minecraft:potted_pale_oak_sapling minecraft:potted_pink_tulip minecraft:potted_poplar_sapling
+        minecraft:potted_poppy minecraft:potted_red_mushroom minecraft:potted_red_tulip
+        minecraft:potted_spruce_sapling minecraft:potted_torchflower minecraft:potted_warped_fungus
+        minecraft:potted_warped_roots minecraft:potted_white_tulip minecraft:potted_wither_rose
+        minecraft:powder_snow minecraft:powder_snow_cauldron minecraft:powered_rail minecraft:prismarine
         minecraft:prismarine_brick_slab minecraft:prismarine_brick_stairs minecraft:prismarine_bricks
         minecraft:prismarine_slab minecraft:prismarine_stairs minecraft:prismarine_wall minecraft:pumpkin
         minecraft:purple_banner minecraft:purple_bed minecraft:purple_candle minecraft:purple_candle_cake
@@ -314,7 +320,8 @@ enum GeneratedBlockTints {
         minecraft:smooth_quartz_stairs minecraft:smooth_red_sandstone minecraft:smooth_red_sandstone_slab
         minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone minecraft:smooth_sandstone_slab
         minecraft:smooth_sandstone_stairs minecraft:smooth_stone minecraft:smooth_stone_slab
-        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:soul_campfire
+        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:snow_brick_slab
+        minecraft:snow_brick_stairs minecraft:snow_brick_wall minecraft:snow_bricks minecraft:soul_campfire
         minecraft:soul_fire minecraft:soul_lantern minecraft:soul_sand minecraft:soul_soil
         minecraft:soul_torch minecraft:soul_wall_torch minecraft:spawner minecraft:sponge
         minecraft:spore_blossom minecraft:spruce_button minecraft:spruce_door minecraft:spruce_fence

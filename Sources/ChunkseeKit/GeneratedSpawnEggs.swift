@@ -58,6 +58,8 @@ enum GeneratedSpawnEggs {
         // SpawnEggItem.byId: item-registry ENTITY_DATA / TypedEntityData.type.
         "minecraft:frog": "minecraft:frog_spawn_egg",
         // SpawnEggItem.byId: item-registry ENTITY_DATA / TypedEntityData.type.
+        "minecraft:frostbite": "minecraft:frostbite_spawn_egg",
+        // SpawnEggItem.byId: item-registry ENTITY_DATA / TypedEntityData.type.
         "minecraft:ghast": "minecraft:ghast_spawn_egg",
         // SpawnEggItem.byId: item-registry ENTITY_DATA / TypedEntityData.type.
         "minecraft:glow_squid": "minecraft:glow_squid_spawn_egg",
