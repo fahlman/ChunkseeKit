@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.animal.panda.Panda;
@@ -23,6 +25,9 @@ public final class ExtractGameFacts {
     public static void main(String[] args) throws Exception {
         if (args.length != 3) throw new IllegalArgumentException("Expected facts/entity-class paths and current data version");
         ExtractEntityTypes.main(new String[] {args[1]});
+        // ClientBootstrap makes this call at client start; since 26.4 it fills the client registries
+        // (block entity renderers among them) that the server bootstrap above leaves empty.
+        BuiltInClientRegistries.bootStrap();
         var entityTypes = JsonParser.parseString(Files.readString(Path.of(args[1]))).getAsJsonObject();
         var facts = new JsonObject();
         var dyes = new JsonArray();
@@ -30,7 +35,8 @@ public final class ExtractGameFacts {
             var entry = new JsonObject();
             entry.addProperty("id", color.getId());
             entry.addProperty("name", color.getSerializedName());
-            entry.addProperty("textureRGB", color.getTextureDiffuseColor() & 0xffffff);
+            // The banner/shield and cat/wolf collar renderers pick from this shared collection.
+            entry.addProperty("textureRGB", CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xffffff);
             dyes.add(entry);
         }
         facts.add("dyes", dyes);

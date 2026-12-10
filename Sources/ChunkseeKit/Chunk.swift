@@ -240,7 +240,7 @@ public struct Chunk: Sendable {
     /// Cache contract for terrain, biomes, heightmaps, saved-light fields and surface traversal. Bump the
     /// revision when these readers or their shared format/upgrade rules change meaning.
     public static let interpretationVersion = InterpretationVersion(
-        domain: "terrain", revision: 3, generatedFacts: GeneratedInterpretationDigests.terrain,
+        domain: "terrain", revision: 4, generatedFacts: GeneratedInterpretationDigests.terrain,
         dependencies: [])
 
     /// Saved metadata, when present; structural decoding does not require a version label.

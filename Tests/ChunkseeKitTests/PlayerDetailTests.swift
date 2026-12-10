@@ -133,7 +133,7 @@ import Testing
         for (identity, amplifier, amount) in encodings {
             let modifier = NBT.compound(identity.merging(["Amount": .double(amount), "Operation": .int(0)]) { _, new in new })
             let info = player(["DataVersion": .int(2586), "Attributes": .list([.compound([
-                "Name": .string("generic.maxHealth"), "Base": .double(20), "Modifiers": .list([modifier]),
+                "Name": .string("minecraft:generic.max_health"), "Base": .double(20), "Modifiers": .list([modifier]),
             ])]), "ActiveEffects": .list([.compound(["Id": .byte(21), "Amplifier": .byte(amplifier), "Duration": .int(1200)])])])
             #expect(info.maximumHealth(enchantments: [:]) == 20 + amount)
         }

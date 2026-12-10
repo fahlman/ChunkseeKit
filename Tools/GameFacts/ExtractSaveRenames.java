@@ -15,10 +15,10 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Function;
 import net.minecraft.util.datafix.DataFixers;
-import net.minecraft.util.datafix.fixes.ItemRenameFix;
 import net.minecraft.util.datafix.fixes.ItemStackTheFlatteningFix;
 import net.minecraft.util.datafix.fixes.BedItemColorFix;
 import net.minecraft.util.datafix.fixes.LegacyBlockRenameFix;
+import net.minecraft.util.datafix.fixes.NamespacedStringRenameFix;
 import net.minecraft.util.datafix.fixes.NamespacedTypeRenameFix;
 import net.minecraft.util.datafix.fixes.References;
 
@@ -45,7 +45,10 @@ final class ExtractSaveRenames {
             if (fix instanceof LegacyBlockRenameFix) {
                 rename = (Function<String, String>) field(fix, "val$renamer");
                 kind = "block"; reference = References.BLOCK_NAME;
-            } else if (fix instanceof ItemRenameFix) {
+            } else if (fix instanceof NamespacedStringRenameFix
+                    && field(fix, "namespacedStringType").equals(References.ITEM_NAME)) {
+                // ItemRenameFix.create builds this since 26.4. Its fluid renames are skipped: the
+                // reader never reads saved fluid IDs (Chunk skips fluid_ticks).
                 rename = (Function<String, String>) field(fix, "val$fixItem");
                 kind = "item"; reference = References.ITEM_NAME;
             } else if (fix instanceof NamespacedTypeRenameFix

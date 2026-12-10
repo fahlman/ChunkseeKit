@@ -65,6 +65,36 @@ import ChunkseeKitTestSupport
         }
     }
 
+    /// Fluid identity is a generated code fact from the latest release, which saves every water
+    /// level as minecraft:water. So a pack that replaces the water tag with only that ID includes
+    /// flowing water over either game's base tag, as does the vanilla bubble_column_can_occupy
+    /// tag, even though an older game left those levels out. A pack naming only the old flowing
+    /// ID includes none (#217).
+    @Test func fluidTagsCoverEveryLevelOverEitherGamesBaseTag() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let bubbles = try tag("fluid", "bubble_column_can_occupy", ["water"])
+        let olderJar = try assets([tag("fluid", "water", ["water", "flowing_water"]),
+                                   tag("fluid", "lava", ["lava", "flowing_lava"]), bubbles])
+        let newerJar = try assets([tag("fluid", "water", ["water"]), tag("fluid", "lava", ["lava"]), bubbles])
+        try folder("only_source", root: root, entries: [tag("fluid", "water", ["water"], replace: true),
+                                                        tag("fluid", "lava", ["lava"], replace: true)])
+        try folder("only_flowing", root: root, entries: [tag("fluid", "water", ["flowing_water"], replace: true)])
+        let ids: Set<String> = ["water", "lava", "bubble_column_can_occupy"]
+        for jar in [olderJar, newerJar] {
+            let replaced = try world(root, packs: ["vanilla", "file/only_source"]).tags(for: ids, in: "fluid", assets: jar)
+            let flowing = try world(root, packs: ["vanilla", "file/only_flowing"]).tags(for: ids, in: "fluid", assets: jar)
+            for level in (0...15).map(String.init) {
+                let water = BlockState("water", properties: ["level": level])
+                let lava = BlockState("lava", properties: ["level": level])
+                #expect(water.containsFluid(in: replaced["minecraft:water"]) == true, "level \(level)")
+                #expect(lava.containsFluid(in: replaced["minecraft:lava"]) == true, "level \(level)")
+                #expect(water.containsFluid(in: replaced["minecraft:bubble_column_can_occupy"]) == true, "level \(level)")
+                #expect(water.containsFluid(in: flowing["minecraft:water"]) == false, "level \(level)")
+            }
+        }
+    }
+
     @Test func optionalMissingTagsAreSkippedButMalformedOrCyclicTagsStayUnknown() throws {
         let jar = try assets([
             tag("block", "test:optional", [["id": "#test:absent", "required": false], "test:real"]),

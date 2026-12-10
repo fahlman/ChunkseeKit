@@ -31,6 +31,7 @@ enum GeneratedHealthDefaults {
         "minecraft:evoker": 24.0,
         "minecraft:fox": 10.0,
         "minecraft:frog": 10.0,
+        "minecraft:frostbite": 24.0,
         "minecraft:ghast": 10.0,
         "minecraft:giant": 100.0,
         "minecraft:glow_squid": 10.0,

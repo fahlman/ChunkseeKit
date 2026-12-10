@@ -120,8 +120,10 @@ Sources and interpretation:
   queries reuse the existing generated statistic rename chain; saved values stay unchanged.
   No version gate or statistic-name suffix rule establishes a unit.
 
-- `BlockEntityRenderers.PROVIDERS` and `BlockEntityType.isValid` identify blocks with a registered
-  code renderer. Every registered state is independently checked by creating its actual block
+- The client registry `BuiltInClientRegistries.BLOCK_ENTITY_RENDERER`, keyed by each block entity
+  type's registry ID, and `BlockEntityType.isValid` identify blocks with a registered code renderer.
+  The extractor fills that registry with `BuiltInClientRegistries.bootStrap`, as client start does.
+  Every registered state is independently checked by creating its actual block
   entity and looking up that entity's type, as the dispatcher does. If the block factory returns
   null because creation needs a world operation, the registered type factory supplies the entity;
   raw samples distinguish that narrower check. Generation fails if these
@@ -159,7 +161,8 @@ Sources and interpretation:
   explicit expected errors. JsonOps/NbtOps supply numeric kinds and heterogeneous-list wrapping.
   Runtime normalization uses these generated facts once and leaves native strings literal.
 
-- `DataFixers` supplies its ordered `LegacyBlockRenameFix`, `ItemRenameFix` and biome
+- `DataFixers` supplies its ordered `LegacyBlockRenameFix`, item-name
+  `NamespacedStringRenameFix` (built by `ItemRenameFix.create`) and biome
   `NamespacedTypeRenameFix` instances. Captured equality maps/strings and the class's literal
   string pool supply inputs; the real rename functions supply outputs and DataFix version keys
   supply applicability. Every emitted transition must also match the real fix chain across
@@ -222,8 +225,8 @@ Sources and interpretation:
   records only these code facts. Dimension and biome contents are always read at runtime.
   `MobSpawnSettingsModifier.overlay` establishes replacement of named categories, including
   empty ones, and inheritance of unmentioned categories; it is not a list append operation.
-- `DyeColor.getId`, `getSerializedName` and `getTextureDiffuseColor` supply dye identities and
-  the texture multiplier used by banners/shields, collars and sheep.
+- `DyeColor.getId` and `getSerializedName` supply dye identities. `CommonColors.TEXTURE_TINT_COLORS`
+  supplies the texture multiplier that banners/shields and cat/wolf collars pick by dye color.
 - Axolotl, Parrot and Llama `Variant`, and equine `Variant`, supply `getId`/`getSerializedName`.
   Equine `Markings` has no serialized name; its enum symbols supply engine keys. `NONE` is
   represented by absent markings. Horse's saved integer packs coat and markings into bytes.
@@ -271,10 +274,11 @@ Sources and interpretation:
   properties remain unknown, while property-independent resource choices need no default.
   Generated defaults are available for any parseable asset version. Updating them requires
   this same release command, with no version-specific copy or hand-edited block list.
-- SpawnEggItem.byId queries registered item ENTITY_DATA for a matching TypedEntityData.type.
-  It supplies the entity-to-egg relationship after item prototypes are bound; neither a name
-  suffix nor an item-picture definition establishes that fact. The extractor records its
-  actual result for each entity, checking that a returned item is a SpawnEggItem. No explicit
+- Registered items whose ENTITY_DATA names the entity through TypedEntityData.type, filtered to
+  SpawnEggItem, supply the entity-to-egg relationship after item prototypes are bound. This is
+  SpawnEggItem.byId's query without its findAny: since 26.4 boats and minecarts carry the same
+  component. Neither a name suffix nor an item-picture definition establishes that fact.
+  Generation fails if an entity has two eggs or if byId returns a different egg. No explicit
   no-egg or custom-entity list is generated. Runtime lookup also requires a readable item
   definition in the supplied jar; model support and picture rendering remain separate.
 
@@ -327,7 +331,10 @@ Sources and interpretation:
   Every possible state is sampled. Properties are removed from each result only when all
   registered combinations prove them irrelevant; this keeps unrelated saved errors independent.
   The shared generated block defaults supply omitted properties at runtime. These facts are not
-  an existence catalog, texture-coverage estimate, fluid simulation or version gate.
+  an existence catalog, texture-coverage estimate, fluid simulation or version gate. Fluid
+  identity follows the generating release whichever game's files are selected: since 26.4 every
+  water or lava level is `minecraft:water` or `minecraft:lava`, so a tag naming only those IDs
+  includes flowing levels that an older game left out (#217).
 
 `BlockStateValues` owns the property reduction shared by the tint, fluid and upper-face
 extractors. It removes a property only when projecting it away leaves one equal result for

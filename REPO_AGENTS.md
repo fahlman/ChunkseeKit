@@ -246,6 +246,15 @@ biome names are unchanged. Terrain revision 3 records the changed `hasPerBlockBi
 region facts, block counts and light inherit the new terrain identity without their own
 revision. Every skip profile keeps the root status.
 
+Minecraft 26.4 reading rules (#217): `NamespacedSchema.ensureNamespaced` became textual, so
+SaveDataUpgrade's one `ensureNamespaced` adds `minecraft:` to any string without a colon (and
+`minecraft` before a leading colon), whether or not the result is a valid identifier. Renames,
+attribute prefixes and item flattening all look names up through it. Gson 2.15 no longer rejects
+an integer whose wrapped long accumulator reaches zero, so AssetJSON reads integers past the long
+range as numbers, within StrictJsonParser's 1,024-character token limit. Terrain revision 4 and
+assets revision 3 record these handwritten changes; light, region facts and block counts inherit
+terrain revision 4.
+
 The unreleased #128 `Chunk.keysNotNeededForBiomes` profile extends the terrain skip set with
 `block_states` and `Heightmaps`. Neighbor-only readers pass it to RegionFile, construct the
 existing Chunk and retain its biomeSnapshot; no second decoder or cache is introduced.

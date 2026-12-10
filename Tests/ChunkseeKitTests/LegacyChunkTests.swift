@@ -15,7 +15,7 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
         let output = try jsonNBT(record.output)
         let original = input
         let actual = try Chunk(nbt: input)
-        let expected = try Chunk(nbt: output)
+        let expected = try Chunk(nbt: retainedTerrain(output, "\(record.name), saved \(record.version)"))
         #expect(actual.x == expected.x && actual.z == expected.z)
         #expect(actual.minSectionY == expected.minSectionY)
         #expect(actual.lastUpdate == expected.lastUpdate && actual.inhabitedTime == expected.inhabitedTime)
@@ -119,7 +119,8 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
             if let values = object as? [Any] {
                 if key == "Pos" { return .list(values.map { .double(($0 as! NSNumber).doubleValue) }) }
                 if key == "BlockLight" || key == "SkyLight" { return .byteArray(values.map { ($0 as! NSNumber).int8Value }) }
-                if key == "BlockStates" || (key == "data" && ["block_states", "biomes"].contains(parent)) || parent == "Heightmaps" {
+                if key == "BlockStates" || (key == "data" && ["block_states", "biomes", "noise_biomes"].contains(parent))
+                    || parent == "Heightmaps" {
                     return .longArray(values.map { ($0 as! NSNumber).int64Value })
                 }
                 if key == "Biomes" || key == "UUID" { return .intArray(values.map { ($0 as! NSNumber).int32Value }) }

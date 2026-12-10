@@ -163,9 +163,13 @@ import Testing
         }
         #expect(try argument(in: read("0e9999")) == .integer(0))
         #expect(try argument(in: read("1.0e10000")) == .float(.infinity))
+        // Since 26.4 (Gson 2.15) an integer past the long range is still a number, up to the token limit.
+        let longInteger = "1" + String(repeating: "0", count: 1_022)
+        #expect(try argument(in: read(longInteger)) == .float(.infinity))
+        #expect(TextComponent.content(json: Data(("{\"text\":\"Readable\",\"unused\":" + longInteger + "}").utf8)) == .literal("Readable"))
+        #expect(try argument(in: read("1844674407370955161601")) == .float(Float(bitPattern: 0x62c8_0000)))
         // Strict resource parsing rejects these tokens before the argument codec runs.
-        for literal in ["1" + String(repeating: "0", count: 1_022),
-                        "0." + String(repeating: "0", count: 1_021) + "1",
+        for literal in ["0." + String(repeating: "0", count: 1_021) + "1",
                         "1" + String(repeating: "0", count: 10_000)] {
             #expect(read(literal) == nil)
             let ignored = "{\"text\":\"Unreadable\",\"unused\":" + literal + "}"

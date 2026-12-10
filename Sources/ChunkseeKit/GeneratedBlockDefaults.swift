@@ -32,10 +32,10 @@ enum GeneratedBlockDefaults {
         """, ["age": "0", "leaves": "none", "stage": "0"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
-        minecraft:beetroots minecraft:cactus minecraft:carrots minecraft:chorus_flower minecraft:frosted_ice
-        minecraft:kelp minecraft:melon_stem minecraft:nether_wart minecraft:potatoes minecraft:pumpkin_stem
-        minecraft:sugar_cane minecraft:sweet_berry_bush minecraft:torchflower_crop minecraft:twisting_vines
-        minecraft:weeping_vines minecraft:wheat
+        minecraft:beetroots minecraft:brittle_ice minecraft:cactus minecraft:carrots minecraft:chorus_flower
+        minecraft:frosted_ice minecraft:kelp minecraft:melon_stem minecraft:nether_wart minecraft:potatoes
+        minecraft:pumpkin_stem minecraft:sugar_cane minecraft:sweet_berry_bush minecraft:torchflower_crop
+        minecraft:twisting_vines minecraft:weeping_vines minecraft:wheat
         """, ["age": "0"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
@@ -53,6 +53,10 @@ enum GeneratedBlockDefaults {
         minecraft:pale_oak_hanging_sign minecraft:poplar_hanging_sign minecraft:spruce_hanging_sign
         minecraft:warped_hanging_sign
         """, ["attached": "false", "rotation": "8", "waterlogged": "false"])
+        // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
+        add("""
+        minecraft:icicle
+        """, ["attached": "false", "thickness": "tip", "vertical_direction": "up", "waterlogged": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
         minecraft:bell
@@ -75,23 +79,24 @@ enum GeneratedBlockDefaults {
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
         minecraft:acacia_log minecraft:acacia_wood minecraft:bamboo_block minecraft:basalt
-        minecraft:birch_log minecraft:birch_wood minecraft:bone_block minecraft:cherry_log
-        minecraft:cherry_wood minecraft:crimson_hyphae minecraft:crimson_stem minecraft:dark_oak_log
-        minecraft:dark_oak_wood minecraft:deepslate minecraft:hay_block minecraft:infested_deepslate
-        minecraft:jungle_log minecraft:jungle_wood minecraft:mangrove_log minecraft:mangrove_wood
-        minecraft:muddy_mangrove_roots minecraft:oak_log minecraft:oak_wood minecraft:ochre_froglight
-        minecraft:pale_oak_log minecraft:pale_oak_wood minecraft:pearlescent_froglight
-        minecraft:polished_basalt minecraft:poplar_log minecraft:poplar_wood minecraft:purpur_pillar
-        minecraft:quartz_pillar minecraft:spruce_log minecraft:spruce_wood minecraft:stripped_acacia_log
-        minecraft:stripped_acacia_wood minecraft:stripped_bamboo_block minecraft:stripped_birch_log
-        minecraft:stripped_birch_wood minecraft:stripped_cherry_log minecraft:stripped_cherry_wood
-        minecraft:stripped_crimson_hyphae minecraft:stripped_crimson_stem minecraft:stripped_dark_oak_log
-        minecraft:stripped_dark_oak_wood minecraft:stripped_jungle_log minecraft:stripped_jungle_wood
-        minecraft:stripped_mangrove_log minecraft:stripped_mangrove_wood minecraft:stripped_oak_log
-        minecraft:stripped_oak_wood minecraft:stripped_pale_oak_log minecraft:stripped_pale_oak_wood
-        minecraft:stripped_poplar_log minecraft:stripped_poplar_wood minecraft:stripped_spruce_log
-        minecraft:stripped_spruce_wood minecraft:stripped_warped_hyphae minecraft:stripped_warped_stem
-        minecraft:verdant_froglight minecraft:warped_hyphae minecraft:warped_stem
+        minecraft:birch_log minecraft:birch_wood minecraft:bone_block minecraft:calcite_pillar
+        minecraft:cherry_log minecraft:cherry_wood minecraft:crimson_hyphae minecraft:crimson_stem
+        minecraft:dark_oak_log minecraft:dark_oak_wood minecraft:deepslate minecraft:hay_block
+        minecraft:infested_deepslate minecraft:jungle_log minecraft:jungle_wood minecraft:mangrove_log
+        minecraft:mangrove_wood minecraft:muddy_mangrove_roots minecraft:oak_log minecraft:oak_wood
+        minecraft:ochre_froglight minecraft:pale_oak_log minecraft:pale_oak_wood
+        minecraft:pearlescent_froglight minecraft:polished_basalt minecraft:poplar_log minecraft:poplar_wood
+        minecraft:purpur_pillar minecraft:quartz_pillar minecraft:spruce_log minecraft:spruce_wood
+        minecraft:stripped_acacia_log minecraft:stripped_acacia_wood minecraft:stripped_bamboo_block
+        minecraft:stripped_birch_log minecraft:stripped_birch_wood minecraft:stripped_cherry_log
+        minecraft:stripped_cherry_wood minecraft:stripped_crimson_hyphae minecraft:stripped_crimson_stem
+        minecraft:stripped_dark_oak_log minecraft:stripped_dark_oak_wood minecraft:stripped_jungle_log
+        minecraft:stripped_jungle_wood minecraft:stripped_mangrove_log minecraft:stripped_mangrove_wood
+        minecraft:stripped_oak_log minecraft:stripped_oak_wood minecraft:stripped_pale_oak_log
+        minecraft:stripped_pale_oak_wood minecraft:stripped_poplar_log minecraft:stripped_poplar_wood
+        minecraft:stripped_spruce_log minecraft:stripped_spruce_wood minecraft:stripped_warped_hyphae
+        minecraft:stripped_warped_stem minecraft:verdant_froglight minecraft:warped_hyphae
+        minecraft:warped_stem
         """, ["axis": "y"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
@@ -208,17 +213,18 @@ enum GeneratedBlockDefaults {
         """, ["east": "none", "north": "none", "power": "0", "south": "none", "west": "none"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
-        minecraft:andesite_wall minecraft:blackstone_wall minecraft:brick_wall minecraft:cinnabar_brick_wall
-        minecraft:cinnabar_wall minecraft:cobbled_deepslate_wall minecraft:cobblestone_wall
-        minecraft:deepslate_brick_wall minecraft:deepslate_tile_wall minecraft:diorite_wall
-        minecraft:end_stone_brick_wall minecraft:granite_wall minecraft:mossy_cobblestone_wall
-        minecraft:mossy_stone_brick_wall minecraft:mud_brick_wall minecraft:nether_brick_wall
-        minecraft:polished_blackstone_brick_wall minecraft:polished_blackstone_wall
-        minecraft:polished_cinnabar_wall minecraft:polished_deepslate_wall minecraft:polished_sulfur_wall
-        minecraft:polished_tuff_wall minecraft:prismarine_wall minecraft:red_nether_brick_wall
-        minecraft:red_sandstone_wall minecraft:resin_brick_wall minecraft:sandstone_wall
-        minecraft:stone_brick_wall minecraft:sulfur_brick_wall minecraft:sulfur_wall
-        minecraft:tuff_brick_wall minecraft:tuff_wall
+        minecraft:andesite_wall minecraft:blackstone_wall minecraft:brick_wall minecraft:calcite_wall
+        minecraft:cinnabar_brick_wall minecraft:cinnabar_wall minecraft:cobbled_deepslate_wall
+        minecraft:cobblestone_wall minecraft:deepslate_brick_wall minecraft:deepslate_tile_wall
+        minecraft:diorite_wall minecraft:end_stone_brick_wall minecraft:granite_wall
+        minecraft:mossy_cobblestone_wall minecraft:mossy_stone_brick_wall minecraft:mud_brick_wall
+        minecraft:nether_brick_wall minecraft:packed_ice_brick_wall minecraft:polished_blackstone_brick_wall
+        minecraft:polished_blackstone_wall minecraft:polished_calcite_brick_wall
+        minecraft:polished_calcite_wall minecraft:polished_cinnabar_wall minecraft:polished_deepslate_wall
+        minecraft:polished_sulfur_wall minecraft:polished_tuff_wall minecraft:prismarine_wall
+        minecraft:red_nether_brick_wall minecraft:red_sandstone_wall minecraft:resin_brick_wall
+        minecraft:sandstone_wall minecraft:snow_brick_wall minecraft:stone_brick_wall
+        minecraft:sulfur_brick_wall minecraft:sulfur_wall minecraft:tuff_brick_wall minecraft:tuff_wall
         """, ["east": "none", "north": "none", "south": "none", "up": "true", "waterlogged": "false", "west": "none"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
@@ -269,22 +275,24 @@ enum GeneratedBlockDefaults {
         minecraft:bamboo_stairs minecraft:birch_stairs minecraft:black_concrete_stairs
         minecraft:black_wool_stairs minecraft:blackstone_stairs minecraft:blue_concrete_stairs
         minecraft:blue_wool_stairs minecraft:brick_stairs minecraft:brown_concrete_stairs
-        minecraft:brown_wool_stairs minecraft:cherry_stairs minecraft:cinnabar_brick_stairs
-        minecraft:cinnabar_stairs minecraft:cobbled_deepslate_stairs minecraft:cobblestone_stairs
-        minecraft:crimson_stairs minecraft:cut_copper_stairs minecraft:cyan_concrete_stairs
-        minecraft:cyan_wool_stairs minecraft:dark_oak_stairs minecraft:dark_prismarine_stairs
-        minecraft:deepslate_brick_stairs minecraft:deepslate_tile_stairs minecraft:diorite_stairs
-        minecraft:end_stone_brick_stairs minecraft:exposed_cut_copper_stairs minecraft:granite_stairs
-        minecraft:gray_concrete_stairs minecraft:gray_wool_stairs minecraft:green_concrete_stairs
-        minecraft:green_wool_stairs minecraft:jungle_stairs minecraft:light_blue_concrete_stairs
-        minecraft:light_blue_wool_stairs minecraft:light_gray_concrete_stairs
-        minecraft:light_gray_wool_stairs minecraft:lime_concrete_stairs minecraft:lime_wool_stairs
-        minecraft:magenta_concrete_stairs minecraft:magenta_wool_stairs minecraft:mangrove_stairs
-        minecraft:mossy_cobblestone_stairs minecraft:mossy_stone_brick_stairs minecraft:mud_brick_stairs
-        minecraft:nether_brick_stairs minecraft:oak_stairs minecraft:orange_concrete_stairs
-        minecraft:orange_wool_stairs minecraft:oxidized_cut_copper_stairs minecraft:pale_oak_stairs
-        minecraft:pink_concrete_stairs minecraft:pink_wool_stairs minecraft:polished_andesite_stairs
+        minecraft:brown_wool_stairs minecraft:calcite_stairs minecraft:cherry_stairs
+        minecraft:cinnabar_brick_stairs minecraft:cinnabar_stairs minecraft:cobbled_deepslate_stairs
+        minecraft:cobblestone_stairs minecraft:crimson_stairs minecraft:cut_copper_stairs
+        minecraft:cyan_concrete_stairs minecraft:cyan_wool_stairs minecraft:dark_oak_stairs
+        minecraft:dark_prismarine_stairs minecraft:deepslate_brick_stairs minecraft:deepslate_tile_stairs
+        minecraft:diorite_stairs minecraft:end_stone_brick_stairs minecraft:exposed_cut_copper_stairs
+        minecraft:granite_stairs minecraft:gray_concrete_stairs minecraft:gray_wool_stairs
+        minecraft:green_concrete_stairs minecraft:green_wool_stairs minecraft:jungle_stairs
+        minecraft:light_blue_concrete_stairs minecraft:light_blue_wool_stairs
+        minecraft:light_gray_concrete_stairs minecraft:light_gray_wool_stairs minecraft:lime_concrete_stairs
+        minecraft:lime_wool_stairs minecraft:magenta_concrete_stairs minecraft:magenta_wool_stairs
+        minecraft:mangrove_stairs minecraft:mossy_cobblestone_stairs minecraft:mossy_stone_brick_stairs
+        minecraft:mud_brick_stairs minecraft:nether_brick_stairs minecraft:oak_stairs
+        minecraft:orange_concrete_stairs minecraft:orange_wool_stairs minecraft:oxidized_cut_copper_stairs
+        minecraft:packed_ice_brick_stairs minecraft:pale_oak_stairs minecraft:pink_concrete_stairs
+        minecraft:pink_wool_stairs minecraft:polished_andesite_stairs
         minecraft:polished_blackstone_brick_stairs minecraft:polished_blackstone_stairs
+        minecraft:polished_calcite_brick_stairs minecraft:polished_calcite_stairs
         minecraft:polished_cinnabar_stairs minecraft:polished_deepslate_stairs
         minecraft:polished_diorite_stairs minecraft:polished_granite_stairs minecraft:polished_sulfur_stairs
         minecraft:polished_tuff_stairs minecraft:poplar_stairs minecraft:prismarine_brick_stairs
@@ -292,13 +300,14 @@ enum GeneratedBlockDefaults {
         minecraft:purpur_stairs minecraft:quartz_stairs minecraft:red_concrete_stairs
         minecraft:red_nether_brick_stairs minecraft:red_sandstone_stairs minecraft:red_wool_stairs
         minecraft:resin_brick_stairs minecraft:sandstone_stairs minecraft:smooth_quartz_stairs
-        minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone_stairs minecraft:spruce_stairs
-        minecraft:stone_brick_stairs minecraft:stone_stairs minecraft:sulfur_brick_stairs
-        minecraft:sulfur_stairs minecraft:tuff_brick_stairs minecraft:tuff_stairs minecraft:warped_stairs
-        minecraft:waxed_cut_copper_stairs minecraft:waxed_exposed_cut_copper_stairs
-        minecraft:waxed_oxidized_cut_copper_stairs minecraft:waxed_weathered_cut_copper_stairs
-        minecraft:weathered_cut_copper_stairs minecraft:white_concrete_stairs minecraft:white_wool_stairs
-        minecraft:yellow_concrete_stairs minecraft:yellow_wool_stairs
+        minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone_stairs minecraft:snow_brick_stairs
+        minecraft:spruce_stairs minecraft:stone_brick_stairs minecraft:stone_stairs
+        minecraft:sulfur_brick_stairs minecraft:sulfur_stairs minecraft:tuff_brick_stairs
+        minecraft:tuff_stairs minecraft:warped_stairs minecraft:waxed_cut_copper_stairs
+        minecraft:waxed_exposed_cut_copper_stairs minecraft:waxed_oxidized_cut_copper_stairs
+        minecraft:waxed_weathered_cut_copper_stairs minecraft:weathered_cut_copper_stairs
+        minecraft:white_concrete_stairs minecraft:white_wool_stairs minecraft:yellow_concrete_stairs
+        minecraft:yellow_wool_stairs
         """, ["facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
@@ -464,8 +473,8 @@ enum GeneratedBlockDefaults {
         """, ["facing": "up", "powered": "false", "waterlogged": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
-        minecraft:amethyst_cluster minecraft:large_amethyst_bud minecraft:medium_amethyst_bud
-        minecraft:small_amethyst_bud
+        minecraft:amethyst_cluster minecraft:ice_crystal minecraft:large_amethyst_bud
+        minecraft:medium_amethyst_bud minecraft:small_amethyst_bud
         """, ["facing": "up", "waterlogged": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
@@ -495,7 +504,7 @@ enum GeneratedBlockDefaults {
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
         minecraft:jukebox
-        """, ["has_record": "false"])
+        """, ["has_record": "false", "playlist_mode": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""
         minecraft:sniffer_egg
@@ -639,7 +648,7 @@ enum GeneratedBlockDefaults {
         minecraft:acacia_slab minecraft:andesite_slab minecraft:bamboo_mosaic_slab minecraft:bamboo_slab
         minecraft:birch_slab minecraft:black_concrete_slab minecraft:black_wool_slab
         minecraft:blackstone_slab minecraft:blue_concrete_slab minecraft:blue_wool_slab minecraft:brick_slab
-        minecraft:brown_concrete_slab minecraft:brown_wool_slab minecraft:cherry_slab
+        minecraft:brown_concrete_slab minecraft:brown_wool_slab minecraft:calcite_slab minecraft:cherry_slab
         minecraft:cinnabar_brick_slab minecraft:cinnabar_slab minecraft:cobbled_deepslate_slab
         minecraft:cobblestone_slab minecraft:crimson_slab minecraft:cut_copper_slab
         minecraft:cut_red_sandstone_slab minecraft:cut_sandstone_slab minecraft:cyan_concrete_slab
@@ -653,23 +662,24 @@ enum GeneratedBlockDefaults {
         minecraft:magenta_wool_slab minecraft:mangrove_slab minecraft:mossy_cobblestone_slab
         minecraft:mossy_stone_brick_slab minecraft:mud_brick_slab minecraft:nether_brick_slab
         minecraft:oak_slab minecraft:orange_concrete_slab minecraft:orange_wool_slab
-        minecraft:oxidized_cut_copper_slab minecraft:pale_oak_slab minecraft:petrified_oak_slab
-        minecraft:pink_concrete_slab minecraft:pink_wool_slab minecraft:polished_andesite_slab
-        minecraft:polished_blackstone_brick_slab minecraft:polished_blackstone_slab
-        minecraft:polished_cinnabar_slab minecraft:polished_deepslate_slab minecraft:polished_diorite_slab
-        minecraft:polished_granite_slab minecraft:polished_sulfur_slab minecraft:polished_tuff_slab
-        minecraft:poplar_slab minecraft:prismarine_brick_slab minecraft:prismarine_slab
-        minecraft:purple_concrete_slab minecraft:purple_wool_slab minecraft:purpur_slab
-        minecraft:quartz_slab minecraft:red_concrete_slab minecraft:red_nether_brick_slab
-        minecraft:red_sandstone_slab minecraft:red_wool_slab minecraft:resin_brick_slab
-        minecraft:sandstone_slab minecraft:smooth_quartz_slab minecraft:smooth_red_sandstone_slab
-        minecraft:smooth_sandstone_slab minecraft:smooth_stone_slab minecraft:spruce_slab
-        minecraft:stone_brick_slab minecraft:stone_slab minecraft:sulfur_brick_slab minecraft:sulfur_slab
-        minecraft:tuff_brick_slab minecraft:tuff_slab minecraft:warped_slab minecraft:waxed_cut_copper_slab
-        minecraft:waxed_exposed_cut_copper_slab minecraft:waxed_oxidized_cut_copper_slab
-        minecraft:waxed_weathered_cut_copper_slab minecraft:weathered_cut_copper_slab
-        minecraft:white_concrete_slab minecraft:white_wool_slab minecraft:yellow_concrete_slab
-        minecraft:yellow_wool_slab
+        minecraft:oxidized_cut_copper_slab minecraft:packed_ice_brick_slab minecraft:pale_oak_slab
+        minecraft:petrified_oak_slab minecraft:pink_concrete_slab minecraft:pink_wool_slab
+        minecraft:polished_andesite_slab minecraft:polished_blackstone_brick_slab
+        minecraft:polished_blackstone_slab minecraft:polished_calcite_brick_slab
+        minecraft:polished_calcite_slab minecraft:polished_cinnabar_slab minecraft:polished_deepslate_slab
+        minecraft:polished_diorite_slab minecraft:polished_granite_slab minecraft:polished_sulfur_slab
+        minecraft:polished_tuff_slab minecraft:poplar_slab minecraft:prismarine_brick_slab
+        minecraft:prismarine_slab minecraft:purple_concrete_slab minecraft:purple_wool_slab
+        minecraft:purpur_slab minecraft:quartz_slab minecraft:red_concrete_slab
+        minecraft:red_nether_brick_slab minecraft:red_sandstone_slab minecraft:red_wool_slab
+        minecraft:resin_brick_slab minecraft:sandstone_slab minecraft:smooth_quartz_slab
+        minecraft:smooth_red_sandstone_slab minecraft:smooth_sandstone_slab minecraft:smooth_stone_slab
+        minecraft:snow_brick_slab minecraft:spruce_slab minecraft:stone_brick_slab minecraft:stone_slab
+        minecraft:sulfur_brick_slab minecraft:sulfur_slab minecraft:tuff_brick_slab minecraft:tuff_slab
+        minecraft:warped_slab minecraft:waxed_cut_copper_slab minecraft:waxed_exposed_cut_copper_slab
+        minecraft:waxed_oxidized_cut_copper_slab minecraft:waxed_weathered_cut_copper_slab
+        minecraft:weathered_cut_copper_slab minecraft:white_concrete_slab minecraft:white_wool_slab
+        minecraft:yellow_concrete_slab minecraft:yellow_wool_slab
         """, ["type": "bottom", "waterlogged": "false"])
         // BuiltInRegistries.BLOCK -> Block.defaultBlockState -> BlockState.getValue / Property.getName.
         add("""

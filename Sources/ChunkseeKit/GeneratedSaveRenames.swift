@@ -3,11 +3,11 @@
 enum GeneratedSaveRenames {
     static let lastVersion = 5012
     static let steps: [SaveDataUpgrade.Rename] = [
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: cooked_fished item renamer.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: cooked_fished item renamer.
         .init(kind: .item, version: 502, changes: [
             "minecraft:cooked_fished": "minecraft:cooked_fish",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: totem item renamer.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: totem item renamer.
         .init(kind: .item, version: 820, changes: [
             "minecraft:totem": "minecraft:totem_of_undying",
         ]),
@@ -15,7 +15,7 @@ enum GeneratedSaveRenames {
         .init(kind: .block, version: 1474, changes: [
             "minecraft:purple_shulker_box": "minecraft:shulker_box",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Colorless shulker item fixer.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Colorless shulker item fixer.
         .init(kind: .item, version: 1474, changes: [
             "minecraft:purple_shulker_box": "minecraft:shulker_box",
         ]),
@@ -47,7 +47,7 @@ enum GeneratedSaveRenames {
             "minecraft:yellow_coral_plant": "minecraft:horn_coral",
             "minecraft:yellow_dead_coral": "minecraft:dead_horn_coral",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename coral items.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename coral items.
         .init(kind: .item, version: 1480, changes: [
             "minecraft:blue_coral": "minecraft:tube_coral_block",
             "minecraft:blue_coral_fan": "minecraft:tube_coral_fan",
@@ -70,7 +70,7 @@ enum GeneratedSaveRenames {
             "minecraft:yellow_coral_plant": "minecraft:horn_coral",
             "minecraft:yellow_dead_coral": "minecraft:dead_horn_coral",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename pufferfish egg item.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename pufferfish egg item.
         .init(kind: .item, version: 1483, changes: [
             "minecraft:puffer_fish_spawn_egg": "minecraft:pufferfish_spawn_egg",
         ]),
@@ -78,7 +78,7 @@ enum GeneratedSaveRenames {
         .init(kind: .entity, version: 1483, changes: [
             "minecraft:puffer_fish": "minecraft:pufferfish",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename seagrass items.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename seagrass items.
         .init(kind: .item, version: 1484, changes: [
             "minecraft:sea_grass": "minecraft:seagrass",
             "minecraft:tall_sea_grass": "minecraft:tall_seagrass",
@@ -88,7 +88,7 @@ enum GeneratedSaveRenames {
             "minecraft:sea_grass": "minecraft:seagrass",
             "minecraft:tall_sea_grass": "minecraft:tall_seagrass",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename cod/salmon egg items.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename cod/salmon egg items.
         .init(kind: .item, version: 1486, changes: [
             "minecraft:cod_mob_spawn_egg": "minecraft:cod_spawn_egg",
             "minecraft:salmon_mob_spawn_egg": "minecraft:salmon_spawn_egg",
@@ -98,7 +98,7 @@ enum GeneratedSaveRenames {
             "minecraft:cod_mob": "minecraft:cod",
             "minecraft:salmon_mob": "minecraft:salmon",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename prismarine_brick(s)_* blocks.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename prismarine_brick(s)_* blocks.
         .init(kind: .item, version: 1487, changes: [
             "minecraft:prismarine_bricks_slab": "minecraft:prismarine_brick_slab",
             "minecraft:prismarine_bricks_stairs": "minecraft:prismarine_brick_stairs",
@@ -113,7 +113,7 @@ enum GeneratedSaveRenames {
             "minecraft:kelp": "minecraft:kelp_plant",
             "minecraft:kelp_top": "minecraft:kelp",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename kelptop.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename kelptop.
         .init(kind: .item, version: 1488, changes: [
             "minecraft:kelp_top": "minecraft:kelp",
         ]),
@@ -121,7 +121,7 @@ enum GeneratedSaveRenames {
         .init(kind: .block, version: 1490, changes: [
             "minecraft:melon_block": "minecraft:melon",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename melon_block/melon/speckled_melon.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename melon_block/melon/speckled_melon.
         .init(kind: .item, version: 1490, changes: [
             "minecraft:melon": "minecraft:melon_slice",
             "minecraft:melon_block": "minecraft:melon",
@@ -259,7 +259,7 @@ enum GeneratedSaveRenames {
             "minecraft:stripped_oak_bark": "minecraft:stripped_oak_wood",
             "minecraft:stripped_spruce_bark": "minecraft:stripped_spruce_wood",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Item renamening fix.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Item renamening fix.
         .init(kind: .item, version: 1510, changes: [
             "minecraft:acacia_bark": "minecraft:acacia_wood",
             "minecraft:birch_bark": "minecraft:birch_wood",
@@ -317,7 +317,7 @@ enum GeneratedSaveRenames {
             "minecraft:horn_coral_fan": "minecraft:horn_coral_wall_fan",
             "minecraft:tube_coral_fan": "minecraft:tube_coral_wall_fan",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename dye items.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename dye items.
         .init(kind: .item, version: 1800, changes: [
             "minecraft:cactus_green": "minecraft:green_dye",
             "minecraft:dandelion_yellow": "minecraft:yellow_dye",
@@ -329,12 +329,12 @@ enum GeneratedSaveRenames {
             "minecraft:stone_slab": "minecraft:smooth_stone_slab",
             "minecraft:wall_sign": "minecraft:oak_wall_sign",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename sign item & stone slabs.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename sign item & stone slabs.
         .init(kind: .item, version: 1802, changes: [
             "minecraft:sign": "minecraft:oak_sign",
             "minecraft:stone_slab": "minecraft:smooth_stone_slab",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename ravager egg item.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename ravager egg item.
         .init(kind: .item, version: 1928, changes: [
             "minecraft:illager_beast_spawn_egg": "minecraft:ravager_spawn_egg",
         ]),
@@ -352,7 +352,7 @@ enum GeneratedSaveRenames {
             "minecraft:recipes/misc/sugar": "minecraft:recipes/misc/sugar_from_sugar_cane",
             "recipes/misc/sugar": "minecraft:recipes/misc/sugar_from_sugar_cane",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename bee_hive item to beehive.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename bee_hive item to beehive.
         .init(kind: .item, version: 2209, changes: [
             "minecraft:bee_hive": "minecraft:beehive",
         ]),
@@ -366,7 +366,7 @@ enum GeneratedSaveRenames {
             "minecraft:recipes/misc/composter": "minecraft:recipes/decorations/composter",
             "recipes/misc/composter": "minecraft:recipes/decorations/composter",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Renamed fungi items to fungus.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Renamed fungi items to fungus.
         .init(kind: .item, version: 2508, changes: [
             "minecraft:crimson_fungi": "minecraft:crimson_fungus",
             "minecraft:warped_fungi": "minecraft:warped_fungus",
@@ -376,7 +376,7 @@ enum GeneratedSaveRenames {
             "minecraft:crimson_fungi": "minecraft:crimson_fungus",
             "minecraft:warped_fungi": "minecraft:warped_fungus",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename zombie pigman egg item.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename zombie pigman egg item.
         .init(kind: .item, version: 2509, changes: [
             "minecraft:zombie_pigman_spawn_egg": "minecraft:zombified_piglin_spawn_egg",
         ]),
@@ -384,7 +384,7 @@ enum GeneratedSaveRenames {
         .init(kind: .entity, version: 2509, changes: [
             "minecraft:zombie_pigman": "minecraft:zombified_piglin",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename soul fire torch and soul fire lantern.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename soul fire torch and soul fire lantern.
         .init(kind: .item, version: 2528, changes: [
             "minecraft:soul_fire_lantern": "minecraft:soul_lantern",
             "minecraft:soul_fire_torch": "minecraft:soul_torch",
@@ -455,7 +455,7 @@ enum GeneratedSaveRenames {
             "minecraft:void": "minecraft:the_void",
             "minecraft:warm_deep_ocean": "minecraft:deep_warm_ocean",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Renamed grass path item to dirt path.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Renamed grass path item to dirt path.
         .init(kind: .item, version: 2680, changes: [
             "minecraft:grass_path": "minecraft:dirt_path",
         ]),
@@ -463,7 +463,7 @@ enum GeneratedSaveRenames {
         .init(kind: .block, version: 2680, changes: [
             "minecraft:grass_path": "minecraft:dirt_path",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Renamed copper block items to new oxidized terms.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Renamed copper block items to new oxidized terms.
         .init(kind: .item, version: 2690, changes: [
             "minecraft:lightly_weathered_copper_block": "minecraft:exposed_copper_block",
             "minecraft:lightly_weathered_cut_copper": "minecraft:exposed_cut_copper",
@@ -509,7 +509,7 @@ enum GeneratedSaveRenames {
             "minecraft:weathered_cut_copper_slab": "minecraft:oxidized_cut_copper_slab",
             "minecraft:weathered_cut_copper_stairs": "minecraft:oxidized_cut_copper_stairs",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename copper item suffixes.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename copper item suffixes.
         .init(kind: .item, version: 2691, changes: [
             "minecraft:exposed_copper_block": "minecraft:exposed_copper",
             "minecraft:oxidized_copper_block": "minecraft:oxidized_copper",
@@ -523,7 +523,7 @@ enum GeneratedSaveRenames {
             "minecraft:waxed_copper": "minecraft:waxed_copper_block",
             "minecraft:weathered_copper_block": "minecraft:weathered_copper",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Renamed grimstone block items to deepslate.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Renamed grimstone block items to deepslate.
         .init(kind: .item, version: 2696, changes: [
             "minecraft:chiseled_grimstone": "minecraft:chiseled_deepslate",
             "minecraft:grimstone": "minecraft:deepslate",
@@ -572,7 +572,7 @@ enum GeneratedSaveRenames {
         .init(kind: .stat, version: 2710, changes: [
             "minecraft:play_one_minute": "minecraft:play_time",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename azalea_leaves_flowers.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename azalea_leaves_flowers.
         .init(kind: .item, version: 2717, changes: [
             "minecraft:azalea_leaves_flowers": "minecraft:flowering_azalea_leaves",
         ]),
@@ -637,7 +637,7 @@ enum GeneratedSaveRenames {
             "minecraft:adventure/ride_strider_in_overworld_lava": "minecraft:nether/ride_strider_in_overworld_lava",
             "minecraft:husbandry/play_jukebox_in_meadows": "minecraft:adventure/play_jukebox_in_meadows",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Pottery shard renaming.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Pottery shard renaming.
         .init(kind: .item, version: 3438, changes: [
             "minecraft:pottery_shard_archer": "minecraft:archer_pottery_shard",
             "minecraft:pottery_shard_arms_up": "minecraft:arms_up_pottery_shard",
@@ -648,7 +648,7 @@ enum GeneratedSaveRenames {
         .init(kind: .blockEntity, version: 3438, changes: [
             "minecraft:suspicious_sand": "minecraft:brushable_block",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Pottery shard item renaming to Pottery sherd.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Pottery shard item renaming to Pottery sherd.
         .init(kind: .item, version: 3447, changes: [
             "minecraft:angler_pottery_shard": "minecraft:angler_pottery_sherd",
             "minecraft:archer_pottery_shard": "minecraft:archer_pottery_sherd",
@@ -675,11 +675,11 @@ enum GeneratedSaveRenames {
         .init(kind: .block, version: 3692, changes: [
             "minecraft:grass": "minecraft:short_grass",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename grass item to short_grass.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename grass item to short_grass.
         .init(kind: .item, version: 3692, changes: [
             "minecraft:grass": "minecraft:short_grass",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename scute item to turtle_scute.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename scute item to turtle_scute.
         .init(kind: .item, version: 3800, changes: [
             "minecraft:scute": "minecraft:turtle_scute",
         ]),
@@ -697,7 +697,7 @@ enum GeneratedSaveRenames {
         .init(kind: .block, version: 4541, changes: [
             "minecraft:chain": "minecraft:iron_chain",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename chain to iron_chain.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename chain to iron_chain.
         .init(kind: .item, version: 4541, changes: [
             "minecraft:chain": "minecraft:iron_chain",
         ]),
@@ -751,7 +751,7 @@ enum GeneratedSaveRenames {
             "recipes/decorations/end_stone_brick_wall_from_end_stone_brick_stonecutting": "minecraft:recipes/decorations/end_stone_brick_wall_from_end_stone_bricks_stonecutting",
             "recipes/decorations/stone_brick_walls_from_stone_stonecutting": "minecraft:recipes/decorations/stone_brick_wall_from_stone_stonecutting",
         ]),
-        // net.minecraft.util.datafix.fixes.ItemRenameFix: Rename explorer map items.
+        // net.minecraft.util.datafix.fixes.NamespacedStringRenameFix: Rename explorer map items.
         .init(kind: .item, version: 5012, changes: [
             "minecraft:jungle_explorer_map": "minecraft:jungle_pyramid_map",
             "minecraft:ocean_explorer_map": "minecraft:ocean_monument_map",

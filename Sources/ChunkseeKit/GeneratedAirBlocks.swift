@@ -44,18 +44,20 @@ enum GeneratedAirBlocks {
         minecraft:blue_wool minecraft:blue_wool_slab minecraft:blue_wool_stairs minecraft:bone_block
         minecraft:bookshelf minecraft:brain_coral minecraft:brain_coral_block minecraft:brain_coral_fan
         minecraft:brain_coral_wall_fan minecraft:brewing_stand minecraft:brick_slab minecraft:brick_stairs
-        minecraft:brick_wall minecraft:bricks minecraft:brown_banner minecraft:brown_bed
-        minecraft:brown_candle minecraft:brown_candle_cake minecraft:brown_carpet minecraft:brown_concrete
-        minecraft:brown_concrete_powder minecraft:brown_concrete_slab minecraft:brown_concrete_stairs
-        minecraft:brown_glazed_terracotta minecraft:brown_mushroom minecraft:brown_mushroom_block
-        minecraft:brown_shulker_box minecraft:brown_stained_glass minecraft:brown_stained_glass_pane
-        minecraft:brown_terracotta minecraft:brown_wall_banner minecraft:brown_wool
-        minecraft:brown_wool_slab minecraft:brown_wool_stairs minecraft:bubble_column minecraft:bubble_coral
-        minecraft:bubble_coral_block minecraft:bubble_coral_fan minecraft:bubble_coral_wall_fan
-        minecraft:budding_amethyst minecraft:bush minecraft:cactus minecraft:cactus_flower minecraft:cake
-        minecraft:calcite minecraft:calibrated_sculk_sensor minecraft:campfire minecraft:candle
-        minecraft:candle_cake minecraft:carrots minecraft:cartography_table minecraft:carved_pumpkin
-        minecraft:cauldron minecraft:cave_vines minecraft:cave_vines_plant minecraft:chain_command_block
+        minecraft:brick_wall minecraft:bricks minecraft:brittle_ice minecraft:brown_banner
+        minecraft:brown_bed minecraft:brown_candle minecraft:brown_candle_cake minecraft:brown_carpet
+        minecraft:brown_concrete minecraft:brown_concrete_powder minecraft:brown_concrete_slab
+        minecraft:brown_concrete_stairs minecraft:brown_glazed_terracotta minecraft:brown_mushroom
+        minecraft:brown_mushroom_block minecraft:brown_shulker_box minecraft:brown_stained_glass
+        minecraft:brown_stained_glass_pane minecraft:brown_terracotta minecraft:brown_wall_banner
+        minecraft:brown_wool minecraft:brown_wool_slab minecraft:brown_wool_stairs minecraft:bubble_column
+        minecraft:bubble_coral minecraft:bubble_coral_block minecraft:bubble_coral_fan
+        minecraft:bubble_coral_wall_fan minecraft:budding_amethyst minecraft:bush minecraft:cactus
+        minecraft:cactus_flower minecraft:cake minecraft:calcite minecraft:calcite_pillar
+        minecraft:calcite_slab minecraft:calcite_stairs minecraft:calcite_wall
+        minecraft:calibrated_sculk_sensor minecraft:campfire minecraft:candle minecraft:candle_cake
+        minecraft:carrots minecraft:cartography_table minecraft:carved_pumpkin minecraft:cauldron
+        minecraft:cave_vines minecraft:cave_vines_plant minecraft:chain_command_block
         minecraft:cherry_button minecraft:cherry_door minecraft:cherry_fence minecraft:cherry_fence_gate
         minecraft:cherry_hanging_sign minecraft:cherry_leaves minecraft:cherry_log minecraft:cherry_planks
         minecraft:cherry_pressure_plate minecraft:cherry_sapling minecraft:cherry_shelf
@@ -63,17 +65,18 @@ enum GeneratedAirBlocks {
         minecraft:cherry_wall_hanging_sign minecraft:cherry_wall_sign minecraft:cherry_wood minecraft:chest
         minecraft:chipped_anvil minecraft:chiseled_bookshelf minecraft:chiseled_cinnabar
         minecraft:chiseled_copper minecraft:chiseled_deepslate minecraft:chiseled_nether_bricks
-        minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
+        minecraft:chiseled_packed_ice minecraft:chiseled_polished_blackstone minecraft:chiseled_quartz_block
         minecraft:chiseled_red_sandstone minecraft:chiseled_resin_bricks minecraft:chiseled_sandstone
-        minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur minecraft:chiseled_tuff
-        minecraft:chiseled_tuff_bricks minecraft:chorus_flower minecraft:chorus_plant minecraft:cinnabar
-        minecraft:cinnabar_brick_slab minecraft:cinnabar_brick_stairs minecraft:cinnabar_brick_wall
-        minecraft:cinnabar_bricks minecraft:cinnabar_slab minecraft:cinnabar_stairs minecraft:cinnabar_wall
-        minecraft:clay minecraft:closed_eyeblossom minecraft:coal_block minecraft:coal_ore
-        minecraft:coarse_dirt minecraft:cobbled_deepslate minecraft:cobbled_deepslate_slab
-        minecraft:cobbled_deepslate_stairs minecraft:cobbled_deepslate_wall minecraft:cobblestone
-        minecraft:cobblestone_slab minecraft:cobblestone_stairs minecraft:cobblestone_wall minecraft:cobweb
-        minecraft:cocoa minecraft:command_block minecraft:comparator minecraft:composter minecraft:conduit
+        minecraft:chiseled_soulshale minecraft:chiseled_stone_bricks minecraft:chiseled_sulfur
+        minecraft:chiseled_tuff minecraft:chiseled_tuff_bricks minecraft:chorus_flower
+        minecraft:chorus_plant minecraft:cinnabar minecraft:cinnabar_brick_slab
+        minecraft:cinnabar_brick_stairs minecraft:cinnabar_brick_wall minecraft:cinnabar_bricks
+        minecraft:cinnabar_slab minecraft:cinnabar_stairs minecraft:cinnabar_wall minecraft:clay
+        minecraft:closed_eyeblossom minecraft:coal_block minecraft:coal_ore minecraft:coarse_dirt
+        minecraft:cobbled_deepslate minecraft:cobbled_deepslate_slab minecraft:cobbled_deepslate_stairs
+        minecraft:cobbled_deepslate_wall minecraft:cobblestone minecraft:cobblestone_slab
+        minecraft:cobblestone_stairs minecraft:cobblestone_wall minecraft:cobweb minecraft:cocoa
+        minecraft:command_block minecraft:comparator minecraft:composter minecraft:conduit
         minecraft:copper_bars minecraft:copper_block minecraft:copper_bulb minecraft:copper_chain
         minecraft:copper_chest minecraft:copper_door minecraft:copper_golem_statue minecraft:copper_grate
         minecraft:copper_lantern minecraft:copper_ore minecraft:copper_torch minecraft:copper_trapdoor
@@ -150,8 +153,9 @@ enum GeneratedAirBlocks {
         minecraft:hanging_roots minecraft:hay_block minecraft:heavy_core
         minecraft:heavy_weighted_pressure_plate minecraft:honey_block minecraft:honeycomb_block
         minecraft:hopper minecraft:horn_coral minecraft:horn_coral_block minecraft:horn_coral_fan
-        minecraft:horn_coral_wall_fan minecraft:ice minecraft:infested_chiseled_stone_bricks
-        minecraft:infested_cobblestone minecraft:infested_cracked_stone_bricks minecraft:infested_deepslate
+        minecraft:horn_coral_wall_fan minecraft:ice minecraft:ice_crystal minecraft:icicle
+        minecraft:infested_chiseled_stone_bricks minecraft:infested_cobblestone
+        minecraft:infested_cracked_stone_bricks minecraft:infested_deepslate
         minecraft:infested_mossy_stone_bricks minecraft:infested_stone minecraft:infested_stone_bricks
         minecraft:iron_bars minecraft:iron_block minecraft:iron_chain minecraft:iron_door minecraft:iron_ore
         minecraft:iron_trapdoor minecraft:jack_o_lantern minecraft:jigsaw minecraft:jukebox
@@ -225,12 +229,13 @@ enum GeneratedAirBlocks {
         minecraft:oxidized_copper_grate minecraft:oxidized_copper_lantern minecraft:oxidized_copper_trapdoor
         minecraft:oxidized_cut_copper minecraft:oxidized_cut_copper_slab
         minecraft:oxidized_cut_copper_stairs minecraft:oxidized_lightning_rod minecraft:packed_ice
-        minecraft:packed_mud minecraft:pale_hanging_moss minecraft:pale_moss_block
-        minecraft:pale_moss_carpet minecraft:pale_oak_button minecraft:pale_oak_door
-        minecraft:pale_oak_fence minecraft:pale_oak_fence_gate minecraft:pale_oak_hanging_sign
-        minecraft:pale_oak_leaves minecraft:pale_oak_log minecraft:pale_oak_planks
-        minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling minecraft:pale_oak_shelf
-        minecraft:pale_oak_sign minecraft:pale_oak_slab minecraft:pale_oak_stairs
+        minecraft:packed_ice_brick_slab minecraft:packed_ice_brick_stairs minecraft:packed_ice_brick_wall
+        minecraft:packed_ice_bricks minecraft:packed_mud minecraft:pale_hanging_moss
+        minecraft:pale_moss_block minecraft:pale_moss_carpet minecraft:pale_oak_button
+        minecraft:pale_oak_door minecraft:pale_oak_fence minecraft:pale_oak_fence_gate
+        minecraft:pale_oak_hanging_sign minecraft:pale_oak_leaves minecraft:pale_oak_log
+        minecraft:pale_oak_planks minecraft:pale_oak_pressure_plate minecraft:pale_oak_sapling
+        minecraft:pale_oak_shelf minecraft:pale_oak_sign minecraft:pale_oak_slab minecraft:pale_oak_stairs
         minecraft:pale_oak_trapdoor minecraft:pale_oak_wall_hanging_sign minecraft:pale_oak_wall_sign
         minecraft:pale_oak_wood minecraft:pearlescent_froglight minecraft:peony minecraft:petrified_oak_slab
         minecraft:piglin_head minecraft:piglin_wall_head minecraft:pink_banner minecraft:pink_bed
@@ -247,7 +252,10 @@ enum GeneratedAirBlocks {
         minecraft:polished_blackstone_brick_wall minecraft:polished_blackstone_bricks
         minecraft:polished_blackstone_button minecraft:polished_blackstone_pressure_plate
         minecraft:polished_blackstone_slab minecraft:polished_blackstone_stairs
-        minecraft:polished_blackstone_wall minecraft:polished_cinnabar minecraft:polished_cinnabar_slab
+        minecraft:polished_blackstone_wall minecraft:polished_calcite minecraft:polished_calcite_brick_slab
+        minecraft:polished_calcite_brick_stairs minecraft:polished_calcite_brick_wall
+        minecraft:polished_calcite_bricks minecraft:polished_calcite_slab minecraft:polished_calcite_stairs
+        minecraft:polished_calcite_wall minecraft:polished_cinnabar minecraft:polished_cinnabar_slab
         minecraft:polished_cinnabar_stairs minecraft:polished_cinnabar_wall minecraft:polished_deepslate
         minecraft:polished_deepslate_slab minecraft:polished_deepslate_stairs
         minecraft:polished_deepslate_wall minecraft:polished_diorite minecraft:polished_diorite_slab
@@ -311,7 +319,8 @@ enum GeneratedAirBlocks {
         minecraft:smooth_quartz_stairs minecraft:smooth_red_sandstone minecraft:smooth_red_sandstone_slab
         minecraft:smooth_red_sandstone_stairs minecraft:smooth_sandstone minecraft:smooth_sandstone_slab
         minecraft:smooth_sandstone_stairs minecraft:smooth_stone minecraft:smooth_stone_slab
-        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:soul_campfire
+        minecraft:sniffer_egg minecraft:snow minecraft:snow_block minecraft:snow_brick_slab
+        minecraft:snow_brick_stairs minecraft:snow_brick_wall minecraft:snow_bricks minecraft:soul_campfire
         minecraft:soul_fire minecraft:soul_lantern minecraft:soul_sand minecraft:soul_soil
         minecraft:soul_torch minecraft:soul_wall_torch minecraft:spawner minecraft:sponge
         minecraft:spore_blossom minecraft:spruce_button minecraft:spruce_door minecraft:spruce_fence
