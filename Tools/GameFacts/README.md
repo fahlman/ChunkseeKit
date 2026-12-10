@@ -159,7 +159,8 @@ Sources and interpretation:
   explicit expected errors. JsonOps/NbtOps supply numeric kinds and heterogeneous-list wrapping.
   Runtime normalization uses these generated facts once and leaves native strings literal.
 
-- `DataFixers` supplies its ordered `LegacyBlockRenameFix`, `ItemRenameFix` and biome
+- `DataFixers` supplies its ordered `LegacyBlockRenameFix`, item-name
+  `NamespacedStringRenameFix` (built by `ItemRenameFix.create`) and biome
   `NamespacedTypeRenameFix` instances. Captured equality maps/strings and the class's literal
   string pool supply inputs; the real rename functions supply outputs and DataFix version keys
   supply applicability. Every emitted transition must also match the real fix chain across
