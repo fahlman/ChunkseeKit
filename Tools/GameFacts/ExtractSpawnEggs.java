@@ -1,5 +1,7 @@
 import com.google.gson.JsonObject;
 import java.util.TreeMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.SpawnEggItem;
 
@@ -8,13 +10,19 @@ final class ExtractSpawnEggs {
     static JsonObject extract() {
         var eggs = new TreeMap<String, String>();
         for (var entity : BuiltInRegistries.ENTITY_TYPE) {
-            var found = SpawnEggItem.byId(entity);
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity).toString();
+            // SpawnEggItem.byId's lookup without its findAny: since 26.4 boat and minecart items
+            // also carry their entity's data, so only SpawnEggItem matches are eggs.
+            var found = BuiltInRegistries.ITEM.componentLookup()
+                .findMatching(DataComponents.ENTITY_DATA, data -> data.type() == entity)
+                .map(Holder::value).filter(item -> item instanceof SpawnEggItem).toList();
             if (found.isEmpty()) continue;
-            var item = found.get().value();
-            if (!(item instanceof SpawnEggItem)) {
-                throw new IllegalStateException("SpawnEggItem.byId returned another item class: " + item.getClass().getName());
+            if (found.size() > 1) throw new IllegalStateException("Several spawn eggs for " + id);
+            var direct = SpawnEggItem.byId(entity).map(Holder::value).orElse(null);
+            if (direct instanceof SpawnEggItem && direct != found.get(0)) {
+                throw new IllegalStateException("SpawnEggItem.byId disagrees for " + id);
             }
-            eggs.put(BuiltInRegistries.ENTITY_TYPE.getKey(entity).toString(), BuiltInRegistries.ITEM.getKey(item).toString());
+            eggs.put(id, BuiltInRegistries.ITEM.getKey(found.get(0)).toString());
         }
         if (eggs.isEmpty()) throw new IllegalStateException("No spawn-egg relationships found");
         var result = new JsonObject();

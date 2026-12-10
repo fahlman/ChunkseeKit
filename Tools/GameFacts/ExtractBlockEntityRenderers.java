@@ -1,11 +1,14 @@
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,10 +17,17 @@ import net.minecraft.world.level.block.state.properties.Property;
 /** A block entity renderer can supply geometry absent from the resource model. */
 final class ExtractBlockEntityRenderers {
     static JsonObject extract() throws ReflectiveOperationException {
-        var field = BlockEntityRenderers.class.getDeclaredField("PROVIDERS");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        var providers = (Map<BlockEntityType<?>, ?>) field.get(null);
+        // Since 26.4 providers form a client registry keyed by block entity type ID. This is
+        // BlockEntityRenderers.createEntityRenderers' lookup, without creating any renderer.
+        Map<BlockEntityType<?>, Object> providers = new HashMap<>();
+        for (var type : BuiltInRegistries.BLOCK_ENTITY_TYPE) {
+            var key = ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
+            var provider = BuiltInClientRegistries.BLOCK_ENTITY_RENDERER.getValue(key);
+            if (provider != null) providers.put(type, provider);
+        }
+        if (providers.size() != BuiltInClientRegistries.BLOCK_ENTITY_RENDERER.size()) {
+            throw new IllegalStateException("Renderer registered for an unknown block entity type");
+        }
         if (providers.isEmpty()) throw new IllegalStateException("No block entity renderer providers");
         var flags = new TreeMap<String, Boolean>();
         var samples = new JsonArray();
