@@ -80,7 +80,7 @@ final class ExtractBlockEntityRenderers {
             flags.put(id, rendered);
         }
         var result = new JsonObject();
-        result.addProperty("source", "BlockEntityRenderers.PROVIDERS and BlockEntityType.isValid; checked through EntityBlock.newBlockEntity or BlockEntityType.create and BlockEntity.getType");
+        result.addProperty("source", "BuiltInClientRegistries.BLOCK_ENTITY_RENDERER by block entity type ID, and BlockEntityType.isValid; checked through EntityBlock.newBlockEntity or BlockEntityType.create and BlockEntity.getType");
         result.add("flags", gson.toJsonTree(flags));
         result.add("samples", samples);
         return result;

@@ -845,7 +845,7 @@ def generated_sources(facts, entities):
     for entity, item in sorted(facts["spawnEggs"].items()):
         if any(not re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", identifier) for identifier in [entity, item]):
             raise ValueError("Unsupported spawn-egg identifier")
-        egg_source += "        // SpawnEggItem.byId: item-registry ENTITY_DATA / TypedEntityData.type.\n"
+        egg_source += "        // SpawnEggItem among item-registry ENTITY_DATA / TypedEntityData.type matches.\n"
         egg_source += f"        {quoted(entity)}: {quoted(item)},\n"
     egg_source += "    ]\n}\n"
     equipment = facts["equipment"]

@@ -120,8 +120,10 @@ Sources and interpretation:
   queries reuse the existing generated statistic rename chain; saved values stay unchanged.
   No version gate or statistic-name suffix rule establishes a unit.
 
-- `BlockEntityRenderers.PROVIDERS` and `BlockEntityType.isValid` identify blocks with a registered
-  code renderer. Every registered state is independently checked by creating its actual block
+- The client registry `BuiltInClientRegistries.BLOCK_ENTITY_RENDERER`, keyed by each block entity
+  type's registry ID, and `BlockEntityType.isValid` identify blocks with a registered code renderer.
+  The extractor fills that registry with `BuiltInClientRegistries.bootStrap`, as client start does.
+  Every registered state is independently checked by creating its actual block
   entity and looking up that entity's type, as the dispatcher does. If the block factory returns
   null because creation needs a world operation, the registered type factory supplies the entity;
   raw samples distinguish that narrower check. Generation fails if these
@@ -272,10 +274,11 @@ Sources and interpretation:
   properties remain unknown, while property-independent resource choices need no default.
   Generated defaults are available for any parseable asset version. Updating them requires
   this same release command, with no version-specific copy or hand-edited block list.
-- SpawnEggItem.byId queries registered item ENTITY_DATA for a matching TypedEntityData.type.
-  It supplies the entity-to-egg relationship after item prototypes are bound; neither a name
-  suffix nor an item-picture definition establishes that fact. The extractor records its
-  actual result for each entity, checking that a returned item is a SpawnEggItem. No explicit
+- Registered items whose ENTITY_DATA names the entity through TypedEntityData.type, filtered to
+  SpawnEggItem, supply the entity-to-egg relationship after item prototypes are bound. This is
+  SpawnEggItem.byId's query without its findAny: since 26.4 boats and minecarts carry the same
+  component. Neither a name suffix nor an item-picture definition establishes that fact.
+  Generation fails if an entity has two eggs or if byId returns a different egg. No explicit
   no-egg or custom-entity list is generated. Runtime lookup also requires a readable item
   definition in the supplied jar; model support and picture rendering remain separate.
 
