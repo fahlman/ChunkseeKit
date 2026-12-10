@@ -231,10 +231,20 @@ follows a reviewed release. No serialized facts or RegionFacts interpretation ch
 and biome palettes. It does not keep the raw chunk, blocks or light arrays. Full Chunk/ChunkSection
 and this view share one section lookup and cell/per-block addressing rule, preserving missing,
 sparse, duplicate-height and invalid palette-reference behavior. Layout availability follows
-the existing decoder, including uniform palettes' indistinguishable resolution. It performs
+the shared decoder, including one-name palettes' layout from the chunk's format. It performs
 no I/O, nearest-cell selection, height clamping or color blending. This additive API is unreleased
 for fahlman/Chunksee#361 so the app can reuse decoded neighbor biomes without retaining whole
 chunks or decoding them twice. No stored facts or RegionFacts interpretation change.
+
+One-name biome palettes (#217): Minecraft omits packed data from a section with one biome in
+both the four-block-cell and per-block layouts. Its MoveNoiseBiomesFix (data version 5116 in
+the final 26.4 client) renames the root `Status` to `status` in the same upgrade that moves the
+old cells to `noise_biomes`. The chunk therefore passes its spelling to section reading: such a
+palette is per-block under `status` and cells under `Status`. With neither key it keeps cells;
+with both, the lowercase key wins, as for `Chunk.status`. Packed data still decides alone, and
+biome names are unchanged. Terrain revision 3 records the changed `hasPerBlockBiomes` answer;
+region facts, block counts and light inherit the new terrain identity without their own
+revision. Every skip profile keeps the root status.
 
 The unreleased #128 `Chunk.keysNotNeededForBiomes` profile extends the terrain skip set with
 `block_states` and `Heightmaps`. Neighbor-only readers pass it to RegionFile, construct the

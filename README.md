@@ -2078,7 +2078,7 @@ For example:
 | 1.20.5 | | LZ4 chunk compression (lz4-java block framing) | Supported; checksums are not verified |
 | 26.1 | | Vanilla dimensions moved to `dimensions/minecraft/*`, player files to `players/`, world settings to `data/minecraft/` | Both the new and old layouts are read |
 | 26.3 | 5009 | Block palettes use `id`/`properties`, may be lists of strings, and omit default properties | All forms are accepted |
-| 26.4 | 5119 | Biomes stored per block (4096 per section); `Status` renamed to `status` | Detected from the data length; both names are read |
+| 26.4 | 5116 | Biomes stored per block (4096 per section); `Status` renamed to `status` in the same upgrade | Detected from the data length; a one-name palette, which has no data, follows the `status`/`Status` spelling; both names are read |
 
 Chunks upgraded from pre-1.18 worlds can keep a leftover `Level: {Structures}` compound. These chunks are parsed normally.
 

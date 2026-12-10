@@ -103,7 +103,7 @@ import Testing
             let upper = Fixtures.section(y: 1, palette: [.compound(["Name": .string("minecraft:stone")])],
                                          biomes: ["minecraft:jungle"])
             let noBiomes: NBT = .compound(["Y": .byte(2), "BlockLight": .byteArray([Int8](repeating: -1, count: 2048))])
-            return try Chunk(nbt: Fixtures.chunk(x: -1, z: 0, dataVersion: 5023,
+            return try Chunk(nbt: Fixtures.chunk(x: -1, z: 0, dataVersion: 5023, statusKey: "Status",
                                                 sections: [lower, upper, noBiomes])).biomeSnapshot
         }
         let view = try read() // The full chunk is no longer needed by the caller.
@@ -118,6 +118,92 @@ import Testing
         }
         #expect(view.hasPerBlockBiomes(atBlockY: -12) == false)
         #expect(view.hasPerBlockBiomes(atBlockY: 16) == false)
+    }
+
+    /// Minecraft writes the same one-name palette, without packed data, in both layouts. Its
+    /// MoveNoiseBiomesFix renames the root Status to status in the step that moves biomes to
+    /// per-block storage, so the saved spelling tells them apart (fahlman/ChunkseeKit#217).
+    @Test func oneNamePalettesFollowTheirChunksSavedFormat() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let air: [NBT] = [.compound(["Name": .string("minecraft:air")])]
+        // An older chunk beside a newer one, as in a world first saved before the format change.
+        let older = Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, statusKey: "Status",
+                                   sections: [Fixtures.section(y: 0, palette: air, biomes: ["minecraft:plains"])])
+        let newer = Fixtures.chunk(x: 1, z: 0, statusKey: "status",
+                                   sections: [Fixtures.section(y: 0, palette: air, biomes: ["minecraft:plains"])])
+        let url = root.appendingPathComponent("r.0.0.mca")
+        try Data(Fixtures.region([.init(localX: 0, localZ: 0, nbt: older), .init(localX: 1, localZ: 0, nbt: newer)]))
+            .write(to: url)
+        let file = try RegionFile(contentsOf: url)
+        for (localX, perBlock) in [(0, false), (1, true)] {
+            let fullNBT = try #require(try file.chunkNBT(localX: localX, localZ: 0))
+            let biomeNBT = try #require(try file.chunkNBT(localX: localX, localZ: 0, skipping: Chunk.keysNotNeededForBiomes))
+            #expect(fullNBT["sections"]?.list?.first?["noise_biomes"] == nil)
+            for chunk in [try Chunk(nbt: fullNBT), try Chunk(nbt: biomeNBT)] {
+                #expect(chunk.section(atBlockY: 0)?.hasPerBlockBiomes == perBlock)
+                #expect(chunk.biomeSnapshot.hasPerBlockBiomes(atBlockY: 0) == perBlock)
+                #expect(chunk.biome(x: 15, y: 15, z: 15) == "minecraft:plains")
+                #expect(chunk.biomeSnapshot.biome(x: 0, y: 0, z: 0) == "minecraft:plains")
+            }
+        }
+    }
+
+    @Test func oneNamePaletteLayoutWithoutOneClearSpelling() throws {
+        let section = Fixtures.section(y: 0, palette: [.compound(["Name": .string("minecraft:air")])],
+                                       biomes: ["minecraft:plains"])
+        var neither = try #require(Fixtures.chunk(x: 0, z: 0, sections: [section]).compound)
+        neither.removeValue(forKey: "status")
+        let both = Fixtures.chunk(x: 0, z: 0, sections: [section], extra: ["Status": .string("minecraft:full")])
+        // With neither spelling, the name stays readable and the palette keeps the cell layout.
+        let unknown = try Chunk(nbt: .compound(neither))
+        #expect(unknown.status == nil && unknown.section(atBlockY: 0)?.hasPerBlockBiomes == false)
+        #expect(unknown.biome(x: 9, y: 9, z: 9) == "minecraft:plains")
+        // With both, the lowercase key wins, as it does for Chunk.status.
+        #expect(try Chunk(nbt: both).section(atBlockY: 0)?.hasPerBlockBiomes == true)
+    }
+
+    /// Clients of the published test support may hold the helper as a function value.
+    @Test func publishedChunkHelperKeepsItsDeclaration() throws {
+        let make: (Int, Int, Int, [NBT], [String: NBT]) -> NBT = Fixtures.chunk(x:z:dataVersion:sections:extra:)
+        let chunk = try #require(make(2, 3, 5119, [], [:]).compound)
+        #expect(chunk["status"] == .string("minecraft:full") && chunk["Status"] == nil)
+        #expect(chunk["xPos"] == .int(2) && chunk["zPos"] == .int(3))
+    }
+
+    @Test func packedBiomeDataDecidesWhateverTheSpelling() throws {
+        let air: [NBT] = [.compound(["Name": .string("minecraft:air")])]
+        let biomes = ["minecraft:plains", "minecraft:desert"]
+        let cells = Fixtures.section(y: 0, palette: air, biomes: biomes, biomeIndices: (0..<64).map { $0 % 2 })
+        let perBlock = Fixtures.section(y: 0, palette: air, biomes: biomes, biomeIndices: (0..<4096).map { $0 % 2 })
+        for statusKey in ["Status", "status"] {
+            let cellChunk = try Chunk(nbt: Fixtures.chunk(x: 0, z: 0, statusKey: statusKey, sections: [cells]))
+            let blockChunk = try Chunk(nbt: Fixtures.chunk(x: 0, z: 0, statusKey: statusKey, sections: [perBlock]))
+            #expect(cellChunk.section(atBlockY: 0)?.hasPerBlockBiomes == false)
+            #expect(blockChunk.section(atBlockY: 0)?.hasPerBlockBiomes == true)
+        }
+    }
+
+    /// The map reads a per-block biome directly but takes a four-block cell's biome from the
+    /// seed-selected cell, which can lie in a neighboring chunk.
+    @Test func oneNamePerBlockSectionKeepsItsOwnBiomeBesideADifferentNeighbor() throws {
+        let air: [NBT] = [.compound(["Name": .string("minecraft:air")])]
+        let neighbor = try Chunk(nbt: Fixtures.chunk(x: -1, z: -1, dataVersion: 5023, statusKey: "Status",
+            sections: [Fixtures.section(y: 0, palette: air, biomes: ["minecraft:swamp"])]))
+        let position = BlockPosition(blockX: 0, blockY: 0, blockZ: 0)
+        let origin = try #require(BiomeSampler(seed: 0).cellOrigin(at: position))
+        #expect(origin.chunk == ChunkPosition(x: -1, z: -1))
+        func shownBiome(_ chunk: Chunk) -> String? {
+            if chunk.biomeSnapshot.hasPerBlockBiomes(atBlockY: position.y) == true {
+                return chunk.biome(x: position.x & 15, y: position.y, z: position.z & 15)
+            }
+            return neighbor.biome(x: origin.x & 15, y: origin.y, z: origin.z & 15)
+        }
+        for (statusKey, expected) in [("status", "minecraft:plains"), ("Status", "minecraft:swamp")] {
+            let chunk = try Chunk(nbt: Fixtures.chunk(x: 0, z: 0, statusKey: statusKey,
+                sections: [Fixtures.section(y: 0, palette: air, biomes: ["minecraft:plains"])]))
+            #expect(shownBiome(chunk) == expected)
+        }
     }
 
     @Test func perBlockPalettesStayPerBlockInTheSnapshot() throws {
