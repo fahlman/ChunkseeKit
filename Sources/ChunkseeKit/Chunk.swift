@@ -157,10 +157,13 @@ public struct ChunkSection: Sendable {
     // An unreadable present tag must never acquire the omitted-layer default.
     let hasBlockLightTag: Bool
 
-    /// True when biomes are stored per block (26.4+) rather than per 4×4×4 cell.
+    /// True when biomes are stored per block (26.4+) rather than per 4×4×4 cell. A one-name
+    /// palette follows the format its chunk was saved in.
     public var hasPerBlockBiomes: Bool { biomes?.hasPerBlockBiomes == true }
 
-    init(_ nbt: NBT) throws {
+    /// Minecraft omits packed biome data from a one-name palette in both layouts, so only the
+    /// owning chunk can say which one it wrote. Without that, such a palette keeps 4×4×4 cells.
+    init(_ nbt: NBT, uniformBiomesPerBlock: Bool = false) throws {
         guard let y = nbt["Y"]?.compoundByte else { throw ChunkError.missingField("sections[].Y") }
         self.y = Int(y)
 
@@ -180,8 +183,9 @@ public struct ChunkSection: Sendable {
             }
             let data = biomeNBT["data"]?.longArray
             // 64 cell entries pack into at most 32 longs (at 32 bits each); 4096 per-block entries
-            // need at least 64, so the layout is unambiguous from the data length alone.
-            let perBlock = (data?.count ?? 0) >= 64
+            // need at least 64, so packed data alone decides the layout.
+            let packedCount = data?.count ?? 0
+            let perBlock = packedCount == 0 ? uniformBiomesPerBlock : packedCount >= 64
             biomes = try PalettedContainer(palette: names, data: data, entryCount: perBlock ? 4096 : 64, minimumBits: 1)
         } else {
             biomes = nil
@@ -236,7 +240,7 @@ public struct Chunk: Sendable {
     /// Cache contract for terrain, biomes, heightmaps, saved-light fields and surface traversal. Bump the
     /// revision when these readers or their shared format/upgrade rules change meaning.
     public static let interpretationVersion = InterpretationVersion(
-        domain: "terrain", revision: 2, generatedFacts: GeneratedInterpretationDigests.terrain,
+        domain: "terrain", revision: 3, generatedFacts: GeneratedInterpretationDigests.terrain,
         dependencies: [])
 
     /// Saved metadata, when present; structural decoding does not require a version label.
@@ -282,6 +286,7 @@ public struct Chunk: Sendable {
     /// Opt-in biome read omitting block palettes and heightmaps as well as terrain's unused
     /// entries. Construct a Chunk from the result and retain its biomeSnapshot. Skipped block
     /// data is not validated; biome palettes, section heights and chunk identity still are.
+    /// The root status is kept: its spelling names the layout of one-name biome palettes.
     public static let keysNotNeededForBiomes: Set<String> = keysNotNeededForTerrain
         .union(["block_states", "Heightmaps"])
 
@@ -334,7 +339,13 @@ public struct Chunk: Sendable {
         self.status = (nbt["status"] ?? nbt["Status"])?.string
         self.lastUpdate = (nbt["LastUpdate"]?.compoundLong).map(Int.init)
         self.inhabitedTime = input.inhabitedTime
-        self.sections = try (nbt["sections"]?.list ?? []).map(ChunkSection.init).sorted { $0.y < $1.y }
+        // Minecraft's MoveNoiseBiomesFix renames Status to status in the same upgrade that starts
+        // storing section biomes per block, so the saved spelling names the layout. As for status,
+        // the lowercase key wins when both are present.
+        let uniformBiomesPerBlock = nbt["status"] != nil
+        self.sections = try (nbt["sections"]?.list ?? [])
+            .map { try ChunkSection($0, uniformBiomesPerBlock: uniformBiomesPerBlock) }
+            .sorted { $0.y < $1.y }
         self.minSectionY = nbt["yPos"]?.int ?? sections.first?.y ?? 0
         self.nbt = nbt
         self.blockEntities = input.blockEntities
