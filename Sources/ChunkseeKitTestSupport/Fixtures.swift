@@ -27,11 +27,14 @@ public enum Fixtures {
     }
 
     /// The default matches the synthetic per-block-biome layout; tests of other layouts pass their version.
-    public static func chunk(x: Int, z: Int, dataVersion: Int = 5119, sections: [NBT],
-                             extra: [String: NBT] = [:]) -> NBT {
+    /// Minecraft spells the root status `Status` in the 4×4×4-cell format and `status` in the per-block
+    /// one, and a one-name biome palette's layout follows it. Pass `statusKey: "Status"` for a cell-format
+    /// chunk rather than adding the key through `extra`, which would leave both spellings.
+    public static func chunk(x: Int, z: Int, dataVersion: Int = 5119, statusKey: String = "status",
+                             sections: [NBT], extra: [String: NBT] = [:]) -> NBT {
         var root: [String: NBT] = [
             "DataVersion": .int(Int32(dataVersion)), "xPos": .int(Int32(x)), "zPos": .int(Int32(z)), "yPos": .int(-4),
-            "status": .string("minecraft:full"), "sections": .list(sections), "block_entities": .list(.compound, []),
+            statusKey: .string("minecraft:full"), "sections": .list(sections), "block_entities": .list(.compound, []),
         ]
         root.merge(extra) { $1 }
         return .compound(root)

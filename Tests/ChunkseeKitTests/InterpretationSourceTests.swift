@@ -39,6 +39,14 @@ import Testing
             dependencies: [terrain])
         let blockCounts1 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain])
+        let terrain3 = InterpretationVersion(domain: "terrain", revision: 3,
+            generatedFacts: "ecf3d4cb262728a6dc1418c48cb262fa32d4415dcdb64287ea520c87ba1b8702",
+            dependencies: [])
+        let regionFacts36Terrain3 = InterpretationVersion(domain: "regionFacts", revision: 36,
+            generatedFacts: "5c5168ccdb0d4407fc19f2e7decc7178dd453dd4a3327b4136e9bf2a44c99574",
+            dependencies: [terrain3])
+        let blockCounts1Terrain3 = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain3])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -73,6 +81,10 @@ import Testing
                 "0d88602f60e823c87849220945d062330ab9ec72d67346c89acb40fbe6e33c8b",
                 "f297e6792f8f5fae732873fa242bcd2038a7242446790f7cfb18fb03bb918be9",
             ],
+            // One-name biome palettes follow the chunk's saved status spelling (#217). Neither
+            // cached reader reads the layout; both inherit terrain revision 3.
+            regionFacts36Terrain3: ["TBD-source-digest"],
+            blockCounts1Terrain3: ["TBD-source-digest"],
         ]
     }
 
