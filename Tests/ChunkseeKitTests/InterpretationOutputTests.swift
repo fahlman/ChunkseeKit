@@ -27,7 +27,7 @@ import Testing
         generatedFacts: "f3de48d22ee2c5331d70aa3384aa9bf309dec48627777ce616dd20f043adf115", dependencies: [])
     // Minecraft 26.4 (#217): regenerated facts and Gson 2.15's number rule in the shared JSON reader.
     private let assets3 = InterpretationVersion(domain: "assets", revision: 3,
-        generatedFacts: "e0e052c4db344d3260804ccca40fc06f739ac012fd5d6043e397367e5089b625", dependencies: [])
+        generatedFacts: "43b0cefd156524c8628bb36b5f4233db6f1af5b96ba587c473b010f234c4a6f0", dependencies: [])
     private var light1: InterpretationVersion {
         .init(domain: "light", revision: 1,
             generatedFacts: "e665beb8560af59ac4835d84dcd2a21b455e44c097d2e82853c5fb88bc626ccc", dependencies: [terrain1])

@@ -95,8 +95,8 @@ import Testing
             blockCounts1Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
             // Minecraft 26.4 (#217): regenerated facts; terrain revision 4 follows the game's textual
             // namespace rule in save upgrades. Both cached readers inherit it.
-            regionFacts36Terrain4: ["bb10d3c679eea0b61d7a2aa41e718b1877aec65645e2bf8e0f32f9dcb6ace888"],
-            blockCounts1Terrain4: ["bb10d3c679eea0b61d7a2aa41e718b1877aec65645e2bf8e0f32f9dcb6ace888"],
+            regionFacts36Terrain4: ["a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b"],
+            blockCounts1Terrain4: ["a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b"],
         ]
     }
 
