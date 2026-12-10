@@ -1882,11 +1882,11 @@ The tool is then at `.build/release/chunksee`.
 - **Repository protection:** the repository is public. GitHub provides secret scanning with
   push protection, Dependabot alerts and security updates, and private vulnerability reporting.
   It requires approval for `pull_request` workflow runs from all external contributors' forks.
-  Two active rulesets have no bypass: "Protect main branch" stops the default branch from being deleted or force-pushed,
-  and "Protect release tags" stops any tag from being deleted, moved or force-pushed. Since
-  2026-12-10 the tag ruleset covers every tag, not only `v*`. A pushed tag is therefore
-  permanent. Neither ruleset requires pull requests or status checks; review and merging
-  follow the shared rules.
+  Two active rulesets have no bypass: "Protect main branch" stops the default branch from
+  being deleted or force-pushed, and "Protect release tags" stops any tag from being deleted,
+  moved or force-pushed. Since 2026-12-10 the tag ruleset covers every tag, not only `v*`. A
+  pushed tag is therefore permanent. Neither ruleset requires pull requests or status checks;
+  review and merging follow the shared rules.
 
 ## Releases
 
