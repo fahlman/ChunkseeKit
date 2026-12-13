@@ -1877,6 +1877,19 @@ errors. Version-specific handling is listed in the README's "Format notes" table
 is a claim, so verify it against a real save before relying on it. The 26.4 per-block biome
 change is covered only by synthetic tests.
 
+## Ryan's worlds
+
+Ryan set these rules on 2026-12-13.
+
+- **Real worlds:** Ryan's real worlds are in
+  `~/Library/Application Support/minecraft/vanilla/release/saves/`. Agents may read them; never
+  edit one without Ryan's permission, and use copies for anything that could write to one or
+  open it in Minecraft.
+- **Backups:** world backups go in
+  `~/Library/Application Support/minecraft/vanilla/release/backups/`, named as Minecraft names
+  its own: `YYYY-MM-DD_HH-MM-SS_<World name>.zip`, holding the `<World name>/` folder. Never
+  overwrite a backup.
+
 ## Build and test
 
 Run from the repository root:
