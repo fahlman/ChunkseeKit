@@ -95,8 +95,16 @@ import Testing
             blockCounts1Terrain3: ["b78e89f1c4c25528c356809f4f15e06d86e8fa4f13dbf9c3eccb699447c7b30a"],
             // Minecraft 26.4 (#217): regenerated facts; terrain revision 4 follows the game's textual
             // namespace rule in save upgrades. Both cached readers inherit it.
-            regionFacts36Terrain4: ["a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b"],
-            blockCounts1Terrain4: ["a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b"],
+            // The macOS 27.3 minimum (#383) changes only Package.swift's platforms; neither cached
+            // reader's output or meaning changes.
+            regionFacts36Terrain4: [
+                "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
+                "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+            ],
+            blockCounts1Terrain4: [
+                "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
+                "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+            ],
         ]
     }
 

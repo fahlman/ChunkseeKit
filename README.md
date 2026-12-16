@@ -18,8 +18,8 @@ The ChunkseeKit reader is read-only apart from the NBT writer, and it never modi
 
 ## Requirements
 
-- Swift 6.4 or later (Xcode 27)
-- macOS 27 or later
+- Swift 6.4 or later (Xcode 27.3 or later)
+- macOS 27.3 or later
 - zlib (included with macOS)
 
 ## Installation
