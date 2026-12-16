@@ -1908,7 +1908,31 @@ swift build -c release
 The tool is then at `.build/release/chunksee`.
 
 - **Required checks:** `swift build` and `swift test` must pass on the commit you publish.
-  The tests need no Minecraft data.
+  The tests need no Minecraft data. Checks are proportional to the change: run the smallest check
+  that would catch a mistake in it, once, and reuse a passing result for the same commit.
+  - **Documentation-only changes** touch only Markdown files, such as `README.md` or this file,
+    and no Swift, package, tool or test file. They need no build or test. Check their facts,
+    commands and links instead.
+  - **Every other change**, including build settings such as the minimum macOS, runs the two
+    required checks once in a clean checkout:
+
+    ```sh
+    swift build
+    swift test
+    ```
+
+    ChunkseeKit has no windows or UI tests, so the full `swift test` is already the fast check,
+    and there is no smaller subset. `swift build -c release` and `swift test -c release` are not
+    required checks. Run them only when a change depends on an optimized build, such as the
+    copied-world timing below. The PR says which checks ran and why they were enough. The
+    reviewer may ask for more.
+  - **Timing:** where this file asks for paired copied-world timing (reader, decoder and
+    renderer-facing hot paths), that timing is still required, once per change. A change that
+    touches none of those paths needs no timing.
+  - **Which runs need an untouched Mac:** paired copied-world timing and any other measurement
+    need a booked hands-off slot, with the Mac awake, on AC power and nobody using it.
+    `swift build` and `swift test` don't, because they open no windows and read no Minecraft data.
+    They still go through the shared-Mac booking for the time they use.
 - **Automated GitHub checks:** none exist. Ryan's projects run no hosted macOS CI, so the
   required checks run locally.
 - **Repository protection:** the repository is public. GitHub provides secret scanning with
