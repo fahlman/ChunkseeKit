@@ -3,7 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "ChunkseeKit",
-    platforms: [.macOS(.v27)],
+    // PackageDescription names only whole macOS versions, so the 27.3 minimum is a version string.
+    platforms: [.macOS("27.3")],
     products: [
         .library(name: "ChunkseeKit", targets: ["ChunkseeKit"]),
         .library(name: "ChunkseeIndex", targets: ["ChunkseeIndex"]),

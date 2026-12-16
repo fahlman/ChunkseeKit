@@ -1946,14 +1946,18 @@ Ryan approved this process on 2026-10-09.
 
 ## Toolchain and platforms
 
-Rechecked on 2026-10-30 against [Apple's App Store listing](https://apps.apple.com/us/app/xcode/id497799835?mt=12),
-[its SDK table](https://developer.apple.com/xcode/system-requirements), and the
+Rechecked on 2026-12-16 against [Apple's App Store listing](https://apps.apple.com/us/app/xcode/id497799835?mt=12),
+[its SDK table](https://developer.apple.com/xcode/system-requirements),
+[Apple's release list](https://developer.apple.com/news/releases/) and the
 [Swift releases](https://www.swift.org/install/macos/), then compared with the installed tools
-and the project's settings. Xcode 27.2 is the final App Store release. Compiler and SDK
-versions below are from the selected final installation.
+and the project's settings. Xcode 27.3 (`27C47`) and macOS 27.3 (`26C62`) are the final
+releases of 2026-12-14. Compiler and SDK versions below are from the selected final installation.
 
-- **Compiler:** Xcode 27.2 (`27B52`) and Apple Swift 6.4.2 (`swiftlang-6.4.2.1.9`). The
+- **Compiler:** Xcode 27.3 (`27C47`) and Apple Swift 6.4.4 (`swiftlang-6.4.4.3.6`). The
   package requires `swift-tools-version: 6.4`.
 - **Swift language mode:** 6, set explicitly with `swiftLanguageModes: [.v6]`.
-- **SDK:** macOS 27.2 SDK. The package doesn't pin an SDK version.
-- **Minimum macOS:** 27, set with `platforms: [.macOS(.v27)]`. The package is Mac only.
+- **SDK:** macOS 27.3 SDK (`26C57`). The package doesn't pin an SDK version.
+- **Minimum macOS:** 27.3, set with `platforms: [.macOS("27.3")]` because PackageDescription
+  names only whole versions. The package is Mac only. ChunkseeKit 0.94.0 and earlier tags keep
+  the macOS 27 minimum; the Chunksee app raises its own minimum to 27.3 before it adopts a
+  release that requires it.
