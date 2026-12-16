@@ -1907,8 +1907,35 @@ swift build -c release
 
 The tool is then at `.build/release/chunksee`.
 
-- **Required checks:** `swift build` and `swift test` must pass on the commit you publish.
-  The tests need no Minecraft data.
+- **Required checks:** `swift build` then `swift test`, the two commands at the top of this
+  section. The tests need no Minecraft data. Checks are proportional to the change: run the
+  smallest check that would catch a mistake in it.
+  - **Documentation-only changes** touch only Markdown files, such as `README.md` or this file,
+    and no Swift, package, tool or test file. Publishing or merging one needs no build or test.
+    Check its facts, commands and links, and run `git diff --check`, instead. This never covers
+    a tag.
+  - **Every other change**, including build settings such as the minimum macOS, runs the
+    required checks once, in a clean checkout of the commit being published, and both must pass.
+    ChunkseeKit has no windows or UI tests, so the full `swift test` is already the fast check,
+    and there is no smaller subset. `swift build -c release` and `swift test -c release` are not
+    required checks. The PR says which checks ran and why they were enough. The reviewer may ask
+    for more.
+  - **Tags:** every tag candidate runs the required checks on its exact commit, even when the
+    merges since the last tag were documentation-only, because a release ships everything since
+    that tag. Passing them doesn't replace Ryan's release approval (see Releases).
+  - **Reusing results:** a passing result counts again only under the shared rules' section 4:
+    the same commit, toolchain, settings and dependencies. The same commit built with another
+    Xcode or other settings needs a new run.
+  - **Timing:** where this file asks for paired copied-world timing (reader, decoder and
+    renderer-facing hot paths), that timing is still required, on the shipping release builds
+    with the agreed inputs and procedure. One valid batch covers the change. If the hot path or
+    the comparison changes after that batch, reassess it under the shared measurement and
+    approval rules before relying on it. A change that touches none of those paths needs no
+    timing.
+  - **Which runs need an untouched Mac:** paired copied-world timing and any other measurement
+    need a booked hands-off slot, with the Mac awake, on AC power and nobody using it. The
+    required checks don't, because they open no windows and read no Minecraft data. They still
+    go through the shared-Mac booking for the time they use.
 - **Automated GitHub checks:** none exist. Ryan's projects run no hosted macOS CI, so the
   required checks run locally.
 - **Repository protection:** the repository is public. GitHub provides secret scanning with
@@ -1939,7 +1966,8 @@ Ryan approved this process on 2026-10-09.
     change includes adding a public enum case, because that breaks a downstream exhaustive
     `switch`.
   - Fixes that don't change the public API are a patch bump.
-- Before tagging, run the required checks on the exact commit being tagged.
+- Before tagging, run the required checks (`swift build` and `swift test`) on the exact commit
+  being tagged, even after documentation-only merges. See "Required checks" above.
 - Record the tag, its commit and the checks in the release's issue.
 - Release order: tag ChunkseeKit first, then bump the Chunksee app's pin.
 - The first release is `v0.1.0`, made after fahlman/ChunkseeKit#2 merges.
