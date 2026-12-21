@@ -65,8 +65,7 @@ public block-side constant, independent of renderer pixels. These additive APIs 
 `Identifier` owns the default namespace and 26.3 character validation. Dimension/effect/enchantment
 readers use it; malformed saved identifiers become unavailable. The empty-path codec value is
 retained, but World.dimension still requires a nonempty path and rejects an explicit empty namespace.
-Identifier syntax is not file-path validation. Unknown newer versions do not
-gain verified health defaults. PlayerInfo and MapItem share the unknown-dimension description
+Identifier syntax is not file-path validation. PlayerInfo and MapItem share the unknown-dimension description
 next to the NBT dimension-tag reader: raw strings and integers remain readable, unsupported tag
 shapes use `?`, and missing values remain absent. This replaces the player's debug-NBT fallback;
 it changes no public signature or RegionFacts value. POI, map banners and paired block locations share the int-array

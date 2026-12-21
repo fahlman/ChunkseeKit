@@ -205,16 +205,45 @@ ChunkseeKit owns reading and interpreting game data; ChunkseeIndex aggregates it
 facts. Clients choose presentation, including language and deliberate fallback colors or
 symbols. Establish format behavior from the game's own definitions and code.
 
-Existing implementation notes below describe the current code and its evidence; they are not
-exceptions to these rules. The remaining migration is recorded in
-[fahlman/ChunkseeKit#222](https://github.com/fahlman/ChunkseeKit/issues/222):
-data-reader version gates on #217/#218; shared tags and possible biomes on #233/#223;
-enchantment definitions on #224; language files on #225; remaining copied data on #228/#232;
-saved facts currently discarded on #229/#235; and source-generated code-only facts on #222.
-The current mob reader already follows the saved format without a type catalog. Code-only
-defaults still limited to verified versions remain unavailable elsewhere until the regeneration
-work supplies evidence; a missing default must not suppress other readable facts. #227 records the reviewed block-item investigation and Ryan's subsequent decision to generate
-actual default properties through the single release tool, without item-model substitution.
+The notes under [Modules](#modules) describe the current code and its evidence; they are not
+exceptions to these rules. No reader is limited to one game version. Generated defaults apply to
+every saved version, and a missing default must not suppress other readable facts. Generated save
+renames do follow the record's own data version, as the game's upgrade does.
+
+Every game fact here is one of three kinds
+([fahlman/ChunkseeKit#222](https://github.com/fahlman/ChunkseeKit/issues/222)):
+
+- **Read** from the game's own files: the selected jar, the world's data packs, or the launcher's
+  assets. Names, tags, biomes, dimensions, enchantments, models and trades are read this way.
+- **Extracted** from the game's code by `Tools/GameFacts`, for facts the game doesn't ship as data.
+  Kit may still compute from them: it mixes a potion's tint from extracted effect colors.
+  [fahlman/ChunkseeKit#227](https://github.com/fahlman/ChunkseeKit/issues/227) records why default
+  block properties come from the generator and not from item models.
+- **Design**: a deliberate choice that isn't a game fact, such as the separate search groups in
+  `NotableBlock`.
+
+Some code-only facts are still typed by hand. They are gaps in the rule above, not exceptions to it,
+and moving them to the generator is tracked on #222. The first nine rows are the ones the
+[December 21, 2026 audit](https://github.com/fahlman/ChunkseeKit/issues/222#issuecomment-7930171090)
+compared with Minecraft 26.4's code, and all matched. The world border was left out of that audit
+because [its own fix](https://github.com/fahlman/ChunkseeKit/issues/222#issuecomment-7926977404)
+is under way. Check every row at each game release until the generator supplies it.
+
+| Fact | Owner |
+|---|---|
+| Item durability | `VanillaItemDurability` |
+| The pattern each pottery sherd gives a pot | `AssetPatternMaterial` |
+| Pets that sit on command, and the collar an owned pet has when none is saved | `CreatureData` |
+| Equipment slot order and slot groups | `EntityEquipment` |
+| Hotbar, storage and ender-chest slots | `PlayerInventorySection` |
+| Build-height limits | `DimensionType.validYBounds` |
+| Horizontal limit for light checks | `MonsterSpawnLight` |
+| Enchantment level range | `EnchantmentDefinition` |
+| Attachment of a banner model that names none | `SpecialItemModel` |
+| World border settings a save leaves out | `World.worldBorder(of:)` |
+
+Game algorithms, such as random numbers, swamp grass noise, biome cells and slime chunks, are
+rewritten in Swift from the game's code. The jar has no data for them.
 
 ### Ryan's worlds
 

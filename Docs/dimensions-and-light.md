@@ -109,8 +109,8 @@ The unreleased spawn-light extension for fahlman/Chunksee#86 adds independently 
 constant-object and uniform IntProvider thresholds expose only their inclusive 0...15 bounds;
 unsupported distributions stay unknown, without sampling or inferring a spawn probability.
 Missing/malformed light fields do not discard valid build bounds and do not fall back to vanilla.
-Vanilla values follow the existing exact 26.3/5023 gate; inline and enabled folder/ZIP overrides
-share the existing resource path. DimensionType.MonsterSettings, IntProviders, ConstantInt,
+Vanilla values come from the selected game jar whatever its version; inline and enabled folder/ZIP
+overrides share the existing resource path. DimensionType.MonsterSettings, IntProviders, ConstantInt,
 UniformInt and the four official dimension definitions establish their fields and bounds.
 `Chunk.isLightOn` exposes the saved validity flag, defaulting false when absent/skipped.
 Chunk-level blockLight/skyLight accessors require that flag and a complete section nibble array;
@@ -275,8 +275,7 @@ The additive reader is unreleased for #173 and fahlman/Chunksee#357; no serializ
 TimelineTiming adds a clock/period projection through the existing TimelineInput decoder for
 #228 and #232's day-length rows. GameAssets and World read any parseable timeline header; World
 uses enabled folder/ZIP pack priority through WorldTimelineReader, now sharing resourcePacks
-instead of owning a separate jar-version gate. Other lighting/dimension format gates remain
-separate migration work. The official Timeline codec supplies required clock and optional
+instead of owning a separate jar-version gate. The official Timeline codec supplies required clock and optional
 positive-Int32 period_ticks; track contents and time markers are not interpreted by this query.
 position(at:) uses Timeline.getPeriodCount/getCurrentTicks signed division and remainder without
 simulating time or narrowing the saved integer to a command result. Negative remainders and

@@ -341,8 +341,8 @@ versions. Its ancestry output also supplies Tools/GameFacts's numeric appearance
 does not generate a mob-membership inventory. Membership still comes from the saved format.
 Incomplete/edited records without the mob fields cannot establish membership; records given
 those fields are interpreted as mob records. Raw entity reads preserve all records. Saved facts
-are retained without a blanket recognition flag. Missing facts remain nil, and this does not
-broaden existing version-specific health defaults. Fixtures.mob supplies realistic synthetic
+are retained without a blanket recognition flag. Missing facts remain nil. Generated
+health defaults apply to every version. Fixtures.mob supplies realistic synthetic
 mob records for the shared test-support library.
 The unreleased #316 flag-reader correction follows `Mob.readAdditionalSaveData` and
 `ValueInput.getBooleanOr`: each membership field accepts any numeric tag through the shared

@@ -242,4 +242,6 @@ The format knowledge comes from the Minecraft Wiki pages *Java Edition level for
 real 26.3 world (data version 5023): 314,171 chunks across three dimensions decoded with no
 errors. Version-specific handling is listed in the README's "Format notes" table. A wiki entry
 is a claim, so verify it against a real save before relying on it. The 26.4 per-block biome
-change is covered only by synthetic tests.
+change is covered by synthetic tests, and one case of it by a world the 26.4 server wrote: a
+one-biome section beside a biome boundary
+([fahlman/ChunkseeKit#217](https://github.com/fahlman/ChunkseeKit/issues/217#issuecomment-7662701826)).
