@@ -577,9 +577,10 @@ still expose raw stored values. `Chunk.keysNotNeededForTerrain` continues to ski
 and light arrays, so ordinary terrain reads do no extra lighting work. No propagation is simulated.
 
 `Chunk.resolvedBlockLight(x:y:z:)` additionally resolves an omitted block-light layer to zero
-for valid 26.3 saves. The game's serializer omits null or empty default-zero layers, and its
-block-light storage reads an absent layer as zero. A malformed **present** tag is not an omission.
-Stale lighting, unverified-version omissions and invalid query coordinates stay unknown; raw
+when the chunk's saved light is valid, whatever its data version, even if none is saved. The
+game's serializer omits null or empty default-zero layers, and its block-light storage reads an
+absent layer as zero. A malformed **present** tag is not an omission.
+Stale lighting and invalid query coordinates stay unknown; raw
 stored-array accessors are unchanged. Read all light fields or use the terrain-plus-light profile:
 a caller that selectively skips `BlockLight` but retains `isLightOn` has discarded the distinction.
 No sky-light fallback or light propagation is added. The monster-light convenience query uses
@@ -1002,8 +1003,9 @@ Removal suppresses older tags and uses the supplied default. Missing contents or
 effects also uses that default. Unknown needed recipes/effect colors, unreadable color-driving
 fields and more than 4,096 effects return nil, so clients can keep their unavailable-image fallback.
 
-The vanilla potion and effect colors are defined in Minecraft's code, not asset JSON. The release
-generator (`Tools/GameFacts`) extracts them, and they apply to every saved version. An explicit saved
+Minecraft keeps two of the facts behind a tint in its code, not in asset JSON: each effect's color
+and each potion's visible effects. The release generator (`Tools/GameFacts`) extracts those, and
+ChunkseeKit mixes them into the final tint, whatever version saved the item. An explicit saved
 override or an empty effect set needs no registry lookup. This computed API changes no saved ItemStack
 fields or cache version. It reuses active-effect ID/amplifier reading without changing which
 effects count as active on a player.
@@ -1619,8 +1621,8 @@ tint codecs and GrassColorSource/ColorMapColorUtil establish the format and colo
 matches `minecraft:trim_material` against the saved key, using normalized Identifier values for
 single/list cases and rejecting duplicate normalized cases. Unmatched/absent keys use the fallback;
 an unsupported selected branch never silently recovers the untrimmed picture. Other live properties
-keep the default reader's choices. A non-nil trim key stays unavailable with unverified game
-versions; a missing key still selects the generic fallback, preserving ordinary older armor.
+keep the default reader's choices. Trims are matched whatever the jar's version; a missing key still
+selects the generic fallback, preserving ordinary older armor.
 GUI and trim case tables use one bounded selector. This changes neither defaultItemModel's
 explicit fallback behavior nor texture loading. Generated trim textures still require palette-source
 interpretation and native image decoding in the client. The official 26.3 TrimMaterialProperty,
@@ -1956,8 +1958,8 @@ one default-property owner. The generated lookup is available for any parseable 
 Unknown names, namespaces and properties gain no inferred defaults; unconditional resource
 choices remain readable without them. If an unresolved property prevents a decision, the result stays nil so clients can
 retain their fallback. Explicit property domains are not validated against the game registry.
-Multipart AND/OR and pipe-separated alternatives are supported, including the per-term `!` negation
-added by 26.3.
+Multipart AND/OR and pipe-separated alternatives are supported, including per-term `!` negation,
+in any asset version.
 Integer and Boolean condition values retain the codec's legacy representations. Numeric fields
 use strict JSON types and signed 32-bit bounds rather than coercing strings or fractions.
 

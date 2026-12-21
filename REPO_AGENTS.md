@@ -34,37 +34,15 @@ facts. Clients choose presentation, including language and deliberate fallback c
 symbols. Establish format behavior from the game's own definitions and code.
 
 Existing implementation notes below describe the current code and its evidence; they are not
-exceptions to these rules. No reader is limited to one game version: generated facts apply to
-every saved version, and a missing default must not suppress other readable facts.
-
-Every game fact here is one of three kinds
-([fahlman/ChunkseeKit#222](https://github.com/fahlman/ChunkseeKit/issues/222)):
-
-- **Read** from the game's own files: the selected jar, the world's data packs, or the launcher's
-  assets. Names, tags, biomes, dimensions, enchantments, models and trades are read this way.
-- **Extracted** from the game's code by `Tools/GameFacts`, for facts the game doesn't ship as data.
-  [fahlman/ChunkseeKit#227](https://github.com/fahlman/ChunkseeKit/issues/227) records why default
-  block properties come from the generator and not from item models.
-- **Design**: a deliberate choice that isn't a game fact, such as the separate search groups in
-  `NotableBlock`.
-
-These are still typed by hand. They matched Minecraft 26.4's code on December 21, 2026. Check them
-at each game release until the generator supplies them:
-
-| Fact | Owner |
-|---|---|
-| Item durability | `VanillaItemDurability` |
-| The pattern each pottery sherd gives a pot | `AssetPatternMaterial` |
-| Pets that sit on command, and the collar an owned pet has when none is saved | `CreatureData` |
-| Equipment slot order and slot groups | `EntityEquipment` |
-| Hotbar, storage and ender-chest slots | `PlayerInventorySection` |
-| Build-height limits | `DimensionType.validYBounds` |
-| Horizontal limit for light checks | `MonsterSpawnLight` |
-| Enchantment level range | `EnchantmentDefinition` |
-| Attachment of a banner model that names none | `SpecialItemModel` |
-
-Game algorithms, such as random numbers, swamp grass noise, biome cells and slime chunks, are
-rewritten in Swift from the game's code. The jar has no data for them.
+exceptions to these rules. The remaining migration is recorded in
+[fahlman/ChunkseeKit#222](https://github.com/fahlman/ChunkseeKit/issues/222):
+data-reader version gates on #217/#218; shared tags and possible biomes on #233/#223;
+enchantment definitions on #224; language files on #225; remaining copied data on #228/#232;
+saved facts currently discarded on #229/#235; and source-generated code-only facts on #222.
+The current mob reader already follows the saved format without a type catalog. Code-only
+defaults still limited to verified versions remain unavailable elsewhere until the regeneration
+work supplies evidence; a missing default must not suppress other readable facts. #227 records the reviewed block-item investigation and Ryan's subsequent decision to generate
+actual default properties through the single release tool, without item-model substitution.
 
 ## Project
 
@@ -702,8 +680,8 @@ The unreleased spawn-light extension for fahlman/Chunksee#86 adds independently 
 constant-object and uniform IntProvider thresholds expose only their inclusive 0...15 bounds;
 unsupported distributions stay unknown, without sampling or inferring a spawn probability.
 Missing/malformed light fields do not discard valid build bounds and do not fall back to vanilla.
-Vanilla values come from the selected game jar whatever its version; inline and enabled folder/ZIP
-overrides share the existing resource path. DimensionType.MonsterSettings, IntProviders, ConstantInt,
+Vanilla values follow the existing exact 26.3/5023 gate; inline and enabled folder/ZIP overrides
+share the existing resource path. DimensionType.MonsterSettings, IntProviders, ConstantInt,
 UniformInt and the four official dimension definitions establish their fields and bounds.
 `Chunk.isLightOn` exposes the saved validity flag, defaulting false when absent/skipped.
 Chunk-level blockLight/skyLight accessors require that flag and a complete section nibble array;
@@ -1282,7 +1260,8 @@ The additive reader is unreleased for #173 and fahlman/Chunksee#357; no serializ
 TimelineTiming adds a clock/period projection through the existing TimelineInput decoder for
 #228 and #232's day-length rows. GameAssets and World read any parseable timeline header; World
 uses enabled folder/ZIP pack priority through WorldTimelineReader, now sharing resourcePacks
-instead of owning a separate jar-version gate. The official Timeline codec supplies required clock and optional
+instead of owning a separate jar-version gate. Other lighting/dimension format gates remain
+separate migration work. The official Timeline codec supplies required clock and optional
 positive-Int32 period_ticks; track contents and time markers are not interpreted by this query.
 position(at:) uses Timeline.getPeriodCount/getCurrentTicks signed division and remainder without
 simulating time or narrowing the saved integer to a command result. Negative remainders and
