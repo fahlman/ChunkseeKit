@@ -68,7 +68,13 @@ To build the command-line tool:
 swift build -c release
 ```
 
-The tool is then at `.build/release/chunksee`.
+Then run it on a world folder. It only reads:
+
+```sh
+.build/release/chunksee "<world>"
+```
+
+The README's [Command-line tool](README.md#command-line-tool) section lists its other options.
 
 To regenerate the facts extracted from the game's code, follow
 [Tools/GameFacts](Tools/GameFacts/README.md).
@@ -88,6 +94,13 @@ To regenerate the facts extracted from the game's code, follow
     and there is no smaller subset. `swift build -c release` and `swift test -c release` are not
     required checks. The PR says which checks ran and why they were enough. The reviewer may ask
     for more.
+  - **Reader source changes** touch `Package.swift` or any file that isn't hidden under
+    `Sources/ChunkseeKit` or `Sources/CZlib`, generated files included. Each one, even in
+    `Package.swift` alone, needs an independent review of two stored results, `regionFacts` and
+    `blockCounts`, with a reviewed source fingerprint for each. Decide separately for each whether
+    its meaning changed, and keep the earlier fingerprints. Before such a change, read
+    `InterpretationSourceTests` in [World files](Docs/world-files.md) and in
+    [Index library](Docs/index-library.md), whichever part you are changing.
   - **Tags:** every tag candidate runs the required checks on its exact commit, even when the
     merges since the last tag were documentation-only, because a release ships everything since
     that tag. Passing them doesn't replace Ryan's release approval (see Releases).
@@ -170,7 +183,10 @@ Ryan approved this process on 2026-10-09.
 - Release order: tag ChunkseeKit first, then bump the Chunksee app's pin.
 - The first release is `v0.1.0`, made after fahlman/ChunkseeKit#2 merges.
 - **What can publish:** only pushing a version tag, because Swift packages are fetched by tag. No
-  automatic job publishes one, there are no GitHub releases, and nothing can switch a pushed tag off.
+  automatic job publishes one, and there are no GitHub releases.
+- **No switch:** nothing technical stops anyone who can push from creating a tag, and a pushed tag
+  is permanent (see [Repository protection](#repository-protection)). Only Ryan's approval comes
+  before the push, so check it, and that no hold covers the release, right before pushing.
 
 ## Project rules
 
@@ -238,9 +254,9 @@ is under way. Check every row at each game release until the generator supplies 
 | Hotbar, storage and ender-chest slots | `PlayerInventorySection` |
 | Build-height limits | `DimensionType.validYBounds` |
 | Horizontal limit for light checks | `MonsterSpawnLight` |
-| Enchantment level range | `EnchantmentDefinition` |
+| Range an enchantment definition's `max_level` may have. Levels saved on items aren't limited by it | `EnchantmentDefinition` |
 | Attachment of a banner model that names none | `SpecialItemModel` |
-| World border settings a save leaves out | `World.worldBorder(of:)` |
+| World border center, damage, safe zone and warnings when a save leaves them out. The default size is already extracted | `World.worldBorder(of:)` |
 
 Game algorithms, such as random numbers, swamp grass noise, biome cells and slime chunks, are
 rewritten in Swift from the game's code. The jar has no data for them.
