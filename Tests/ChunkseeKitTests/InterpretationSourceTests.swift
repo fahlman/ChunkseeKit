@@ -100,17 +100,21 @@ import Testing
             // Older tag folder names (#371) only change which tag files are found. Neither cached reader
             // reads tags.
             // Older advancement folders (#386) use the same owner; neither cached reader reads advancements.
+            // Region files opened for a few chunks (fahlman/Chunksee#28) share one reader; the scans still
+            // copy whole files, and every chunk decodes to the same NBT.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
                 "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
+                "e58a087b3a232b515f86f558d5e78b603ec9a972744a236faec05e086e34ef2b",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
                 "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
+                "e58a087b3a232b515f86f558d5e78b603ec9a972744a236faec05e086e34ef2b",
             ],
         ]
     }

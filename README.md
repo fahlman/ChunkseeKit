@@ -839,6 +839,20 @@ for (x, z) in region.chunkCoordinates {
 }
 ```
 
+Opening a region copies the whole file, which is best for reading most of its chunks. For a few of
+them, such as those along one edge, open it with `reading: .neededChunks`. That copies only the
+header, then reads each chunk when you ask for it. Several tasks can share the open region. Open it
+again to see later saves.
+
+```swift
+if let region = try overworld.region(x: 0, z: -1, reading: .neededChunks) {
+    for x in 0..<32 {
+        guard let nbt = try region.chunkNBT(localX: x, localZ: 31, skipping: Chunk.keysNotNeededForBiomes) else { continue }
+        print(try Chunk(nbt: nbt).biomeSnapshot)
+    }
+}
+```
+
 ### Points of interest
 
 ```swift

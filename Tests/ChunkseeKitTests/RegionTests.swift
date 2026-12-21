@@ -18,15 +18,15 @@ import Testing
         #expect((region.x, region.z) == (-1, -1))
         #expect(region.chunkCoordinates.count == 4)
         #expect(try region.chunkNBT(localX: 10, localZ: 10) == nil)
-        #expect(try RegionFile.chunkNBT(contentsOf: url, localX: 10, localZ: 10) == nil)
+        #expect(try RegionFile(contentsOf: url, reading: .neededChunks).chunkNBT(localX: 10, localZ: 10) == nil)
         #expect(try region.timestamp(localX: 0, localZ: 31) == Date(timeIntervalSince1970: 1_700_000_000))
         for i in 0..<4 {
             let chunk = try Chunk(nbt: #require(try region.chunkNBT(localX: i, localZ: 31)))
             #expect(chunk.x == -32 + i)
             #expect(chunk.block(x: 0, y: 3, z: 0)?.id == "minecraft:stone")
-            let direct = try RegionFile.chunkNBT(contentsOf: url, localX: i, localZ: 31)
+            let direct = try RegionFile(contentsOf: url, reading: .neededChunks).chunkNBT(localX: i, localZ: 31)
             #expect(direct == Fixtures.chunk(x: -32 + i, z: -1, sections: stone))
-            #expect(try RegionFile.chunkNBT(contentsOf: url, localX: i, localZ: 31, skipping: ["sections"])
+            #expect(try RegionFile(contentsOf: url, reading: .neededChunks).chunkNBT(localX: i, localZ: 31, skipping: ["sections"])
                 == region.chunkNBT(localX: i, localZ: 31, skipping: ["sections"]))
         }
     }
@@ -40,7 +40,7 @@ import Testing
         try Fixtures.write(try Compression.deflate(nbt.serialized()), to: dir.appendingPathComponent("c.33.2.mcc"))
         let region = try RegionFile(contentsOf: dir.appendingPathComponent("r.1.0.mca"))
         #expect(try region.chunkNBT(localX: 1, localZ: 2) == nbt)
-        #expect(try RegionFile.chunkNBT(contentsOf: region.url, localX: 1, localZ: 2) == nbt)
+        #expect(try RegionFile(contentsOf: region.url, reading: .neededChunks).chunkNBT(localX: 1, localZ: 2) == nbt)
     }
 
     @Test func reportsMissingExternalChunk() throws {
@@ -51,7 +51,7 @@ import Testing
         let region = try RegionFile(contentsOf: dir.appendingPathComponent("r.0.0.mca"))
         #expect(throws: RegionError.missingExternalChunk("c.0.0.mcc")) { try region.chunkNBT(localX: 0, localZ: 0) }
         #expect(throws: RegionError.missingExternalChunk("c.0.0.mcc")) {
-            try RegionFile.chunkNBT(contentsOf: region.url, localX: 0, localZ: 0)
+            try RegionFile(contentsOf: region.url, reading: .neededChunks).chunkNBT(localX: 0, localZ: 0)
         }
     }
 
@@ -60,7 +60,36 @@ import Testing
         defer { try? FileManager.default.removeItem(at: dir) }
         try Fixtures.write([], to: dir.appendingPathComponent("r.0.0.mca"))
         #expect(try RegionFile(contentsOf: dir.appendingPathComponent("r.0.0.mca")).chunkCoordinates.isEmpty)
-        #expect(try RegionFile.chunkNBT(contentsOf: dir.appendingPathComponent("r.0.0.mca"), localX: 0, localZ: 0) == nil)
+        #expect(try RegionFile(contentsOf: dir.appendingPathComponent("r.0.0.mca"), reading: .neededChunks).chunkNBT(localX: 0, localZ: 0) == nil)
+    }
+
+    /// The header is read once, chunks only when asked for, and the opened file stays readable.
+    @Test func neededChunksAreReadThroughOneOpenFile() async throws {
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("r.0.0.mca")
+        func chunk(_ index: Int, _ text: String) -> Fixtures.RegionChunk {
+            .init(localX: index % 32, localZ: index / 32, nbt: .compound(["text": .string(text)]), compression: 3)
+        }
+        try Fixtures.write(try Fixtures.region((0..<64).map { chunk($0, "before") }), to: url)
+        let copied = try RegionFile(contentsOf: url)
+        let opened = try RegionFile(contentsOf: url, reading: .neededChunks)
+        #expect(opened.chunkCoordinates.map { [$0.localX, $0.localZ] } == copied.chunkCoordinates.map { [$0.localX, $0.localZ] })
+        #expect(try opened.timestamp(localX: 5, localZ: 1) == copied.timestamp(localX: 5, localZ: 1))
+
+        // Overwrite the same inode: the second file drops the first chunk and changes every payload.
+        let writer = try FileHandle(forWritingTo: url)
+        try writer.write(contentsOf: Data(try Fixtures.region((0..<64).map { chunk($0, "after!") })))
+        try writer.seek(toOffset: 0)
+        try writer.write(contentsOf: Data(count: 4))
+        try writer.close()
+        try FileManager.default.removeItem(at: url)
+        let texts = try await withThrowingTaskGroup(of: String?.self) { group in
+            for (x, z) in opened.chunkCoordinates { group.addTask { try opened.chunkNBT(localX: x, localZ: z)?["text"]?.string } }
+            return try await group.reduce(into: []) { $0.append($1) }
+        }
+        #expect(texts == Array(repeating: "after!", count: 64))
+        #expect(try copied.chunkNBT(localX: 0, localZ: 0)?["text"]?.string == "before")
     }
 
     @Test func bothReadPathsRejectInvalidChunkLocationsLengthsAndCompression() throws {
@@ -84,11 +113,11 @@ import Testing
         for (bytes, error) in samples {
             try Fixtures.write(bytes, to: url)
             #expect(throws: error) { try RegionFile(contentsOf: url).chunkNBT(localX: 0, localZ: 0) }
-            #expect(throws: error) { try RegionFile.chunkNBT(contentsOf: url, localX: 0, localZ: 0) }
+            #expect(throws: error) { try RegionFile(contentsOf: url, reading: .neededChunks).chunkNBT(localX: 0, localZ: 0) }
         }
         try Fixtures.write(valid, to: url)
         #expect(throws: RegionError.chunkOutOfBounds(localX: -1, localZ: 0)) {
-            try RegionFile.chunkNBT(contentsOf: url, localX: -1, localZ: 0)
+            try RegionFile(contentsOf: url, reading: .neededChunks).chunkNBT(localX: -1, localZ: 0)
         }
     }
 }

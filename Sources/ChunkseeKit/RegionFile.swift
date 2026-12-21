@@ -25,22 +25,53 @@ public enum ChunkCompression: UInt8, Sendable {
 public struct RegionFile: Sendable {
     public static let sectorSize = 4096
 
+    /// How much of the file is copied when it's opened. Chunks read the same either way.
+    public enum Reading: Sendable {
+        /// Everything, once. Best for reading most of a region.
+        case wholeFile
+        /// Only the header. Each chunk is then read when asked for, through one open file that
+        /// tasks can share. Best for a few chunks. Open the region again to see later saves.
+        case neededChunks
+    }
+
     public let url: URL
     /// Region coordinates parsed from the file name.
     public let x: Int
     public let z: Int
-    private let bytes: [UInt8]
 
-    public init(contentsOf url: URL) throws {
+    private enum Source: Sendable { case copy([UInt8]), file(SourceBytes) }
+    private let source: Source
+    private let size: Int
+    /// Chunk locations, then save times. Empty for a file with no chunks.
+    private let header: [UInt8]
+
+    public init(contentsOf url: URL, reading: Reading = .wholeFile) throws {
         guard let (x, z) = Self.parseCoordinates(url.lastPathComponent) else {
             throw RegionError.invalidFileName(url.lastPathComponent)
         }
         self.url = url
         self.x = x
         self.z = z
-        self.bytes = [UInt8](try Data(contentsOf: url))
+        switch reading {
+        case .wholeFile:
+            let bytes = [UInt8](try Data(contentsOf: url))
+            source = .copy(bytes)
+            size = bytes.count
+        case .neededChunks:
+            let file = try SourceBytes(contentsOf: url)
+            source = .file(file)
+            size = file.count
+        }
         // A zero-length file is a region with no chunks; anything else needs the full header.
-        guard bytes.isEmpty || bytes.count >= 2 * Self.sectorSize else { throw RegionError.truncatedHeader }
+        guard size == 0 || size >= 2 * Self.sectorSize else { throw RegionError.truncatedHeader }
+        header = size == 0 ? [] : try Self.read(0..<2 * Self.sectorSize, from: source)
+    }
+
+    private static func read(_ range: Range<Int>, from source: Source) throws -> [UInt8] {
+        switch source {
+        case .copy(let bytes): Array(bytes[range])
+        case .file(let file): [UInt8](try file.read(range))
+        }
     }
 
     /// Parses `r.<x>.<z>.mca` into region coordinates.
@@ -52,8 +83,8 @@ public struct RegionFile: Sendable {
     }
 
     private func headerInt(_ offset: Int) -> UInt32 {
-        guard !bytes.isEmpty else { return 0 }
-        return Self.headerInt(bytes, at: offset)
+        guard !header.isEmpty else { return 0 }
+        return Self.headerInt(header, at: offset)
     }
 
     private static func headerInt(_ bytes: [UInt8], at offset: Int = 0) -> UInt32 {
@@ -99,57 +130,18 @@ public struct RegionFile: Sendable {
         return try NBT.read(payload, skipping: skipping).value
     }
 
-    /// A standalone query needs only its header entry and payload, not a copy of every chunk
-    /// in the region. Bulk readers keep the ordinary RegionFile snapshot and reuse its bytes.
-    static func chunkNBT(contentsOf url: URL, localX: Int, localZ: Int,
-                         skipping: Set<String> = []) throws -> NBT? {
-        guard let (x, z) = parseCoordinates(url.lastPathComponent) else {
-            throw RegionError.invalidFileName(url.lastPathComponent)
-        }
-        let file = try FileHandle(forReadingFrom: url)
-        defer { try? file.close() }
-        guard let size = Int(exactly: try file.seekToEnd()) else { throw RegionError.invalidChunkLength }
-        guard size == 0 || size >= 2 * sectorSize else { throw RegionError.truncatedHeader }
-        let index = try headerIndex(localX, localZ)
-        guard size != 0 else { return nil }
-        func read(_ range: Range<Int>) throws -> [UInt8] {
-            try file.seek(toOffset: UInt64(range.lowerBound))
-            var result: [UInt8] = []
-            result.reserveCapacity(range.count)
-            while result.count < range.count {
-                guard let bytes = try file.read(upToCount: range.count - result.count), !bytes.isEmpty else {
-                    throw RegionError.invalidChunkLength
-                }
-                result.append(contentsOf: bytes)
-            }
-            return result
-        }
-        let location = headerInt(try read(index..<(index + 4)))
-        guard let payload = try chunkPayload(location: location, size: size, url: url,
-            region: RegionPosition(x: x, z: z), localX: localX, localZ: localZ, read: read) else { return nil }
-        return try NBT.read(payload, skipping: skipping).value
-    }
-
     /// The decompressed (raw NBT) bytes for a chunk.
     public func chunkPayload(localX: Int, localZ: Int) throws -> [UInt8]? {
         let location = headerInt(try Self.headerIndex(localX, localZ))
-        return try Self.chunkPayload(location: location, size: bytes.count, url: url,
-            region: RegionPosition(x: x, z: z), localX: localX, localZ: localZ) { Array(bytes[$0]) }
-    }
-
-    /// Both access paths share bounds, external-file and compression interpretation.
-    private static func chunkPayload(location: UInt32, size: Int, url: URL,
-                                     region: RegionPosition, localX: Int, localZ: Int,
-                                     read: (Range<Int>) throws -> [UInt8]) throws -> [UInt8]? {
         guard location != 0 else { return nil }
-        let start = Int(location >> 8) * sectorSize
+        let start = Int(location >> 8) * Self.sectorSize
         let sectorCount = Int(location & 0xFF)
 
         guard start + 5 <= size else { throw RegionError.invalidChunkLength }
-        let prefix = try read(start..<(start + 5))
-        let length = Int(Int32(bitPattern: headerInt(prefix)))
+        let prefix = try Self.read(start..<(start + 5), from: source)
+        let length = Int(Int32(bitPattern: Self.headerInt(prefix)))
         guard length >= 1, start + 4 + length <= size,
-              sectorCount == 0 || 4 + length <= sectorCount * sectorSize else {
+              sectorCount == 0 || 4 + length <= sectorCount * Self.sectorSize else {
             throw RegionError.invalidChunkLength
         }
         let typeByte = prefix[4]
@@ -157,12 +149,12 @@ public struct RegionFile: Sendable {
         // A set high bit means the chunk was too large (>1020 KiB) and lives in c.<x>.<z>.mcc.
         let data: [UInt8]
         if typeByte & 0x80 != 0 {
-            let name = "c.\(region.x * 32 + localX).\(region.z * 32 + localZ).mcc"
+            let name = "c.\(x * 32 + localX).\(z * 32 + localZ).mcc"
             let external = url.deletingLastPathComponent().appendingPathComponent(name)
             guard let contents = try? Data(contentsOf: external) else { throw RegionError.missingExternalChunk(name) }
             data = [UInt8](contents)
         } else {
-            data = try read((start + 5)..<(start + 4 + length))
+            data = try Self.read((start + 5)..<(start + 4 + length), from: source)
         }
 
         guard let compression = ChunkCompression(rawValue: typeByte & 0x7F) else {
