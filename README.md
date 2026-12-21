@@ -993,7 +993,7 @@ effects; it is the explicit override only. Clients apply these values to the app
 tint layers, leaving default colors and normal potion-effect resolution to their respective owners.
 
 `ItemStack.potionColor(gameDataVersion:defaultColor:)` resolves the full potion tint (unreleased,
-#149). Pass the matching game's data version and the default from the item's tint definition.
+#149). Pass the default from the item's tint definition; `gameDataVersion` no longer affects the result.
 An explicit custom color wins. Otherwise visible base and custom effects contribute their RGB
 channels weighted by amplifier + 1, with integer division as in the game. Zero/missing duration
 does not remove an effect from this color calculation; hidden particles do. Current components,
@@ -1002,10 +1002,9 @@ Removal suppresses older tags and uses the supplied default. Missing contents or
 effects also uses that default. Unknown needed recipes/effect colors, unreadable color-driving
 fields and more than 4,096 effects return nil, so clients can keep their unavailable-image fallback.
 
-The vanilla registry facts are verified for **26.3 / 5023 only**, through the official game code
-and a read-only registry probe (46 potions, 40 effects). They are defined in Minecraft's code,
-not asset JSON. Other versions cannot borrow these inferred colors; an explicit saved override
-or an empty effect set needs no registry lookup. This computed API changes no saved ItemStack
+The vanilla potion and effect colors are defined in Minecraft's code, not asset JSON. The release
+generator (`Tools/GameFacts`) extracts them, and they apply to every saved version. An explicit saved
+override or an empty effect set needs no registry lookup. This computed API changes no saved ItemStack
 fields or cache version. It reuses active-effect ID/amplifier reading without changing which
 effects count as active on a player.
 
@@ -1395,8 +1394,8 @@ This additive API is available starting in v0.32.0.
 centimeters, ticks (20 per second), or tenths of a damage point. Unscaled counts and unknown
 units return `nil`, so callers retain the raw number. Names, rounding and localized display
 units belong to the front end. The original `values` dictionary is unchanged.
-Time/distance IDs include legacy play-time and diving names. Damage scaling is verified only
-for data version 5023 (26.3); other versions leave it unavailable. `distances` uses the same unit
+The units come from Minecraft's code through the release generator and apply to every saved version,
+including legacy play-time and diving names. `distances` uses the same unit
 lookup and no longer assumes that every unknown or custom ID ending in `_one_cm` is a distance.
 Those values remain in `values`. This additive API and corrected classification are available in v0.38.0;
 the app adoption is tracked in fahlman/Chunksee#298.
@@ -1428,7 +1427,7 @@ Player maximum health uses the same saved attribute arithmetic as creatures, inc
 Health Boost in modern and legacy saves. It is not reconstructed from the effect list. Equipped-item
 modifiers are added separately. Only the selected hotbar item (or explicit saved
 main hand) contributes main-hand modifiers; slot groups and duplicate modifier IDs are honored.
-The omitted vanilla player base is supplied only for verified 26.3/data-version-5023 saves.
+An omitted vanilla player base comes from the release generator, for every saved version.
 Unknown defaults, modifier operations or unsupported effect/item/active-enchantment defaults leave
 the maximum nil. Players and creatures use the same supplied enchantment-definition snapshot.
 Active effects read modern names and legacy numeric IDs, omitting expired/malformed entries
@@ -1957,8 +1956,8 @@ one default-property owner. The generated lookup is available for any parseable 
 Unknown names, namespaces and properties gain no inferred defaults; unconditional resource
 choices remain readable without them. If an unresolved property prevents a decision, the result stays nil so clients can
 retain their fallback. Explicit property domains are not validated against the game registry.
-Multipart AND/OR and pipe-separated alternatives are supported, including the
-26.3 per-term `!` negation only for data version 5023; negation in other versions stays unavailable.
+Multipart AND/OR and pipe-separated alternatives are supported, including the per-term `!` negation
+added by 26.3.
 Integer and Boolean condition values retain the codec's legacy representations. Numeric fields
 use strict JSON types and signed 32-bit bounds rather than coercing strings or fractions.
 
