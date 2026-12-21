@@ -29,8 +29,14 @@ public struct Creature: Sendable, Equatable, Codable {
     public var equipment: [String: ItemStack]?
     /// The individual entity's stable identity, retained across movement and shared positions.
     public var uuid: UUID?
+    /// The kind of sounds it makes, e.g. `minecraft:grumpy`, for mobs that save one.
+    public var soundVariant: String?
+    /// Whether it's a baby; nil for a mob that saves no age.
+    public var isBaby: Bool?
+    /// Saved anger, for mobs such as wolves and bees that keep a grudge; nil for others.
+    public var anger: CreatureAnger?
 
-    public init(id: String, x: Double, y: Double, z: Double, customName: String? = nil, owner: UUID? = nil, villager: Villager? = nil, health: Double? = nil, healthInputs: MaximumHealthInputs? = nil, sittingOrder: Bool? = nil, appearance: CreatureAppearance? = nil, collarColor: String? = nil, equipment: [String: ItemStack]? = nil, uuid: UUID? = nil) {
+    public init(id: String, x: Double, y: Double, z: Double, customName: String? = nil, owner: UUID? = nil, villager: Villager? = nil, health: Double? = nil, healthInputs: MaximumHealthInputs? = nil, sittingOrder: Bool? = nil, appearance: CreatureAppearance? = nil, collarColor: String? = nil, equipment: [String: ItemStack]? = nil, uuid: UUID? = nil, soundVariant: String? = nil, isBaby: Bool? = nil, anger: CreatureAnger? = nil) {
         self.id = id
         self.x = x
         self.y = y
@@ -45,6 +51,9 @@ public struct Creature: Sendable, Equatable, Codable {
         self.collarColor = collarColor
         self.equipment = equipment
         self.uuid = uuid
+        self.soundVariant = soundVariant
+        self.isBaby = isBaby
+        self.anger = anger
     }
 
     /// Reads Minecraft's saved mob format, including new and modded type IDs.
@@ -80,6 +89,10 @@ public struct Creature: Sendable, Equatable, Codable {
                   villager: Villager(nbt, entityID: id), health: nbt["Health"]?.double)
         let isTamed: Bool? = owner != nil ? true : (nbt["Owner"] == nil && nbt["OwnerUUID"] == nil ? false : nil)
         uuid = nbt.uuid
+        soundVariant = nbt["sound_variant"]?.string.flatMap(Identifier.init)?.description
+        // AgeableMob counts up from a negative age; zombies, piglins and zoglins save a flag.
+        isBaby = nbt["Age"]?.compoundInt.map { $0 < 0 } ?? nbt["IsBaby"]?.compoundBoolean
+        anger = CreatureAnger(nbt)
         if owner != nil { sittingOrder = CreatureData.sittingOrder(nbt, species: id) }
         appearance = CreatureData.appearance(nbt, species: id, villager: villager)
         collarColor = CreatureData.collarColor(nbt, species: id, isOwned: owner != nil)
@@ -105,6 +118,44 @@ public struct Creature: Sendable, Equatable, Codable {
 
     static func creatures(in entities: NormalizedEntities) -> [Creature] {
         entities.records.compactMap { Creature(normalized: $0) }
+    }
+}
+
+/// The grudge a mob such as a wolf, bee or enderman saves (the game's NeutralMob).
+public struct CreatureAnger: Sendable, Equatable, Codable {
+    public enum Duration: Sendable, Equatable, Codable {
+        /// The world's game time when it ends. Zero or less means there is none.
+        case until(gameTime: Int)
+        /// Game ticks left, as older games saved it. They pass only while the mob is loaded.
+        case remaining(ticks: Int)
+    }
+
+    public var duration: Duration
+    /// What it was last angry at. This can outlast the anger, and may no longer be in the world.
+    public var target: UUID?
+
+    public init(duration: Duration, target: UUID? = nil) {
+        self.duration = duration
+        self.target = target
+    }
+
+    init?(_ nbt: NBT) {
+        if let end = nbt["anger_end_time"]?.compoundLong {
+            duration = .until(gameTime: Int(end))
+        } else if let ticks = nbt["AngerTime"]?.compoundInt {
+            duration = .remaining(ticks: Int(ticks))
+        } else {
+            return nil
+        }
+        target = nbt["angry_at"]?.uuid ?? nbt["AngryAt"]?.uuid
+    }
+
+    /// Whether the anger still holds at a game time, such as `LevelInfo.time`.
+    public func isAngry(atGameTime time: Int) -> Bool {
+        switch duration {
+        case .until(let end): end > 0 && end > time
+        case .remaining(let ticks): ticks > 0
+        }
     }
 }
 

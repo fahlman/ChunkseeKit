@@ -53,6 +53,9 @@ import Testing
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts37 = InterpretationVersion(domain: "regionFacts", revision: 37,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
+            dependencies: [terrain4])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
         return [
@@ -115,7 +118,11 @@ import Testing
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
+                "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
             ],
+            // Region facts revision 37 adds a mob's sound type, baby state and anger
+            // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
+            regionFacts37: ["cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979"],
         ]
     }
 

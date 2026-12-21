@@ -86,6 +86,11 @@ import Testing
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e", dependencies: [terrain4])
     }
 
+    private var regionFacts37: InterpretationVersion {
+        .init(domain: "regionFacts", revision: 37,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e", dependencies: [terrain4])
+    }
+
     private func check(_ output: some Encodable, version: InterpretationVersion,
                        baselines: [InterpretationVersion: String],
                        propertyListBaselines: [InterpretationVersion: String]) throws {
@@ -228,7 +233,8 @@ import Testing
                               regionFacts35: "332a6537d38f40549930defbdebae1dbc2dcf14fed89e2de4742877550d125b7"],
                   propertyListBaselines: [regionFacts36: "40c5dcec19ed56c5aca85545a189e37ca5a36cbb1430a9849c93d7b1752f328d",
                                           regionFacts36Terrain3: "cd9e152597dbb0c00b3e0967386f794dc61d4f19aeb290ee774042ad8b4e2caf",
-                                          regionFacts36Terrain4: "802f793faaf28c884d0b0e5d358ff772e6d7975d8f4dcd19494b71e88e1f05b6"])
+                                          regionFacts36Terrain4: "802f793faaf28c884d0b0e5d358ff772e6d7975d8f4dcd19494b71e88e1f05b6",
+                                          regionFacts37: "b712f71c4c03d9cb42dfdee4cbef7f21203c087a955235435afbb30770885e2f"])
     }
 
     private struct NumericCase {
@@ -389,7 +395,8 @@ import Testing
                               regionFacts35: "1b92386b70f6cb06a87b809939cefe34a164592c22b53f8e11d0a9616eca2374"],
                   propertyListBaselines: [regionFacts36: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
                                           regionFacts36Terrain3: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
-                                          regionFacts36Terrain4: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
+                                          regionFacts36Terrain4: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
+                                          regionFacts37: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
     }
 
     @Test func blockCountArchiveOutputMatchesItsRevision() throws {
