@@ -58,7 +58,7 @@ Unknown formats/functions and missing definitions leave the maximum unavailable;
 effects do not apply. PlayerInfo and Creature
 resolve their typed MaximumHealthInputs through one operation with an explicit definition snapshot.
 Shoulder/root-vehicle mobs and regional scans retain those same inputs without definitions.
-The unreleased #357 API removes stored Creature.maxHealth and defaulted definition arguments from
+The #357 API removes stored Creature.maxHealth and defaulted definition arguments from
 all saved-data readers. RegionScanOptions and its archive no longer contain enchantments.
 Region-facts revision 35 rejects old regional archives, so adoption performs one rescan; later
 definition changes resolve health without another region read. Unknown saved inputs stay separate
@@ -98,9 +98,8 @@ the same RegionFacts archive with each definition snapshot.
 `PlayerInfo.shortIdentifier(for:)` owns the eight-character lowercase UUID display fallback
 shared by clients. It accepts a UUID without requiring a saved player record; full UUIDs remain
 the identity for lookup and storage. The CLI's item and book searches use it, preserving their
-output; other commands retain full UUIDs. This additive API is unreleased for
-fahlman/Chunksee#438 (Claude-F450). App adoption follows a reviewed Kit release, separately
-from the current frozen comparison stack. No reader or cache interpretation changes.
+output; other commands retain full UUIDs. This additive API is for
+fahlman/Chunksee#438 (Claude-F450). No reader or cache interpretation changes.
 PlayerInfo, LevelInfo and Chunk keep their full saved NBT internal; typed accessors own its keys.
 ItemStack likewise keeps its components internal, preserving typed accessors, raw-input initializers
 and the existing Codable representation.
@@ -120,9 +119,8 @@ and normalized trim keys. TrimMaterialProperty/ArmorTrim and the item componenti
 establish the behavior. Trim keys are interpreted independently of jar version labels; missing keys
 keep the generic fallback, preserving untrimmed armor. Other live properties
 keep their static choices, and defaultItemModel retains its existing behavior. These additive APIs
-are unreleased for fahlman/Chunksee#390; client adoption and generated-palette images follow a
-reviewed release. No serialized field, cache version, artwork or app presentation is added.
-The unreleased #229 follow-up evaluates saved block-state properties, component presence/removal,
+are for fahlman/Chunksee#390; client adoption and generated-palette images are separate. No serialized field, cache version, artwork or app presentation is added.
+The #229 follow-up evaluates saved block-state properties, component presence/removal,
 the next-damage break threshold and charged-projectile contents. SavedItemModelProperties owns
 these immutable key projections; AssetItemReader uses its existing condition/case traversal.
 Exact string bytes keep Java's Unicode identity, and unreadable unrelated properties remain
@@ -137,7 +135,7 @@ not inferred from mere presence. The shared durability owner normalizes item ide
 Clients must include ItemModelSelection.savedPropertyStorageCost in their existing key budget
 when adopting this additive minor-release API, tracked on fahlman/Chunksee#447. No retained-save
 format or RegionFacts interpretation change is needed; ItemStack already preserves these fields.
-The unreleased #183 extension exposes `ItemStack.customModelData`: typed floats, flags, strings and
+The #183 extension exposes `ItemStack.customModelData`: typed floats, flags, strings and
 RGB colors. Missing/removed data is known empty; malformed data stays unavailable. Current values
 and removal suppress legacy CustomModelData; older numbers migrate to one Float. The four lists
 share a 4,096-value bound and strings a 16 MiB bound. NBTNumber owns direct Java Float conversion,
@@ -154,7 +152,7 @@ existing static policy. Selection runs outside the recursive visitor's stack fra
 client adoption follows release on fahlman/Chunksee#390. Actual official-class comparisons and
 public-path tests cover numeric precision, missing/removal, malformed/bounded values, mixed and
 array lists, Unicode cases, signed zero/NaN, duplicate thresholds, tint defaults and cached stacks.
-The unreleased #189 prerequisite exposes `ItemStack.bannerDesign`, a typed optional base dye
+The #189 prerequisite exposes `ItemStack.bannerDesign`, a typed optional base dye
 and ordered layers with named or inline pattern holders. Current base_color/banner_patterns
 components and explicit removals take per-field precedence over legacy BlockEntityTag values.
 BannerPatternLayers, BannerPattern, DyeColor, BannerPatternFormatFix and the componentization
@@ -168,7 +166,7 @@ The model extension below owns supplied-jar resolution and picture selection. Sp
 and app cache adoption remain on fahlman/Chunksee#390. No artwork, image decoder, UI, mutable cache
 or world write is added.
 
-The unreleased #191 extension includes bannerDesign in the shared ItemModelSelection identity.
+The #191 extension includes bannerDesign in the shared ItemModelSelection identity.
 AssetPatternMaterial resolves named definitions from the supplied jar's banner_pattern data
 resources and saved inline assets through existing identifier/path/JSON owners. The
 special-model path emits one existing plate/handle geometry with a material carrying the
@@ -183,7 +181,7 @@ and account for retained design/overlay data in its existing caches. Resource-pa
 and world registry overrides remain outside this supplied-jar API. Official BannerRenderer,
 ShieldSpecialRenderer, Sheets and DyeColor establish the recipe; no artwork or UI is added.
 
-The unreleased #197 banner extension uses that same pattern recipe and special-model geometry
+The #197 banner extension uses that same pattern recipe and special-model geometry
 owner. BannerSpecialRenderer's definition supplies the base dye and optional ground/wall
 attachment; a saved base-color component does not choose the banner's dye. BannerRenderer's
 dyed base and first sixteen patterns apply only to the cloth; support/pole faces retain the plain
@@ -202,7 +200,7 @@ vectors stay unavailable. The current codecs, legacy data fixers and item tint s
 in the official 26.3 jar. Core NBTNumber owns Java numeric-to-int narrowing, shared by these color
 readers and the existing effect-amplifier reader without changing the latter's behavior. No serialized
 field or RegionFacts version changes: retained components already contain these facts. These APIs
-are unreleased on #145 for fahlman/Chunksee#390; normal potion-effect colors and app tinting remain
+are tracked on #145 for fahlman/Chunksee#390; normal potion-effect colors and app tinting remain
 separate work. Missing explicit colors never become invented defaults.
 
 `ItemStack.potionColor(gameDataVersion:defaultColor:)` owns the effect-based potion tint, using
@@ -344,7 +342,7 @@ those fields are interpreted as mob records. Raw entity reads preserve all recor
 are retained without a blanket recognition flag. Missing facts remain nil. Generated
 health defaults apply to every version. Fixtures.mob supplies realistic synthetic
 mob records for the shared test-support library.
-The unreleased #316 flag-reader correction follows `Mob.readAdditionalSaveData` and
+The #316 flag-reader correction follows `Mob.readAdditionalSaveData` and
 `ValueInput.getBooleanOr`: each membership field accepts any numeric tag through the shared
 primitive-boolean reader. Readable false values still establish a field; missing or nonnumeric
 fields do not acquire Minecraft's loading defaults. `NoAI` alone remains insufficient because
@@ -355,7 +353,7 @@ RegionFacts interpretation 16 discards earlier classifications, top-level-only e
 omitted saved fields, including wild-mob appearance/equipment and unpublished 8–15. The separate
 26.4 preparation needs a fresh version when integrating.
 
-The unreleased #229 structural readers retain sign text and SpawnData regardless of the type's
+The #229 structural readers retain sign text and SpawnData regardless of the type's
 name, and preserve known empty spawners whose nullable SpawnData is absent. Entity item queries
 read InventoryCarrier's Inventory, ItemDisplay's item and LivingEntity's equipment in addition
 to existing container fields. The shared equipment reader retains arbitrary saved slots and its
@@ -367,7 +365,7 @@ legacy layout adapter, while numeric block storage remains unsupported. Chunk
 and TerrainChunkFacts dataVersion are optional, an intentional breaking API requiring a minor
 release. The CLI prints missing versions as unknown. Saved item-model branches remain on #229.
 
-The unreleased #235 reader retains variant strings, saved collar dyes and equipment without an
+The #235 reader retains variant strings, saved collar dyes and equipment without an
 owner or type inventory. Numeric appearances use the generated schemas in GeneratedMobAppearance;
 an unknown value leaves only that fact unavailable. Current/legacy equipment parsing has one
 owner in EntityEquipment. Existing collar defaults and sitting-order policy stay intact. Saved ChestedHorse creates a
@@ -386,7 +384,7 @@ appearance but have no color source. Texture bytes remain in the installed game;
 representative sampling, contrast, names and live UI state belong to the app. This is a saved-color
 source, not full entity rendering or a live jeb_ animation. No saved-data or RegionFacts change.
 
-The unreleased #228 equipment row removes legacy saddle/decor/armor species inventories and
+The #228 equipment row removes legacy saddle/decor/armor species inventories and
 the pet-only empty-equipment default. Saved fields identify these formats on any type, including
 custom IDs. LivingEntity omits empty equipment and defaults missing equipment to new EntityEquipment;
 the reader reports an empty dictionary for that omission, independently of ownership or version.

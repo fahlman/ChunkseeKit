@@ -18,7 +18,7 @@ checked against the official 26.3 DimensionType/LevelStem codecs and resource ma
 mapping was checked in the committed ChunkseeTestWorld 26.3 metadata. This additive API is
 introduced for v0.33.0, with app adoption on fahlman/Chunksee#248 and shared ownership on #51.
 
-The unreleased #175 extension adds optional `DimensionType.time` (DimensionTime), with the
+The #175 extension adds optional `DimensionType.time` (DimensionTime), with the
 fixed-time/skylight flags, optional default clock and unresolved timeline tag/list.
 Identifier owns normalization. Missing optional fields use only the codec's verified defaults;
 malformed time metadata remains unavailable without discarding independent build limits.
@@ -49,11 +49,11 @@ Timeline/AttributeTrack/KeyframeTrackSampler, EasingType, AttributeTypes and ARG
 codec and sampling behavior. The read is bounded and only projects those five attributes, not
 unrelated tracks or time markers. Base attributes come explicitly from the caller; results are
 intermediate, with no final range clamping, weather or spatial effects. This additive API is
-unreleased on #177. The extensions below supply world pack/tag resolution and static dimension
+tracked on #177. The extensions below supply world pack/tag resolution and static dimension
 attributes; app drawing remains separate. No chunks, serialized facts, cache
 version or image decoder changes.
 
-The unreleased #179 extension adds independently optional `DimensionType.baseSkyLighting` for
+The #179 extension adds independently optional `DimensionType.baseSkyLighting` for
 readable definitions. It applies supported dimension environment-attribute entries to the registered
 sun/moon/sky-light defaults before timeline layers. JSON and NBT adapt only supported primitive
 forms into the shared LightingValue codecs and modifier arithmetic. NBT owns the exact single
@@ -91,7 +91,7 @@ rules remain whole-value cache inputs. Generated facts and all interpretation id
 unchanged. It requires the ordinary package checks; no renderer/region-read timing is claimed
 or required for this slice. Other saved numeric fields remain on #316.
 
-The unreleased #181 extension adds `World.savedSkyLighting(assets:)`: base and timeline layers at
+The #181 extension adds `World.savedSkyLighting(assets:)`: base and timeline layers at
 named saved ticks, through existing dimension/clock readers. WorldResourcePack owns both
 first-present definitions and low-to-high resource stacks, including listing/containment and
 absent-versus-unreadable semantics. ResourceTagReader owns bounded tag composition, ordered
@@ -104,7 +104,7 @@ fixed-time/default-clock metadata never overrides a timeline's own clock. There 
 simulation, final clamping, weather/spatial layer, app state, persistent cache or serialized-fact
 change. Publication and native drawing adoption remain on fahlman/Chunksee#357.
 
-The unreleased spawn-light extension for fahlman/Chunksee#86 adds independently optional
+The spawn-light extension for fahlman/Chunksee#86 adds independently optional
 `monsterSpawnBlockLightLimit` and `monsterSpawnLightLevel` facts to that type. Constant scalar,
 constant-object and uniform IntProvider thresholds expose only their inclusive 0...15 bounds;
 unsupported distributions stay unknown, without sampling or inferring a spawn probability.
@@ -214,7 +214,7 @@ truncation/narrowing and direct Float parsing before these fields' own validatio
 Official 26.3 Biome.ClimateSettings, BiomeSpecialEffects and ExtraCodecs codecs establish these
 fields; an independent codec comparison matched all seven exposed fields in all 67 vanilla
 biomes. Synthetic tests cover priority, invalid-present shadowing, unsupported packs, missing
-version labels/jars, paths and unchanged inputs. The unreleased #217 correction removes both
+version labels/jars, paths and unchanged inputs. The #217 correction removes both
 world and direct-jar version gates; parsing, priority and bounds retain one owner. It changes
 no public signature or serialized facts. These definition APIs are available in v0.52.0 for
 fahlman/Chunksee#361.
@@ -237,7 +237,7 @@ definitions. Nested IDs remain canonical; unrelated resources and invalid names 
 The app can retain the resolved snapshot and derive tile identity from its values, rereading it
 when resources change. No chunk scan, mutable cache, image decoder or second pack reader is added.
 The all-biome API is available in v0.56.0 for fahlman/Chunksee#361. The subset/dimension eligibility
-correction is unreleased, tracked on #163. Public-path regressions cover category/descendant/file
+correction is tracked on #163. Public-path regressions cover category/descendant/file
 links, namespace aliases, lower real-resource fallback, malformed overrides and unreadable regular
 files. Directories named with a .json suffix are not registered files.
 
@@ -270,7 +270,7 @@ fills only a missing valid Overworld record; ambiguous aliases are omitted after
 while other malformed records do not discard unrelated clocks. File errors propagate. The 26.3
 ClockState/PackedClockStates codecs establish the saved field and named-map shape. This API does
 not simulate time, evaluate timelines, validate registry membership or infer a dimension's clock.
-The additive reader is unreleased for #173 and fahlman/Chunksee#357; no serialized cache changes.
+The additive reader is for #173 and fahlman/Chunksee#357; no serialized cache changes.
 
 TimelineTiming adds a clock/period projection through the existing TimelineInput decoder for
 #228 and #232's day-length rows. GameAssets and World read any parseable timeline header; World
@@ -301,5 +301,5 @@ byte limits, including all-biome color discovery. GameAssets.resource owns both 
 GeneratedMobSpawnFacts supplies only the code's
 attribute default and omitted-weight rule through the one release tool. No biome list, dimension-name
 gate or actual-spawn probability is inferred. Counts, costs, light, height, structures and dynamic
-environment layers remain separate. These additive APIs are unreleased for #232 item 4; no chunk
-reader, serialized/cache data or slime-chunk arithmetic changes. App adoption follows release.
+environment layers remain separate. These additive APIs are for #232 item 4; no chunk
+reader, serialized/cache data or slime-chunk arithmetic changes.
