@@ -29,7 +29,10 @@ public enum NotableBlock: Sendable, Hashable {
     /// so regrouping already counted IDs requires no scan and never retires the core index.
     public struct Catalog: Sendable, Equatable {
         private let idsByGroup: [NotableBlock: Set<String>]
-        private let groupsByID: [String: [NotableBlock]]
+        /// Every group in identity order. A group's rank is its position here, so comparing ranks
+        /// orders groups without rebuilding their identities.
+        public let groups: [NotableBlock]
+        private let ranksByID: [String: [Int]]
         public let hasOreDefinitions: Bool
 
         public init(tags: [String: GameTag]) {
@@ -49,26 +52,27 @@ public enum NotableBlock: Sendable, Hashable {
                 ids[group] = [group.resourceID]
             }
             idsByGroup = ids
-            var reverse: [String: [NotableBlock]] = [:]
-            for group in ids.keys.sorted(by: { $0.id < $1.id }) {
-                for id in ids[group] ?? [] { reverse[id, default: []].append(group) }
+            groups = ids.keys.sorted { $0.id < $1.id }
+            var reverse: [String: [Int]] = [:]
+            for (rank, group) in groups.enumerated() {
+                for id in ids[group] ?? [] { reverse[id, default: []].append(rank) }
             }
-            groupsByID = reverse
+            ranksByID = reverse
         }
-
-        public var groups: [NotableBlock] { idsByGroup.keys.sorted { $0.id < $1.id } }
 
         /// Nil means an ore tag was unavailable; an empty set is known empty membership.
         public func ids(for group: NotableBlock) -> Set<String>? { idsByGroup[group] }
 
         /// The requested coverage for Dimension.countBlocks, independent of core scan options.
-        public var blockIDs: Set<String> { Set(groupsByID.keys) }
+        public var blockIDs: Set<String> { Set(ranksByID.keys) }
 
         /// A saved ID may belong to multiple tags; each corresponding search group retains it.
         /// Optional tag declarations are usable when that ID actually occurs in the save.
-        public func groups(for id: String) -> [NotableBlock] {
+        public func groups(for id: String) -> [NotableBlock] { ranks(for: id).map { groups[$0] } }
+
+        fileprivate func ranks(for id: String) -> [Int] {
             guard let canonical = Identifier(id)?.description else { return [] }
-            return groupsByID[canonical] ?? []
+            return ranksByID[canonical] ?? []
         }
     }
 
@@ -87,20 +91,52 @@ public enum NotableBlock: Sendable, Hashable {
         /// Combines the terrain reader's per-ID counts, ordered by the group's identity.
         /// Blocks outside the supplied catalog are omitted.
         public static func grouped(_ deposits: [ChunkseeKit.BlockDeposit], using catalog: Catalog) -> [Self] {
-            var found: [NotableBlock: Self] = [:]
-            for value in deposits {
-                for block in catalog.groups(for: value.id) {
-                    if var deposit = found[block] {
-                        deposit.count += value.count
-                        deposit.minY = min(deposit.minY, value.minY)
-                        deposit.maxY = max(deposit.maxY, value.maxY)
-                        found[block] = deposit
+            var grouping = DepositGrouping(catalog: catalog, requested: nil)
+            grouping.combine(deposits)
+            return grouping.rows.sorted { $0.rank < $1.rank }.map(\.deposit)
+        }
+
+        fileprivate mutating func add(_ value: ChunkseeKit.BlockDeposit) {
+            count += value.count
+            minY = min(minY, value.minY)
+            maxY = max(maxY, value.maxY)
+        }
+    }
+
+    /// Combines one chunk's per-ID counts after another into a catalog's groups. Saved IDs repeat
+    /// in nearly every chunk, so each is resolved once and its ranks are reused.
+    struct DepositGrouping {
+        private let catalog: Catalog
+        private let requested: Set<NotableBlock>?
+        private var ranksByID: [String: [Int]] = [:]
+        /// The groups in the last combined chunk, in no particular order.
+        private(set) var rows: [(rank: Int, deposit: Deposit)] = []
+
+        /// A nil request keeps every group in the catalog.
+        init(catalog: Catalog, requested: Set<NotableBlock>?) {
+            self.catalog = catalog; self.requested = requested
+        }
+
+        mutating func combine(_ values: [ChunkseeKit.BlockDeposit]) {
+            rows.removeAll(keepingCapacity: true)
+            for value in values {
+                for rank in ranks(for: value.id) {
+                    // One chunk holds few groups, so a short scan finds a repeat without hashing identities.
+                    if let index = rows.firstIndex(where: { $0.rank == rank }) {
+                        rows[index].deposit.add(value)
                     } else {
-                        found[block] = Self(block: block, count: value.count, minY: value.minY, maxY: value.maxY)
+                        rows.append((rank, Deposit(block: catalog.groups[rank], count: value.count,
+                                                   minY: value.minY, maxY: value.maxY)))
                     }
                 }
             }
-            return found.values.sorted { $0.block.id < $1.block.id }
+        }
+
+        private mutating func ranks(for id: String) -> [Int] {
+            if let known = ranksByID[id] { return known }
+            let ranks = catalog.ranks(for: id).filter { requested?.contains(catalog.groups[$0]) ?? true }
+            ranksByID[id] = ranks
+            return ranks
         }
     }
 }

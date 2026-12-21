@@ -1,5 +1,5 @@
 @testable import ChunkseeIndex
-import ChunkseeKit
+@testable import ChunkseeKit
 import ChunkseeKitTestSupport
 import Foundation
 import Testing
@@ -33,6 +33,59 @@ import Testing
             #expect(none.nearest.isEmpty && none.totalCount == 0)
         }
         #expect(BlockSearchOrigin(x: .nan, z: 0) == nil && BlockSearchOrigin(x: 0, z: .infinity) == nil)
+    }
+
+    @Test func limitedRankingMatchesACompleteSortOfEveryRow() throws {
+        let jar = try NotableBlockFixtures.assets([
+            NotableBlockFixtures.tag("ores", ["#diamond_ores", "#emerald_ores", "#mixed_ores", "lapis_ore"]),
+            NotableBlockFixtures.tag("diamond_ores", ["diamond_ore", "deepslate_diamond_ore"]),
+            NotableBlockFixtures.tag("emerald_ores", ["emerald_ore"]),
+            NotableBlockFixtures.tag("mixed_ores", ["diamond_ore", "emerald_ore"])
+        ])
+        let catalog = NotableBlock.Catalog(tags: ["minecraft:ores": try #require(try jar.tag("minecraft:ores", in: "block"))])
+        let ids = catalog.blockIDs.sorted()
+        var chunks: [ChunkPosition: [ChunkseeKit.BlockDeposit]] = [:]
+        for x in -16..<16 {
+            for z in -16..<16 {
+                chunks[.init(x: x, z: z)] = ids.enumerated().compactMap { index, id in
+                    let mixed = (x + 16) * 7 + (z + 16) * 13 + index
+                    return mixed % 3 == 0 ? nil : .init(id: id, count: mixed + 1, minY: -mixed, maxY: mixed)
+                }
+            }
+        }
+        let facts = Dictionary(grouping: chunks, by: \.key.region).map { region, values in
+            RegionBlockCounts(dimension: "example:world", region: region, blockIDs: catalog.blockIDs,
+                              chunks: Dictionary(uniqueKeysWithValues: values.map { ($0.key, $0.value) }))
+        }
+        let index = BlockCountIndex(dimension: "example:world")
+            .updating(available: Set(facts.map(\.region)), replacements: facts)
+
+        // The middle of the square puts four or eight chunks at each distance, so ties are common.
+        for (x, z) in [(0.0, 0.0), (250.0, -90.5)] {
+            let origin = try #require(BlockSearchOrigin(x: x, z: z))
+            for groups in [Set(catalog.groups), [.diamond, .tag("minecraft:mixed_ores")], [.block("minecraft:lapis_ore")]] {
+                var complete: [(distance: Double, row: BlockCountIndex.ChunkDeposit)] = []
+                for (chunk, values) in chunks {
+                    let distance = hypot(Double(chunk.x) * 16 + 8 - x, Double(chunk.z) * 16 + 8 - z)
+                    for group in groups {
+                        let members = values.filter { catalog.ids(for: group)?.contains($0.id) == true }
+                        guard let minY = members.map(\.minY).min(), let maxY = members.map(\.maxY).max() else { continue }
+                        complete.append((distance, .init(chunk: chunk, deposit: .init(
+                            block: group, count: members.map(\.count).reduce(0, +), minY: minY, maxY: maxY))))
+                    }
+                }
+                complete.sort {
+                    if $0.distance != $1.distance { return $0.distance < $1.distance }
+                    return ($0.row.chunk.x, $0.row.chunk.z, $0.row.deposit.block.id)
+                        < ($1.row.chunk.x, $1.row.chunk.z, $1.row.deposit.block.id)
+                }
+                for limit in [1, 7, 200, complete.count, .max] {
+                    let matches = try index.matchingDeposits(matching: groups, using: catalog, from: origin, limit: limit)
+                    #expect(matches.totalCount == complete.count)
+                    #expect(matches.nearest == complete.prefix(limit).map(\.row))
+                }
+            }
+        }
     }
 
     @Test func tiesAndLimitedMembershipSurviveArchiveOrderAndPartialReplacement() throws {
