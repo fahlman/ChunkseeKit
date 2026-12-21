@@ -1739,7 +1739,9 @@ registry directories, nested tag references, first-occurrence ordering, enabled 
 pack priority and `replace`. A replacing higher layer can settle a tag without lower sources.
 The world API uses its saved enabled-pack list and the caller's supplied game jar. The selected
 game's data applies whether the save is older, newer or has no version label, matching Minecraft's
-use of its own resources. Missing files or unreadable data remain unavailable. The reader does
+use of its own resources. Missing files or unreadable data remain unavailable. Games from
+before the block, entity type, fluid, game event and item tag folders were renamed are read under
+their own folder names; still ask for the registry by its ID, such as `minecraft:block`. The reader does
 not invent a pack list or fall back to built-in tag membership.
 
 `GameTag.members` describes the IDs declared by the files. Each member retains its `required`

@@ -179,7 +179,12 @@ queries return no definitions. The dimension readers use the same owner and pres
 readable inline facts without substituting copied game data for missing resources.
 `GameTag`, `GameAssets.tag(_:in:)` and `World.tags(for:in:assets:)` read tag declarations for any
 registry from the supplied jar and enabled folder/ZIP packs. Registries.tagsDirPath uses the
-registry ID's path; member and tag namespaces are preserved. TagLoader/TagFile/TagEntry establish
+registry ID's path; member and tag namespaces are preserved. Five registries (block, entity_type,
+fluid, game_event, item) had plural folder names in older games, as 1.18.2's TagManager maps them.
+WorldResourceStack owns that choice (#371): the selected jar's own tag files show which names it
+uses, and that one spelling covers every pack and nested reference. The spellings are never
+combined and no version number is read. Without a jar the current names stay, because pack files
+can't show which game loads them. TagLoader/TagFile/TagEntry establish
 pack order, replace, optional references and first-occurrence ordering. A replacing high layer
 does not need lower sources; a missing or unreadable required input otherwise leaves the tag
 unavailable. Malformed/cyclic selections remain conservative rather than reproducing partial

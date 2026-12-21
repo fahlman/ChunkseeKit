@@ -20,8 +20,8 @@ extension World {
         if let identifiers, identifiers.isEmpty || identifiers.count > maximumCount { return [:] }
         let requestedIDs = identifiers.map { Set($0.compactMap { GameAssets.resourceID($0)?.description }) }
         if requestedIDs?.isEmpty == true { return [:] }
-        guard let packs = try resourcePacks(assets: assets) else { return [:] }
-        let registry = try WorldResourcePack.Registry(directory: "worldgen/biome", in: packs)
+        guard let stack = try resourcePacks(assets: assets) else { return [:] }
+        let registry = try WorldResourcePack.Registry(directory: "worldgen/biome", in: stack)
         var budget = ResourceReadBudget()
         func read(_ data: Data) -> Value? {
             guard budget.charge(data) else { return nil }
