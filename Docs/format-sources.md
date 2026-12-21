@@ -113,7 +113,8 @@ The deprecated-key rule file is metadata, not a language choice. The app owns ma
 Mac's preferred interface language to these codes. This additive API requires a minor release;
 it changes no saved facts, RegionFacts interpretation or renderer cache.
 
-`AdvancementDefinition` reads requested IDs from `data/<namespace>/advancement/` through
+`AdvancementDefinition` reads requested IDs from `data/<namespace>/advancement/` (`advancements/` when the
+selected game's own files use that name, #386) through
 GameAssets or the world's enabled-pack priority. Its optional title comes from `display.title`,
 not an ID-derived language-key convention. Missing or malformed definitions are omitted;
 absent, malformed or dynamic titles remain nil without discarding saved advancement progress.

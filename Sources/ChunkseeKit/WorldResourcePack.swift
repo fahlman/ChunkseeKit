@@ -35,26 +35,32 @@ struct WorldResourceStack {
     }
 
     /// The folder holding a registry's tags: its ID's path, except where the game uses an older name.
-    /// Files, not a version number, show which names a game uses. It renamed these folders together,
-    /// so any of them speaks for a registry whose tags the jar doesn't have. Without a jar nothing
-    /// shows that an older game is loading the packs, and a current game ignores the older folders.
     func tagDirectory(for registry: String) -> String {
-        guard let older = Self.olderTagFolders[registry], let paths = game?.paths(under: "data/") else {
-            return "tags/" + registry
-        }
-        let folders = Set(paths.compactMap { path -> String? in
-            let parts = path.split(separator: "/", maxSplits: 4)
-            return parts.count == 5 && parts[2] == "tags" ? String(parts[3]) : nil
-        })
-        let usesOlderNames = folders.isDisjoint(with: Self.olderTagFolders.keys)
-            && !folders.isDisjoint(with: Self.olderTagFolders.values)
-        return "tags/" + (usesOlderNames ? older : registry)
+        directory("tags/" + registry, olderNames: Self.olderTagFolders)
     }
 
-    /// Registry path to its older tag folder: every exception in 1.18.2's TagManager.
+    var advancementDirectory: String {
+        directory("advancement", olderNames: ["advancement": "advancements"])
+    }
+
+    /// Files, not a version number, show which names a game uses. It renamed the folders in one table
+    /// together, so any of them speaks for one the jar has no files in. Without a jar nothing shows
+    /// that an older game is loading the packs, and a current game ignores the older folders.
+    private func directory(_ current: String, olderNames: [String: String]) -> String {
+        guard let older = olderNames[current], let paths = game?.paths(under: "data/") else { return current }
+        let folders = Set(paths.compactMap { path -> String? in
+            // data/<namespace>/<folder>/… or data/<namespace>/tags/<folder>/…
+            let parts = path.split(separator: "/", maxSplits: 4)
+            guard parts.count > 3 else { return nil }
+            return parts[2] == "tags" ? "tags/" + parts[3] : String(parts[2])
+        })
+        return folders.isDisjoint(with: olderNames.keys) && !folders.isDisjoint(with: olderNames.values) ? older : current
+    }
+
+    /// Every exception in 1.18.2's TagManager to a registry's path naming its tag folder.
     private static let olderTagFolders = [
-        "block": "blocks", "entity_type": "entity_types", "fluid": "fluids",
-        "game_event": "game_events", "item": "items",
+        "tags/block": "tags/blocks", "tags/entity_type": "tags/entity_types", "tags/fluid": "tags/fluids",
+        "tags/game_event": "tags/game_events", "tags/item": "tags/items",
     ]
 }
 
