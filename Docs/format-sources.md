@@ -62,11 +62,15 @@ return from the layout adapter without traversing sections. RegionFacts interpre
 invalidates earlier omissions. The additive Dimension.entities(in: Chunk) overload lets the CLI
 reuse decoded terrain instead of reading it again; existing callers remain source-compatible.
 Single-chunk queries open their region with RegionFile.Reading.neededChunks, which copies the header
-and then only the payloads asked for, rather than the entire region per chunk. Bulk readers keep the
-default whole-file snapshot. Both share one reader for payload bounds, external files and
-compression; neither introduces a cache
-or assumes that a world's current version identifies every chunk's format. Terrain inspection is
-still required to discover embedded entities when the caller has not supplied complete terrain.
+and then only the payloads asked for, rather than the entire region per chunk. A save can move a
+chunk or give its sectors to another one, so every payload read checks the open file's identity
+afterwards and throws RegionError.changedSinceOpened if it moved on; a single-chunk query opens the
+region once more. An external chunk also needs the region at its path to be the open one. Minecraft's
+RegionFile.write replaces that file after the header, so a read between the two can return the same
+chunk's previous save, in either mode. Bulk readers keep the default whole-file snapshot. Both share
+one reader for payload bounds, external files and compression; neither introduces a cache or assumes
+that a world's current version identifies every chunk's format. Terrain inspection is still required
+to discover embedded entities when the caller has not supplied complete terrain.
 The adapter interprets the saved build range using the actual fixer's no-context path. It does
 not invent loader-only dimension/generator context or simulate below-zero terrain generation.
 That contextual regeneration metadata, numeric block/item flattening and older field formats

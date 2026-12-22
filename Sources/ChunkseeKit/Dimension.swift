@@ -66,10 +66,13 @@ public struct Dimension: Sendable {
         directory(folder).appendingPathComponent("r.\(position.x).\(position.z).mca")
     }
 
-    /// The region file at region coordinates in a folder, if it exists. To read only a few of its
-    /// chunks, pass `reading: .neededChunks`.
-    public func region(_ folder: Folder = .terrain, x: Int, z: Int,
-                       reading: RegionFile.Reading = .wholeFile) throws -> RegionFile? {
+    /// The region file at region coordinates in a folder, if it exists.
+    public func region(_ folder: Folder = .terrain, x: Int, z: Int) throws -> RegionFile? {
+        try region(folder, x: x, z: z, reading: .wholeFile)
+    }
+
+    /// The same region, copying only as much as `reading` says. `.neededChunks` suits a few chunks.
+    public func region(_ folder: Folder = .terrain, x: Int, z: Int, reading: RegionFile.Reading) throws -> RegionFile? {
         let url = regionURL(folder, x: x, z: z)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         return try RegionFile(contentsOf: url, reading: reading)
@@ -147,8 +150,12 @@ public struct Dimension: Sendable {
 
     private func rawChunk(_ folder: Folder, at position: ChunkPosition,
                           skipping: Set<String> = []) throws -> NBT? {
-        try region(folder, x: position.region.x, z: position.region.z, reading: .neededChunks)?
-            .chunkNBT(localX: position.localX, localZ: position.localZ, skipping: skipping)
+        func read() throws -> NBT? {
+            try region(folder, x: position.region.x, z: position.region.z, reading: .neededChunks)?
+                .chunkNBT(localX: position.localX, localZ: position.localZ, skipping: skipping)
+        }
+        // The game may save between the header and the chunk. The second try reads the saved file.
+        do { return try read() } catch RegionError.changedSinceOpened { return try read() }
     }
 }
 

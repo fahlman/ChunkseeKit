@@ -8,6 +8,8 @@ public enum RegionError: Error, Equatable {
     case unknownCompression(UInt8)
     case unsupportedCustomCompression(String)
     case missingExternalChunk(String)
+    /// The file was saved, replaced or moved after it was opened with `.neededChunks`. Open it again.
+    case changedSinceOpened
 }
 
 /// How a chunk's payload is compressed (the byte after its length prefix).
@@ -30,7 +32,8 @@ public struct RegionFile: Sendable {
         /// Everything, once. Best for reading most of a region.
         case wholeFile
         /// Only the header. Each chunk is then read when asked for, through one open file that
-        /// tasks can share. Best for a few chunks. Open the region again to see later saves.
+        /// tasks can share. Best for a few chunks. The header fits only the file it came from, so
+        /// after a save, reading a chunk throws `RegionError.changedSinceOpened`.
         case neededChunks
     }
 
@@ -39,13 +42,16 @@ public struct RegionFile: Sendable {
     public let x: Int
     public let z: Int
 
-    private enum Source: Sendable { case copy([UInt8]), file(SourceBytes) }
+    private enum Source: Sendable { case copy([UInt8]), file(SourceBytes, header: [UInt8]) }
     private let source: Source
     private let size: Int
-    /// Chunk locations, then save times. Empty for a file with no chunks.
-    private let header: [UInt8]
 
-    public init(contentsOf url: URL, reading: Reading = .wholeFile) throws {
+    /// Copies the whole file.
+    public init(contentsOf url: URL) throws {
+        try self.init(contentsOf: url, reading: .wholeFile)
+    }
+
+    public init(contentsOf url: URL, reading: Reading) throws {
         guard let (x, z) = Self.parseCoordinates(url.lastPathComponent) else {
             throw RegionError.invalidFileName(url.lastPathComponent)
         }
@@ -55,22 +61,36 @@ public struct RegionFile: Sendable {
         switch reading {
         case .wholeFile:
             let bytes = [UInt8](try Data(contentsOf: url))
-            source = .copy(bytes)
             size = bytes.count
+            try Self.checkHeader(size: size)
+            source = .copy(bytes)
         case .neededChunks:
             let file = try SourceBytes(contentsOf: url)
-            source = .file(file)
             size = file.count
+            try Self.checkHeader(size: size)
+            let header = Result { [UInt8](try file.read(0..<min(file.count, 2 * Self.sectorSize))) }
+            guard file.isUnchanged else { throw RegionError.changedSinceOpened }
+            source = .file(file, header: try header.get())
         }
-        // A zero-length file is a region with no chunks; anything else needs the full header.
-        guard size == 0 || size >= 2 * Self.sectorSize else { throw RegionError.truncatedHeader }
-        header = size == 0 ? [] : try Self.read(0..<2 * Self.sectorSize, from: source)
     }
 
-    private static func read(_ range: Range<Int>, from source: Source) throws -> [UInt8] {
+    /// A zero-length file is a region with no chunks; anything else needs the full header.
+    private static func checkHeader(size: Int) throws {
+        guard size == 0 || size >= 2 * sectorSize else { throw RegionError.truncatedHeader }
+    }
+
+    /// Chunk locations, then save times, at the start of these bytes. Empty for a file with no chunks.
+    private var header: [UInt8] {
+        switch source {
+        case .copy(let bytes): bytes
+        case .file(_, let header): header
+        }
+    }
+
+    private func read(_ range: Range<Int>) throws -> [UInt8] {
         switch source {
         case .copy(let bytes): Array(bytes[range])
-        case .file(let file): [UInt8](try file.read(range))
+        case .file(let file, _): [UInt8](try file.read(range))
         }
     }
 
@@ -83,6 +103,7 @@ public struct RegionFile: Sendable {
     }
 
     private func headerInt(_ offset: Int) -> UInt32 {
+        let header = header
         guard !header.isEmpty else { return 0 }
         return Self.headerInt(header, at: offset)
     }
@@ -133,29 +154,11 @@ public struct RegionFile: Sendable {
     /// The decompressed (raw NBT) bytes for a chunk.
     public func chunkPayload(localX: Int, localZ: Int) throws -> [UInt8]? {
         let location = headerInt(try Self.headerIndex(localX, localZ))
-        guard location != 0 else { return nil }
-        let start = Int(location >> 8) * Self.sectorSize
-        let sectorCount = Int(location & 0xFF)
-
-        guard start + 5 <= size else { throw RegionError.invalidChunkLength }
-        let prefix = try Self.read(start..<(start + 5), from: source)
-        let length = Int(Int32(bitPattern: Self.headerInt(prefix)))
-        guard length >= 1, start + 4 + length <= size,
-              sectorCount == 0 || 4 + length <= sectorCount * Self.sectorSize else {
-            throw RegionError.invalidChunkLength
-        }
-        let typeByte = prefix[4]
-
-        // A set high bit means the chunk was too large (>1020 KiB) and lives in c.<x>.<z>.mcc.
-        let data: [UInt8]
-        if typeByte & 0x80 != 0 {
-            let name = "c.\(x * 32 + localX).\(z * 32 + localZ).mcc"
-            let external = url.deletingLastPathComponent().appendingPathComponent(name)
-            guard let contents = try? Data(contentsOf: external) else { throw RegionError.missingExternalChunk(name) }
-            data = [UInt8](contents)
-        } else {
-            data = try Self.read((start + 5)..<(start + 4 + length), from: source)
-        }
+        let saved = Result { try savedPayload(at: location, localX: localX, localZ: localZ) }
+        // A save can move this chunk or give its sectors to another one. Once the file changes, neither
+        // the bytes, an error found in them nor an empty location says anything about this chunk.
+        if case .file(let file, _) = source, !file.isUnchanged { throw RegionError.changedSinceOpened }
+        guard let (typeByte, data) = try saved.get() else { return nil }
 
         guard let compression = ChunkCompression(rawValue: typeByte & 0x7F) else {
             throw RegionError.unknownCompression(typeByte)
@@ -173,5 +176,36 @@ public struct RegionFile: Sendable {
             }
             throw RegionError.unsupportedCustomCompression(name)
         }
+    }
+
+    /// A chunk's compression byte and still compressed data, or `nil` for an empty location.
+    private func savedPayload(at location: UInt32, localX: Int, localZ: Int) throws -> (type: UInt8, data: [UInt8])? {
+        guard location != 0 else { return nil }
+        let start = Int(location >> 8) * Self.sectorSize
+        let sectorCount = Int(location & 0xFF)
+
+        guard start + 5 <= size else { throw RegionError.invalidChunkLength }
+        let prefix = try read(start..<(start + 5))
+        let length = Int(Int32(bitPattern: Self.headerInt(prefix)))
+        guard length >= 1, start + 4 + length <= size,
+              sectorCount == 0 || 4 + length <= sectorCount * Self.sectorSize else {
+            throw RegionError.invalidChunkLength
+        }
+        let typeByte = prefix[4]
+
+        guard typeByte & 0x80 != 0 else { return (typeByte, try read((start + 5)..<(start + 4 + length))) }
+        // A set high bit means the chunk was too large (>1020 KiB) and lives in c.<x>.<z>.mcc.
+        guard let origin = RegionPosition(x: x, z: z).chunkOrigin else {
+            throw RegionError.invalidFileName(url.lastPathComponent)
+        }
+        let name = "c.\(origin.x + localX).\(origin.z + localZ).mcc"
+        let contents = try? Data(contentsOf: url.deletingLastPathComponent().appendingPathComponent(name))
+        // That file belongs to the region at this path now, which may not be the one still open. The game
+        // replaces it just after the region's header, so this chunk's previous save can still be read.
+        if case .file(let file, _) = source, (try? GameAssets.SourceIdentity(contentsOf: url)) != file.sourceIdentity {
+            throw RegionError.changedSinceOpened
+        }
+        guard let contents else { throw RegionError.missingExternalChunk(name) }
+        return (typeByte, [UInt8](contents))
     }
 }

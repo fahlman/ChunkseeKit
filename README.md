@@ -843,8 +843,9 @@ for (x, z) in region.chunkCoordinates {
 
 Opening a region copies the whole file, which is best for reading most of its chunks. For a few of
 them, such as those along one edge, open it with `reading: .neededChunks`. That copies only the
-header, then reads each chunk when you ask for it. Several tasks can share the open region. Open it
-again to see later saves.
+header, then reads each chunk when you ask for it. Several tasks can share the open region. If the
+game saves the region in the meantime, reading a chunk throws `RegionError.changedSinceOpened`: open
+the region again.
 
 ```swift
 if let region = try overworld.region(x: 0, z: -1, reading: .neededChunks) {
@@ -2114,7 +2115,7 @@ unchanged. The additive `Dimension.entities(in: Chunk)` query reuses already dec
 the CLI uses it to avoid reading each terrain chunk again. RegionFacts interpretation 24
 invalidates cached omissions.
 
-Standalone entity queries read only the requested chunk's header entry and payload from each
+Standalone entity queries read only the header and the requested chunk's payload from each
 source file. Bulk queries retain one region snapshot, and both paths share the same bounds,
 external-chunk and compression rules. Discovering embedded entities still requires reading the
 terrain payload; a world's current version does not establish the format of each saved chunk.
