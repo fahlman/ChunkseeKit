@@ -174,6 +174,7 @@ public struct World: Sendable {
     }
 
     /// The world seed: from `data/minecraft/world_gen_settings.dat` (26.1+) or `level.dat` (older).
+    /// Before 1.16 `level.dat` holds it as `RandomSeed`, which `WorldGenSettingsFix` moves on upgrade.
     public func seed() throws -> Int64? {
         func find(_ nbt: NBT?) -> Int64? {
             guard let nbt else { return nil }
@@ -181,5 +182,6 @@ public struct World: Sendable {
             return nbt.compound?.values.lazy.compactMap { $0.compound != nil ? find($0) : nil }.first
         }
         return find(try savedData("world_gen_settings")) ?? find(level.nbt["WorldGenSettings"])
+            ?? level.nbt["RandomSeed"]?.int.map(Int64.init)
     }
 }

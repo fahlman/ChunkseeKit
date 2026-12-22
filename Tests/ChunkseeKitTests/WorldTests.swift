@@ -87,6 +87,19 @@ import Testing
         #expect(try world.playerData(playerUUID)?["Health"] == .float(7))
     }
 
+    /// They have `RandomSeed` and no `WorldGenSettings`, which wins when a world has both.
+    @Test func theSeedOfAWorldFromBefore1_16() throws {
+        let settings: NBT = .compound(["seed": .long(12345)])
+        for (fields, seed) in [(["RandomSeed": .long(-7_379_792_620_528_906_219)], -7_379_792_620_528_906_219),
+                               (["RandomSeed": .long(1), "WorldGenSettings": settings], 12345),
+                               ([:], nil)] as [([String: NBT], Int64?)] {
+            let dir = try Fixtures.tempDirectory()
+            defer { try? FileManager.default.removeItem(at: dir) }
+            try Fixtures.writeGzippedNBT(.compound(["Data": .compound(fields)]), to: dir.appendingPathComponent("level.dat"))
+            #expect(try World(contentsOf: dir).seed() == seed)
+        }
+    }
+
     @Test(arguments: [false, true]) func regionPathsReadEveryFolderInOldAndModernWorlds(modern: Bool) throws {
         let root = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
