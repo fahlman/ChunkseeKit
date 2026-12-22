@@ -106,6 +106,62 @@ import Testing
         #expect(!result.output.contains("minecraft:overworld: 0"))
     }
 
+    @Test(arguments: ["time", "structures", "poi", "creatures", "find", "text"])
+    func anUnreadableRegionIsReportedAfterTheReadableOnes(_ command: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = command == "poi" ? "poi" : "region"
+        let chest = NBT.compound(["id": .string("minecraft:chest"), "x": .int(1), "y": .int(64), "z": .int(1),
+                                  "Items": .list([book])])
+        let wolf = Fixtures.mob(["id": .string("minecraft:wolf"), "Pos": .list([.double(2), .double(64), .double(2)])])
+        let temple = NBT.compound([
+            "id": .string("custom:temple"), "ChunkX": .int(0), "ChunkZ": .int(0),
+            "Children": .list([.compound(["id": .string("minecraft:jigsaw"), "BB": .intArray([0, 60, 0, 1, 64, 1])])]),
+        ])
+        let point = NBT.compound(["DataVersion": .int(5023), "Sections": .compound([
+            "4": .compound(["Valid": .byte(1), "Records": .list([.compound([
+                "type": .string("minecraft:home"), "pos": .intArray([1, 64, 1]), "free_tickets": .int(0),
+            ])])]),
+        ])])
+        let chunk = command == "poi" ? point : Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: [
+            "block_entities": .list([chest]), "entities": .list([wolf]), "InhabitedTime": .long(72_000),
+            "structures": .compound(["starts": .compound(["custom:temple": temple])]),
+        ])
+        try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]),
+                           to: directory(in: root).appendingPathComponent("\(folder)/r.0.0.mca"))
+        // Only part of the header is there.
+        try Data([0]).write(to: directory(in: root).appendingPathComponent("\(folder)/r.-1.0.mca"))
+
+        let result = try run(root, command: command)
+        let readable = try #require(["time": "1 chunks with time recorded", "structures": "custom:temple",
+                                     "poi": "minecraft:home", "creatures": "1 minecraft:wolf",
+                                     "find": "1 containers", "text": "1 matches"][command])
+        #expect(result.status == 1)
+        #expect(result.output.contains(readable))
+        #expect(result.standardError.contains("could not read region -1, 0 of minecraft:overworld: truncatedHeader"))
+    }
+
+    @Test func timeListsChunksWithTheSameTimeByPosition() throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let chunk = Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: ["InhabitedTime": .long(72_000)])
+        for (x, z) in [(1, 0), (-1, 0), (0, 1), (0, 0), (0, -1)] {
+            try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]),
+                               to: directory(in: root).appendingPathComponent("region/r.\(x).\(z).mca"))
+        }
+        let result = try run(root, command: "time")
+        #expect(result.status == 0)
+        #expect(result.output == """
+        5 chunks with time recorded
+          chunk -32, 0 (blocks -512, 0): 1 hours
+          chunk 0, -32 (blocks 0, -512): 1 hours
+          chunk 0, 0 (blocks 0, 0): 1 hours
+          chunk 0, 32 (blocks 0, 512): 1 hours
+          chunk 32, 0 (blocks 512, 0): 1 hours
+
+        """)
+    }
+
     @Test func allUnavailableFoldersAreReportedAfterPlayerResults() throws {
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }

@@ -11,7 +11,8 @@ func poiCommand(_ world: World, _ arguments: Arguments) throws {
             guard let regions = discovery.files(in: dim, folder: .pointsOfInterest) else { continue }
             var byType: [String: [PointOfInterest]] = [:]
             for (x, z, _) in regions {
-                for poi in (try? dim.pointsOfInterest(regionX: x, regionZ: z)) ?? [] { byType[poi.type, default: []].append(poi) }
+                let points = discovery.records(x: x, z: z, in: dim) { try dim.pointsOfInterest(regionX: x, regionZ: z) } ?? []
+                for poi in points { byType[poi.type, default: []].append(poi) }
             }
             print("\(dim.id): \(byType.values.reduce(0) { $0 + $1.count }) points of interest")
             for (type, list) in byType.sorted(by: { byCount(($0.key, $0.value.count), ($1.key, $1.value.count)) }) {
@@ -80,7 +81,10 @@ func creaturesCommand(_ world: World, _ arguments: Arguments) throws {
             print("\(creature.id)\(creature.customName.map { " \"\($0)\"" } ?? "") at \(position)\(owner)\(shoulder)")
         }
         for region in searchRegions(in: dim, discovery: &discovery) {
-            for creature in (try? dim.creatures(regionX: region.x, regionZ: region.z)) ?? [] {
+            let creatures = discovery.records(x: region.x, z: region.z, in: dim) {
+                try dim.creatures(regionX: region.x, regionZ: region.z)
+            }
+            for creature in creatures ?? [] {
                 show(creature, at: BlockPosition(x: creature.x, y: creature.y, z: creature.z), carrier: nil)
             }
         }
