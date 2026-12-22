@@ -34,32 +34,55 @@ func timeCommand(_ world: World, _ arguments: Arguments) async throws {
         let dim = arguments.dimension(1, in: world)
         var discovery = RegionDiscovery()
         guard let regions = discovery.files(in: dim) else { return try discovery.finish() }
-        let read = await withTaskGroup(of: (x: Int, z: Int, times: Result<[Int], any Error>).self) { group in
+        let read = await withTaskGroup(of: (region: ListedRegion, chunks: Result<[ChunkTime], any Error>).self) { group in
             for region in regions {
                 group.addTask {
                     // Read into a local first: Swift 6.4 release builds can misread values captured
                     // next to an awaited call in task-group children (see fahlman/Chunksee#6).
-                    let times = Result { try dim.inhabitedTimes(regionX: region.x, regionZ: region.z) }
-                    return (region.x, region.z, times)
+                    let chunks = Result { try chunkTimes(in: region) }
+                    return (region, chunks)
                 }
             }
-            var all: [(x: Int, z: Int, times: Result<[Int], any Error>)] = []
+            var all: [(region: ListedRegion, chunks: Result<[ChunkTime], any Error>)] = []
             for await region in group { all.append(region) }
             return all
         }
         // Regions finish in any order. Sorting them, and then the ties, keeps the output the same on every run.
-        var chunks: [(x: Int, z: Int, ticks: Int)] = []
-        for region in read.sorted(by: { ($0.x, $0.z) < ($1.x, $1.z) }) {
-            let times = discovery.records(from: region.times, x: region.x, z: region.z, in: dim) ?? []
-            for (index, ticks) in times.enumerated() where ticks > 0 {
-                chunks.append((region.x * 32 + index % 32, region.z * 32 + index / 32, ticks))
-            }
+        var chunks: [ChunkTime] = []
+        for (region, found) in read.sorted(by: {
+            ($0.region.position.x, $0.region.position.z) < ($1.region.position.x, $1.region.position.z)
+        }) {
+            chunks += discovery.records(from: found, in: region) ?? []
         }
         print("\(chunks.count) chunks with time recorded")
-        for chunk in chunks.sorted(by: { ($1.ticks, $0.x, $0.z) < ($0.ticks, $1.x, $1.z) }).prefix(10) {
-            print("  chunk \(chunk.x), \(chunk.z) (blocks \(chunk.x * 16), \(chunk.z * 16)): \(chunk.ticks / 72_000) hours")
+        for chunk in chunks.sorted(by: {
+            ($1.ticks, $0.position.x, $0.position.z) < ($0.ticks, $1.position.x, $1.position.z)
+        }).prefix(10) {
+            print("  chunk \(chunk.position.x), \(chunk.position.z) (blocks \(chunk.block.x), \(chunk.block.z)): \(chunk.ticks / 72_000) hours")
         }
         try discovery.finish()
+}
+
+private struct ChunkTime: Sendable {
+    let position: ChunkPosition
+    let block: (x: Int, z: Int)
+    let ticks: Int
+}
+
+private struct PositionOutOfRange: Error, CustomStringConvertible {
+    let description = "its chunks' positions are too large"
+}
+
+/// The chunks of one region where players have spent time.
+private func chunkTimes(in region: ListedRegion) throws -> [ChunkTime] {
+    // A file can be named with any numbers, so its chunk and block positions may not fit.
+    guard let origin = region.position.chunkOrigin else { throw PositionOutOfRange() }
+    return try RegionFile(contentsOf: region.url).inhabitedTimes().enumerated().compactMap { index, ticks in
+        guard ticks > 0 else { return nil }
+        let position = ChunkPosition(x: origin.x + index % 32, z: origin.z + index / 32)
+        guard let block = position.blockOrigin else { throw PositionOutOfRange() }
+        return ChunkTime(position: position, block: block, ticks: ticks)
+    }
 }
 
 func structuresCommand(_ world: World, _ arguments: Arguments) throws {
@@ -69,9 +92,9 @@ func structuresCommand(_ world: World, _ arguments: Arguments) throws {
             guard let regions = discovery.files(in: dim) else { continue }
             var byKind: [String: [StructureStart]] = [:]
             for region in regions {
-                let starts = discovery.records(x: region.x, z: region.z, in: dim) {
+                let starts = discovery.records(in: region) { file in
                     var starts: [StructureStart] = []
-                    try dim.forEachChunk(regionX: region.x, regionZ: region.z, skipping: Chunk.keysNotNeededForStructures) { _, _, nbt in
+                    try file.forEachChunk(skipping: Chunk.keysNotNeededForStructures) { _, _, nbt in
                         guard let chunk = try? Chunk(nbt: nbt), chunk.isFullyGenerated else { return }
                         starts += chunk.structureStarts
                     }

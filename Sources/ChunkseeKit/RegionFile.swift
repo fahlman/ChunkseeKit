@@ -183,3 +183,15 @@ public struct RegionFile: Sendable {
         }
     }
 }
+
+extension RegionFile {
+    /// Visits one decoded chunk at a time, with region-local X/Z and raw NBT. Entries named in
+    /// `skipping` are omitted, and unreadable individual chunks are skipped. Errors thrown by `body`
+    /// propagate immediately.
+    public func forEachChunk(skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
+        for (x, z) in chunkCoordinates {
+            guard let nbt = try? chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
+            try body(x, z, nbt)
+        }
+    }
+}

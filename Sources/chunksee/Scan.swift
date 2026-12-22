@@ -20,7 +20,7 @@ struct ScanTally: Sendable {
 
 /// Decodes every chunk in a dimension. Region files are independent, so up to one per core is
 /// scanned at a time; each region is read and decoded on a single task.
-func scan(_ dimension: ChunkseeKit.Dimension, regions: [(x: Int, z: Int, url: URL)]) async -> ScanTally {
+func scan(_ dimension: ChunkseeKit.Dimension, regions: [ListedRegion]) async -> ScanTally {
     let width = max(1, ProcessInfo.processInfo.activeProcessorCount)
     return await withTaskGroup(of: ScanTally.self) { group in
         var next = regions.startIndex
@@ -28,7 +28,7 @@ func scan(_ dimension: ChunkseeKit.Dimension, regions: [(x: Int, z: Int, url: UR
             guard next < regions.endIndex else { return }
             let region = regions[next]
             next += 1
-            group.addTask { scanRegion(x: region.x, z: region.z, url: region.url, in: dimension) }
+            group.addTask { scanRegion(region, in: dimension) }
         }
         for _ in 0..<width { startNext() }
         var total = ScanTally()
@@ -40,18 +40,20 @@ func scan(_ dimension: ChunkseeKit.Dimension, regions: [(x: Int, z: Int, url: UR
     }
 }
 
-func scanRegion(x rx: Int, z rz: Int, url: URL, in dimension: ChunkseeKit.Dimension) -> ScanTally {
+func scanRegion(_ region: ListedRegion, in dimension: ChunkseeKit.Dimension) -> ScanTally {
     var tally = ScanTally()
-    let region: RegionFile
-    do { region = try RegionFile(contentsOf: url) } catch {
+    let file: RegionFile
+    do { file = try RegionFile(contentsOf: region.url) } catch {
         tally.errors["\(error)", default: 0] += 1
         return tally
     }
-    for (lx, lz) in region.chunkCoordinates {
+    // Nil when the file's name holds numbers no chunk position can match.
+    let origin = region.position.chunkOrigin
+    for (lx, lz) in file.chunkCoordinates {
         do {
-            guard let nbt = try region.chunkNBT(localX: lx, localZ: lz) else { continue }
+            guard let nbt = try file.chunkNBT(localX: lx, localZ: lz) else { continue }
             let chunk = try Chunk(nbt: nbt)
-            guard chunk.x == rx * 32 + lx, chunk.z == rz * 32 + lz else {
+            guard let origin, chunk.x == origin.x + lx, chunk.z == origin.z + lz else {
                 tally.errors["position mismatch", default: 0] += 1
                 continue
             }

@@ -97,13 +97,17 @@ import Testing
             // namespace rule in save upgrades. Both cached readers inherit it.
             // The macOS 27.3 minimum (#383) changes only Package.swift's platforms; neither cached
             // reader's output or meaning changes.
+            // Readers of one opened region file (#399) moved the same loops out of the readers that take coordinates.
+            // Neither cached reader uses them, and `visitRegionChunks`, which both use, is unchanged.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
             ],
         ]
     }

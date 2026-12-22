@@ -138,7 +138,82 @@ import Testing
                                      "find": "1 containers", "text": "1 matches"][command])
         #expect(result.status == 1)
         #expect(result.output.contains(readable))
-        #expect(result.standardError.contains("could not read region -1, 0 of minecraft:overworld: truncatedHeader"))
+        #expect(result.standardError.contains("could not read minecraft:overworld \(folder)/r.-1.0.mca: truncatedHeader"))
+    }
+
+    @Test(arguments: ["creatures", "find", "text"], [[], ["region"], ["entities"], ["region", "entities"]])
+    func aDamagedFileDoesNotHideTheOtherOneOfItsRegion(_ command: String, _ damaged: [String]) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        func wolf(_ name: String) -> NBT {
+            Fixtures.mob(["id": .string("minecraft:wolf"), "CustomName": .string("\(name) wolf"),
+                          "Pos": .list([.double(2), .double(64), .double(2)])])
+        }
+        let chest = NBT.compound(["id": .string("minecraft:chest"), "x": .int(1), "y": .int(64), "z": .int(1),
+                                  "Items": .list([book])])
+        let minecart = NBT.compound(["id": .string("minecraft:chest_minecart"),
+                                     "Pos": .list([.double(1), .double(64), .double(1)]), "Items": .list([book])])
+        // The mobs are named so that `creatures` lists each one, not only their total.
+        let chunks = [
+            "region": Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: [
+                "block_entities": .list([chest]), "entities": .list([wolf("Terrain")]),
+            ]),
+            "entities": .compound(["DataVersion": .int(5023), "Entities": .list([minecart, wolf("Entity")])]),
+        ]
+        for (folder, chunk) in chunks {
+            let url = directory(in: root).appendingPathComponent("\(folder)/r.0.0.mca")
+            try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]), to: url)
+            if damaged.contains(folder) { try Data([0]).write(to: url) }
+        }
+
+        let result = try run(root, command: command)
+        let readable = 2 - damaged.count
+        let total = try #require(["creatures": "\(readable) minecraft:wolf", "find": "\(readable) containers",
+                                  "text": "\(readable) matches"][command])
+        #expect(result.status == (damaged.isEmpty ? 0 : 1))
+        #expect(result.output.contains(total) == (command != "creatures" || readable > 0))
+        for (folder, found) in [("region", command == "creatures" ? "Terrain wolf" : "minecraft:chest at"),
+                                ("entities", command == "creatures" ? "Entity wolf" : "minecraft:chest_minecart at")] {
+            #expect(result.output.components(separatedBy: found).count - 1 == (damaged.contains(folder) ? 0 : 1))
+            #expect(result.standardError.contains("could not read minecraft:overworld \(folder)/r.0.0.mca: truncatedHeader")
+                    == damaged.contains(folder))
+        }
+    }
+
+    @Test(arguments: ["time", "structures", "poi", "creatures", "find", "text"])
+    func aListedFileThatCannotBeOpenedIsNotAnEmptyRegion(_ command: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = command == "poi" ? "poi" : "region"
+        let files = directory(in: root).appendingPathComponent(folder)
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: files.appendingPathComponent("r.0.0.mca"),
+                                                   withDestinationURL: root.appendingPathComponent("missing"))
+        try Data([0]).write(to: files.appendingPathComponent("r.01.0.mca"))
+
+        let result = try run(root, command: command)
+        #expect(result.status == 1)
+        #expect(result.standardError.contains("could not read minecraft:overworld \(folder)/r.0.0.mca: "))
+        #expect(result.standardError.contains("could not read minecraft:overworld \(folder)/r.01.0.mca: Minecraft doesn't use this file name"))
+    }
+
+    /// The first region's chunk positions don't fit in an Int; the second's do, but its block positions don't.
+    @Test(arguments: ["9223372036854775807", "18014398509481984"])
+    func timeReportsARegionWhosePositionsDoNotFit(_ x: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let chunk = Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: ["InhabitedTime": .long(72_000)])
+        for name in ["r.\(x).0.mca", "r.0.0.mca"] {
+            try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]),
+                               to: directory(in: root).appendingPathComponent("region/\(name)"))
+        }
+
+        let result = try run(root, command: "time")
+        #expect(result.status == 1)
+        #expect(result.output.hasPrefix("1 chunks with time recorded\n  chunk 0, 0 (blocks 0, 0): 1 hours\nerror: "))
+        #expect(result.standardError.contains(
+            "could not read minecraft:overworld region/r.\(x).0.mca: its chunks' positions are too large"))
+        #expect(try run(root, command: "scan").output.contains("ERROR ×1: position mismatch"))
     }
 
     @Test func timeListsChunksWithTheSameTimeByPosition() throws {

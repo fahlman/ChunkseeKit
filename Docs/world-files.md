@@ -84,7 +84,7 @@ conveniences `GameAssets.biomeDefinition`, `World.biomeDefinitions(for:assets:)`
 along with the jar-only helper's `LightingTimeline` result type. Their existing behavior tests
 use `@testable import ChunkseeKit`. Production clients use the
 public complete-biome snapshot, saved-world lighting and column traversal APIs.
-The CLI structure scan streams each region through `Dimension.forEachChunk`, then uses
+The CLI structure scan streams each region through `RegionFile.forEachChunk`, then uses
 `Chunk.isFullyGenerated` and `structureStarts` after skipping unneeded block data; it does not
 repeat region/chunk reads or apply its own chunk-status or placement rules. Structure-center
 X/Z coordinates use the same public single-axis conversion without inventing a height.
@@ -93,8 +93,11 @@ terrain/entity region coordinates. ChunkseeKit's existing readers own item and r
 CLI folder discovery consumes `Dimension.readRegionFiles`; the library alone decides whether
 a folder listing is complete. Commands retain output from readable folders and dimensions,
 then report unavailable folders on stderr and exit nonzero. A region file that can't be opened is
-reported the same way, after what the other regions hold. Missing or empty region folders
-remain successful. Portal listings keep the readable side and leave its destination unknown
+reported the same way, by dimension, folder and file name, after what the other files hold. Commands
+open the listed file itself, through `RegionFile`'s own readers: a listed file that can't be opened is
+not an empty region, and a damaged terrain file doesn't hide the entity file at the same coordinates.
+A file whose name Minecraft wouldn't write, such as `r.01.0.mca`, is reported and not read. Missing or
+empty region folders remain successful. Portal listings keep the readable side and leave its destination unknown
 when the other side's folder is unavailable; they do not predict creation from failed discovery.
 `Dimension.netherPortals()` owns the POI read loop and throws `CocoaError.Code.fileReadUnknown`
 with the POI folder's `filePath` on discovery failure. The CLI collects only that error;

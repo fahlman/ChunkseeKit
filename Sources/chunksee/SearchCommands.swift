@@ -25,10 +25,8 @@ func findCommand(_ world: World, _ arguments: Arguments) throws {
         var total = 0
         var discovery = RegionDiscovery()
         for dim in dims {
-            for region in searchRegions(in: dim, discovery: &discovery) {
-                let containers = discovery.records(x: region.x, z: region.z, in: dim) {
-                    try dim.containers(regionX: region.x, regionZ: region.z)
-                }
+            for region in discovery.contentFiles(in: dim) {
+                let containers = discovery.records(in: region) { try $0.containers(from: region.folder) }
                 for container in containers ?? [] {
                     let found = summary(container.items)
                     guard !found.isEmpty else { continue }
@@ -60,10 +58,8 @@ func textCommand(_ world: World, _ arguments: Arguments) throws {
         var total = 0
         var discovery = RegionDiscovery()
         for dim in dims {
-            for region in searchRegions(in: dim, discovery: &discovery) {
-                guard let contents = discovery.records(x: region.x, z: region.z, in: dim, {
-                    try dim.contents(regionX: region.x, regionZ: region.z)
-                }) else { continue }
+            for region in discovery.contentFiles(in: dim) {
+                guard let contents = discovery.records(in: region, { try $0.contents(from: region.folder) }) else { continue }
                 for sign in contents.signs {
                     let lines = sign.searchLines
                     guard query.matches(lines.joined(separator: " ")) else { continue }
