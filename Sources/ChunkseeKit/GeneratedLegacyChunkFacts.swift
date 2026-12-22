@@ -5,6 +5,10 @@ enum GeneratedLegacyChunkFacts {
     static let sectionBoundary = 2832
     // Repeated ChunkDeleteLightFix instances; any later reset invalidates saved light.
     static let lightResetBoundary = 4537
+    // How ChunkHeightAndBiomeFix and RemapChunkStatusFix record that an Overworld chunk was full.
+    static let finishedBelowZeroTargets: Set<String> = ["minecraft:heightmaps", "minecraft:spawn"]
+    // MoveNoiseBiomesFix.STATUSES_WITHOUT_BIOMES.
+    static let statusesWithoutBlockBiomes: Set<String> = ["minecraft:empty", "minecraft:noise_biomes", "minecraft:structure_references", "minecraft:structure_starts"]
     static let oldSectionCount = 16
     static let newSectionCount = 24
     static let newMinSectionY = -4

@@ -50,11 +50,19 @@ import Testing
         let terrain4 = InterpretationVersion(domain: "terrain", revision: 4,
             generatedFacts: "bf59cfb13ab554267afaad8c5a58fc79e18cb599c52460e71bcfb50c7687eb62",
             dependencies: [])
+        let terrain5 = InterpretationVersion(domain: "terrain", revision: 5,
+            generatedFacts: "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d",
+            dependencies: [])
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts36Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 36,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
+        let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain5])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -105,6 +113,11 @@ import Testing
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
             ],
+            // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
+            // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
+            // keep only finished chunks, so they inherit it.
+            regionFacts36Terrain5: ["a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59"],
+            blockCounts1Terrain5: ["a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59"],
         ]
     }
 

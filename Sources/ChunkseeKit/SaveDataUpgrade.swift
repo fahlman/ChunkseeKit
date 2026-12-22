@@ -395,7 +395,7 @@ enum SaveDataUpgrade {
     private static func childFields(_ shape: Shape) -> [(String, Shape)] {
         switch shape {
         case .chunk: [("sections", .sections)]
-        case .section: [("block_states", .blockPalette), ("biomes", .biomePalette)]
+        case .section: [("block_states", .blockPalette), ("biomes", .biomePalette), ("noise_biomes", .biomePalette)]
         case .blockPalette: [("palette", .blockStates)]
         case .biomePalette: [("palette", .biomes)]
         case .item, .potSide: [("tag", .itemTag), ("components", .components)]

@@ -32,7 +32,7 @@
   "clientSHA1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
   "extractedSHA256": {
     "entity-types.json": "5927135eead728ba3c82d752eb40bb227d94db06a4ae7d6a9ca7df297af80fb0",
-    "facts.json": "1d614069f69d33929e273a74222e194791adccf2e5748f62a979cbd53aba9d49"
+    "facts.json": "2ae2b7502b8cb3c2c7ebd89f7f63e9da3c4415f9794433793c8e2767cf97add5"
   },
   "minecraft": {
     "build_time": "2026-12-08T09:53:28+00:00",
@@ -71,7 +71,7 @@
     "Tools/GameFacts/ExtractGameFacts.java": "f44141098dd4aef95af97502ef20cba39ad914c9619842689dd6eac87f4de682",
     "Tools/GameFacts/ExtractHealthDefaults.java": "021a2763aae089181964c60395139e8c35c957332bff51e94714f93e27b6d5f2",
     "Tools/GameFacts/ExtractItemModelFacts.java": "eb89922e3e4600f2b950357eea289a23a46053f603d7e683628bfb50d3192d61",
-    "Tools/GameFacts/ExtractLegacyChunkFacts.java": "2e90b32efdd49914a7385d480cdf75aa4027b586d3ed049fb985a7c7fb80ec3d",
+    "Tools/GameFacts/ExtractLegacyChunkFacts.java": "737dbc8fdf56fa445ff4cb33d402d40368efe783f74759f982595e39ee3819fa",
     "Tools/GameFacts/ExtractLegacyContentIDs.java": "b28fc38571700c94f98d6b3f9612a5c63ec294a3840740dbe8af5f0e47e3c925",
     "Tools/GameFacts/ExtractLightStorage.java": "235efa4b3aa25484327fe2796bb95d39bc0d305f97aba2631a8c652d54c0fa07",
     "Tools/GameFacts/ExtractMapColors.java": "714ee6af7214c2231bf32fc9ff0d0be37bc84a03fc8b2460fcd47c04e473ba50",
@@ -87,7 +87,7 @@
     "Tools/GameFacts/ExtractStatisticUnits.java": "f4554079f8d2d7d2599326b58bb6ae10b48fdb61b6a9e687b79fb36315645633",
     "Tools/GameFacts/ExtractTradingFacts.java": "14569eeaa773d7fa58bc3c1ba52075992f57be99a40c48cc8d8768cefd78a8a7",
     "Tools/GameFacts/interpretation_digests.py": "beb9fe4d38a6e03d0f7ae47eddbfe15aaf349a2b325e4d1be7c8a7190710a1fe",
-    "Tools/GameFacts/regenerate.py": "6bfbd6fc2321e8a45745adf470e56d0f268073e30840e4e0ae54ac0c588259df",
+    "Tools/GameFacts/regenerate.py": "4e5d7a49c87eb428af1d3ef05aaeee5a85a0a2794aefd6de0ad7b3cffdecb57c",
     "Tools/GameFacts/special_item_models.py": "b530d0399a2297bb961a3d70788db26d56e48206f55eeeecf9fd26e97b9bf10e"
   }
 }

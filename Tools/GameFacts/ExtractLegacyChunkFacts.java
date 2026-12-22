@@ -6,6 +6,7 @@ import java.lang.classfile.constantpool.StringEntry;
 import java.util.*;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.*;
+import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 /** Historical chunk format facts and independent complete-game upgrade records. */
 final class ExtractLegacyChunkFacts {
@@ -127,6 +128,14 @@ final class ExtractLegacyChunkFacts {
         }
         result.add("heightmapNames", heightmaps);
         result.add("records", records(currentVersion));
+        var finished = unloaded("full", currentVersion);
+        var unfinished = unloaded("features", currentVersion);
+        var targets = retrogenTargets(finished);
+        if (!Collections.disjoint(targets, retrogenTargets(unfinished))) throw new IllegalStateException("Ambiguous retrogen target");
+        result.add("finishedBelowZeroTargets", strings(targets));
+        result.add("statusesWithoutBlockBiomes", strings((Set<?>) field(null, MoveNoiseBiomesFix.class, "STATUSES_WITHOUT_BIOMES")));
+        finished.addAll(unfinished);
+        result.add("unloadedRecords", finished);
         if (biomes.isEmpty() || heightmaps.isEmpty()) throw new IllegalStateException("Missing legacy chunk facts");
         return result;
     }
@@ -165,6 +174,49 @@ final class ExtractLegacyChunkFacts {
         light.getAsJsonObject("Level").getAsJsonArray("Sections").get(0).getAsJsonObject().add("BlockLight", bytes);
         light.getAsJsonObject("Level").getAsJsonArray("Sections").get(0).getAsJsonObject().add("SkyLight", bytes.deepCopy());
         addRecord(result, "invalidated-light", light, saved, currentVersion);
+        return result;
+    }
+
+    /**
+     * What the game leaves on disk when it upgrades an Overworld chunk without loading it, in each format it has had:
+     * up to RemapChunkStatusFix, up to MoveNoiseBiomesFix, and now. Like SimpleRegionStorage.injectDatafixingContext,
+     * this tells the fixes the dimension and generator; without them, ChunkHeightAndBiomeFix never plans the part
+     * below Y 0.
+     */
+    private static JsonArray unloaded(String status, int currentVersion) throws Exception {
+        int saved = version(ChunkHeightAndBiomeFix.class) - 1;
+        var context = new JsonObject();
+        context.addProperty("dimension", "minecraft:overworld"); context.addProperty("generator", "minecraft:noise");
+        var result = new JsonArray();
+        for (int after : new int[] {version(RemapChunkStatusFix.class) - 1, version(MoveNoiseBiomesFix.class) - 1,
+                currentVersion}) {
+            var input = chunk(saved, status, 0, 2, true, 1024);
+            input.getAsJsonObject("Level").getAsJsonArray("Sections").get(0).getAsJsonObject()
+                .getAsJsonArray("Palette").get(0).getAsJsonObject().addProperty("Name", "minecraft:bedrock");
+            var known = input.deepCopy(); known.add("__context", context);
+            var output = update(known, saved, after);
+            output.remove("__context"); output.addProperty("DataVersion", after);
+            var record = new JsonObject(); record.addProperty("name", status + "-" + after);
+            record.addProperty("version", saved); record.add("input", input); record.add("output", output);
+            result.add(record);
+        }
+        return result;
+    }
+
+    private static Set<String> retrogenTargets(JsonArray records) {
+        var result = new TreeSet<String>();
+        for (var record : records) {
+            var output = record.getAsJsonObject().getAsJsonObject("output");
+            var retrogen = output.getAsJsonObject(output.has("status") ? "retrogen" : "below_zero_retrogen");
+            result.add(NamespacedSchema.ensureNamespaced(retrogen.get("target_status").getAsString()));
+        }
+        return result;
+    }
+
+    private static JsonArray strings(Set<?> values) {
+        var result = new JsonArray();
+        values.stream().map(String.class::cast).sorted().forEach(result::add);
+        if (result.isEmpty()) throw new IllegalStateException("Missing chunk statuses");
         return result;
     }
 

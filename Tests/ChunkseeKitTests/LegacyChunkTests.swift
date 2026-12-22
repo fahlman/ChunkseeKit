@@ -15,12 +15,13 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
         let output = try jsonNBT(record.output)
         let original = input
         let actual = try Chunk(nbt: input)
-        let expected = try Chunk(nbt: retainedTerrain(output, "\(record.name), saved \(record.version)"))
+        try expectPendingBlockBiomes(output, "\(record.name), saved \(record.version)")
+        let expected = try Chunk(nbt: output)
         #expect(actual.x == expected.x && actual.z == expected.z)
         #expect(actual.minSectionY == expected.minSectionY)
         #expect(actual.lastUpdate == expected.lastUpdate && actual.inhabitedTime == expected.inhabitedTime)
         #expect(actual.isLightOn == expected.isLightOn)
-        #expect(Identifier(actual.status ?? "") == Identifier(expected.status ?? ""))
+        #expect(actual.isFullyGenerated && expected.isFullyGenerated)
         #expect(actual.sections.map(\.y) == expected.sections.map(\.y))
         for (section, reference) in zip(actual.sections, expected.sections) {
             let blocks = (0..<4096).map { section.blockStates?[$0] }
@@ -29,6 +30,7 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
             let biomes = (0..<64).map { section.biomes?[$0] }
             let referenceBiomes = (0..<64).map { reference.biomes?[$0] }
             #expect(biomes == referenceBiomes, "\(record.name), saved \(record.version), section \(section.y)")
+            #expect(!section.hasPerBlockBiomes && !reference.hasPerBlockBiomes)
             #expect(section.blockLight == reference.blockLight && section.skyLight == reference.skyLight)
         }
         #expect(actual.heightmapNames == expected.heightmapNames)
@@ -36,6 +38,37 @@ extension GeneratedLegacyChunkProofs.Record: CustomTestStringConvertible {
         #expect(actual.blockEntities == expected.blockEntities)
         #expect(ItemContainer.containers(inChunk: input) == ItemContainer.containers(inChunk: output))
         #expect(input == original)
+    }
+
+    /// The game upgraded these Overworld chunks without loading them. They must read as they did before the upgrade.
+    @Test(arguments: GeneratedLegacyChunkProofs.unloaded)
+    func anUpgradedChunkThatWasNotLoadedReadsAsBefore(_ record: GeneratedLegacyChunkProofs.Record) throws {
+        let output = try jsonNBT(record.output), before = try Chunk(nbt: jsonNBT(record.input)), after = try Chunk(nbt: output)
+        let finished = before.status == "full"
+        #expect(after.status.flatMap(Identifier.init) == Identifier("empty"))
+        #expect(before.isFullyGenerated == finished && after.isFullyGenerated == finished)
+        #expect(after.minSectionY == -4 && after.x == before.x && after.z == before.z && !after.isLightOn)
+        for y in 0..<256 {
+            for (x, z) in [(0, 0), (1, 0), (5, 9), (15, 15)] {
+                #expect(after.block(x: x, y: y, z: z) == before.block(x: x, y: y, z: z))
+                #expect(after.biome(x: x, y: y, z: z) == before.biome(x: x, y: y, z: z))
+            }
+        }
+        // Nothing is below Y 0 until the game loads the chunk.
+        #expect((-64..<0).allSatisfy { y in
+            after.block(x: 0, y: y, z: 0).map { $0.id == GeneratedLegacyChunkFacts.emptyBlock } ?? true
+        })
+        #expect(after.heightmap("WORLD_SURFACE", height: 384) == before.heightmap("WORLD_SURFACE"))
+
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let dimension = Dimension(id: "minecraft:overworld", url: root), position = ChunkPosition(x: after.x, z: after.z)
+        try Fixtures.write(Fixtures.region([.init(localX: position.localX, localZ: position.localZ, nbt: output)]),
+                           to: dimension.regionURL(at: position.region))
+        let facts = try dimension.scan(region: position.region)
+        #expect(facts.formats.readable == 1 && facts.chunks.map(\.position) == (finished ? [position] : []))
+        let counts = try dimension.countBlocks(region: position.region, matching: ["minecraft:bedrock"]).chunks
+        #expect(counts[position]?.map(\.count) == (finished ? [2048] : nil))
     }
 
     @Test func ordinaryRegionReadRetainsOldTerrainAndEmbeddedMobs() throws {
