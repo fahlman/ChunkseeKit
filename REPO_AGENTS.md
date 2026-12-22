@@ -19,10 +19,9 @@ repository and depends on this package, the way Euchre depends on EuchreKit. Dep
   - `ChunkseeKit`, the library.
   - `ChunkseeIndex`, shared aggregation over the reader's typed facts. Its first API,
     `StoredItemTotal.totals(in:)`, owns per-ID quantities and outer-container counts, including
-    nested contents. This product is available in v0.37.0; app adoption follows this release.
+    nested contents. Available since v0.37.0.
   - `ChunkseeKitTestSupport`, synthetic save builders for test targets, using the reader's public
-    NBT and compression APIs. This additive product is introduced in v0.35.0; app adoption
-    follows that release, tracked on #82.
+    NBT and compression APIs. Available since v0.35.0.
   - `chunksee`, a command-line tool that inspects a world and decodes every chunk (`scan`). It
     uses only the library's public API and serves as a working example for GUI authors.
 - **License:** MIT (`LICENSE`).

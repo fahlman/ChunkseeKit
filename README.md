@@ -39,15 +39,16 @@ targets: [
 
 ## v0.40.0
 
-The no-argument dimension queries have been removed. Callers must explicitly pass their selected
-`GameAssets`, or `nil` when no game is available. This source-breaking change prevents a pin
-update from silently losing vanilla dimension facts.
-
-`World.dimensionSettings(assets:)` exposes independently available dimension types and noise-generation
+`World.dimensionSettings()` exposes independently available dimension types and noise-generation
 bounds through `DimensionSettings` and `NoiseGenerationSettings`. They share the saved mapping
-and resource priorities with `dimensionTypes(assets:)`. The type-only query does not read generator
+and resource priorities with `dimensionTypes()`. The type-only query does not read generator
 resources. Unknown definitions stay unavailable, and empty noise heights remain valid.
 `surfaceRuleRange(in:)` follows verified 26.3 surface-rule anchors; it does not locate a physical roof.
+
+Later releases changed how both queries are called. v0.62.0 added `dimensionSettings(assets:)` and
+`dimensionTypes(assets:)`, and v0.71.0 removed the forms without `assets:`. Since then, callers must
+explicitly pass their selected `GameAssets`, or `nil` when no game is available. This source-breaking
+change prevents a pin update from silently losing vanilla dimension facts.
 
 Enabled ordinary ZIP data packs now use the same resolver as folders. Requested resources use
 bounded raw deflate and CRC checks through the existing public system zlib. No files are extracted;
@@ -58,10 +59,10 @@ rule or an explicit Y and resolve their result during one downward traversal. Un
 produce spans; each reached nonuniform section is unpacked once. Missing sections remain gaps,
 and each column can stop independently. Existing surface queries share this traversal.
 
-These are additive APIs, with no serialized shape or existing surface-meaning changes.
-RegionFacts interpretation remains version 6. App colors, water shading, roof-view policy and
-performance validation remain separate adoption work on fahlman/ChunkseeKit#51. This release
-adds no legacy terrain support, cave-biome inference or world writes.
+These APIs change no serialized shape or existing surface meaning. RegionFacts
+interpretation remains version 6. App colors, water shading, roof-view policy and performance
+validation are client work; see fahlman/ChunkseeKit#51. This release adds no legacy terrain support,
+cave-biome inference or world writes.
 
 ## v0.39.0
 
@@ -80,10 +81,9 @@ Block-air classification, the CLI's air-section filter and empty-item reading re
 default-namespace spellings. Foreign namespaces remain distinct. The CLI's structures command
 also uses the library's shared chunk visitor.
 
-These are additive APIs. RegionFacts interpretation version 6 invalidates earlier cached surface
-samples and air-item reads; rebuild old facts caches. No serialized shape changes or new legacy
-terrain support. Chunksee adoption and the remaining shared-reader work are tracked in
-fahlman/ChunkseeKit#51.
+RegionFacts interpretation version 6 invalidates earlier cached surface samples and
+air-item reads; rebuild old facts caches. No serialized shape changes or new legacy
+terrain support. See fahlman/ChunkseeKit#51 for the shared-reader work.
 
 ## v0.38.0
 
@@ -94,8 +94,8 @@ legacy IDs; damage scaling is verified only for 26.3 (data version 5023).
 
 The `distances` convenience projection now uses that same lookup instead of guessing from an
 arbitrary `_one_cm` suffix. Unknown or custom IDs remain in `values`, but are no longer included
-as distances. This additive API and classification correction do not change region-cache
-interpretation or the existing raw statistics. Chunksee adoption is tracked in fahlman/Chunksee#298.
+as distances. This API and classification correction do not change region-cache interpretation or
+the existing raw statistics.
 
 ## Shared indexing (v0.37.0)
 
@@ -113,21 +113,21 @@ let totals = StoredItemTotal.totals(in: containers)  // [ItemContainer] from the
 for item in totals { print(item.id, item.count, item.containers) }
 ```
 
-This product was introduced in v0.37.0 and Chunksee uses its storage totals.
+This product was introduced in v0.37.0.
 
 **v0.42.0:** `BiomeArea.connected(in:)` groups a dictionary of chunk positions and biome IDs
 into edge-connected areas. Every area is kept, including single chunks; corners do not connect.
 Each area supplies its members, exposed chunk sides and a representative member nearest its
 mean position, with ties ordered by X then Z. Chunks whose block origins cannot be represented
 are omitted. Clients select surface/cave membership and supply paths, colors and names. Chunksee's
-adoption is tracked on fahlman/Chunksee#383; its existing grouping rule is the source of this API.
+existing grouping rule is the source of this API (fahlman/Chunksee#383).
 
 **v0.43.0:** `PointIndex<Element>` stores an immutable snapshot and indexes its exact X/Z
 positions by region. `candidates(minX:maxX:minZ:maxZ:)` returns broad candidates in input order,
 including entries without a usable bucket; clients apply their precise geometry and visibility.
 Unusable query bounds return the full snapshot. Large sparse queries visit occupied buckets
-instead of enumerating empty space. The app's existing marker lookup is the source of this API;
-its adoption is tracked on fahlman/Chunksee#384. No file access, scheduling or cache is introduced.
+instead of enumerating empty space. The app's existing marker lookup is the source of this API
+(fahlman/Chunksee#384). No file access, scheduling or cache is introduced.
 
 **v0.44.0:** `SearchQuery` interprets the existing app query grammar and matches searchable
 text. Recognized `structure:`, `place:`, `creature:`, `pet:`, `villager:`, `trade:`, `biome:` and
@@ -136,7 +136,7 @@ word must occur, ignoring case, in any order; an empty filter can list all of it
 Clients choose the category's records and provide names, searchable text and result presentation.
 The `phrase:` initializer preserves the CLI's existing `find`/`text` grammar: one literal phrase,
 including its spaces and colons, without parsing filters. Both use the same substring matcher.
-The CLI consumes this API; the app adopted it in fahlman/Chunksee#385.
+The CLI consumes this API. See fahlman/Chunksee#385.
 
 ```swift
 let query = SearchQuery("pet: summer wolf")
@@ -166,8 +166,8 @@ can use the same counts with different captured origins. New tag groups over kno
 no rescan; new IDs need coverage. Clients own task sharing, file-stamp invalidation, captured
 origin lifetime, and scheduling the outward pass after the main index.
 
-This is a breaking minor-release change: the fixed ore cases/CaseIterable/rawValue,
-RegionScanOptions.blockIDs, TerrainChunkFacts.blockDeposits, RegionIndex.blocks/catalog,
+The fixed ore cases/CaseIterable/rawValue, RegionScanOptions.blockIDs,
+TerrainChunkFacts.blockDeposits, RegionIndex.blocks/catalog,
 DimensionIndex.blocks/catalog/ChunkDeposit and WorldIndex.richestDeposits are removed. Use
 `NotableBlock.tag`/`.block`, `Catalog.groups`, `NotableBlock.id` and the separate count APIs.
 
@@ -216,8 +216,8 @@ for entry in worldIndex.all(\.containers) {
 Clients supply the match predicate and grouping key, so the app can match localized item labels
 while the CLI keeps its saved-ID/custom-name search and alphabetical output. `quantities` holds
 each group's count; `count` is their total. A matching zero-count stack still makes `isEmpty` false.
-The CLI's `find` command and storage totals use this owner; app adoption follows its release.
-Storage still counts each outer container once for each saved item ID it contains.
+The CLI's `find` command and storage totals use this owner. Storage still counts each outer
+container once for each saved item ID it contains.
 
 ```swift
 let matches = ItemTotals(in: items, matching: { query.matches($0.id) }, groupingBy: \.id)
@@ -234,16 +234,16 @@ The CLI uses these inputs; clients still supply localized names and display form
 trade searches. Block selection is now owned by `BlockCountIndex`, described above; it ranks
 nearest results per dimension instead of applying the former world-wide richest cutoff.
 
-Typed search results, remaining CLI adoption and app adoption are tracked in fahlman/Chunksee#214.
-Core decoding and low-level file APIs stay in ChunkseeKit.
+See fahlman/Chunksee#214 for typed search results. Core decoding and low-level file APIs stay in
+ChunkseeKit.
 
 ## Synthetic test data (v0.35.0)
 
-`ChunkseeKitTestSupport` is a separate library product available starting in v0.35.0.
+`ChunkseeKitTestSupport` is a separate library product, available since v0.35.0.
 Add it to a test target with
 `.product(name: "ChunkseeKitTestSupport", package: "ChunkseeKit")`.
-The reader and CLI do not depend on this product. This release adds no breaking reader APIs
-and does not change saved-data interpretation or cache versions.
+The reader and CLI do not depend on this product, and it does not change saved-data interpretation
+or cache versions.
 
 Its public `Fixtures` builders are the same ones used by the library and CLI tests.
 The shared `TestZIP` builder also supplies synthetic game jars/data packs for both Kit and Index
@@ -288,8 +288,8 @@ The list retains saved order and incomplete entries; coordinate lookup retains i
 and chunk-local X/Z behavior. Use the existing container, sign and spawner readers for their
 typed details, or read NBT through `RegionFile` for fields without a typed reader.
 
-v0.37.0 includes these breaking API changes and the additive ChunkseeIndex product.
-Saved-data interpretation and cache versions are unchanged.
+v0.37.0 includes these breaking API changes and the ChunkseeIndex product. Saved-data interpretation
+and cache versions are unchanged.
 
 ## Migrating to v0.31.0
 
@@ -329,8 +329,8 @@ values on supported Macs. `dayTime()` uses this same owner for the Overworld. Le
 fills a missing valid Overworld entry; ambiguous normalized IDs are omitted even when a legacy
 value exists. Other missing/malformed entries are omitted, and file read errors propagate.
 This snapshot does not evaluate timeline periods, fractional ticks, rates or dimension links,
-and does not validate clock registry membership. The app's
-time-of-day lighting is tracked separately on fahlman/Chunksee#357.
+and does not validate clock registry membership. The app's time-of-day lighting is separate; see
+fahlman/Chunksee#357.
 
 `GameAssets.timelineTiming(_:)` and `World.timelineTiming(_:assets:)` read a timeline's `clockID`
 and optional `periodTicks`, independently of game/save version labels. The world query resolves
@@ -345,8 +345,8 @@ integer's full range rather than narrowing a command result; nonperiodic timelin
 No day length, default clock, time simulation or registry membership is inferred.
 The CLI's summary uses the `minecraft:day` timeline and its named clock, with zero-based day
 numbers matching Minecraft's F3 counter. If the needed definition/clock is unavailable it keeps
-the raw saved Overworld ticks; nonperiodic timelines keep their own raw clock ticks. These additive APIs
-require a minor release; app day-length adoption is tracked on fahlman/ChunkseeKit#232 item 5.
+the raw saved Overworld ticks; nonperiodic timelines keep their own raw clock ticks. See
+fahlman/ChunkseeKit#232 item 5.
 
 ### Dimensions, chunks and blocks
 
@@ -382,8 +382,8 @@ let entities = try overworld.entities(chunkX: 0, chunkZ: -1)
 print(entities.compactMap { $0["id"]?.string })
 ```
 
-`Chunk.biome` reads the saved cell directly. For the game's irregular biome boundaries, the
-additive `BiomeSampler(seed:)` takes the raw value from `World.seed()` and
+`Chunk.biome` reads the saved cell directly. For the game's irregular biome boundaries,
+`BiomeSampler(seed:)` takes the raw value from `World.seed()` and
 `cellOrigin(at: BlockPosition)` selects the four-block cell used by Minecraft 26.3. Construct the
 sampler once per world. Its result is a block position: use its `chunk` to choose the source chunk,
 then pass its local X/Z and absolute Y to `Chunk.biome`. The source may be in a neighboring chunk
@@ -396,9 +396,9 @@ The sampler performs no file reads or color blending and
 does not apply to per-block biome palettes. Seed hashing uses Apple's CryptoKit; no external
 package dependency or stored-format change is introduced.
 
-`Chunk.biomeSnapshot` is an additive immutable view of only the decoded biome
-palettes and section heights. Retain it when neighboring terrain needs these values after the
-full chunk is released. Its `biome(x:y:z:)` has the same coordinate and missing-data rules as
+`Chunk.biomeSnapshot` is an immutable view of only the decoded biome palettes and
+section heights. Retain it when neighboring terrain needs these values after the full
+chunk is released. Its `biome(x:y:z:)` has the same coordinate and missing-data rules as
 `Chunk.biome`; `hasPerBlockBiomes(atBlockY:)` reports the decoded section's layout, or nil when
 its biome palette is absent. Uniform palettes preserve the existing reader's cell layout because
 no packed data distinguishes their resolution. Full chunks and snapshots share their lookup
@@ -411,7 +411,7 @@ When only biomes are needed, pass `Chunk.keysNotNeededForBiomes` to
 decode and allocation. It uses the same biome reader, including missing data and per-block
 layouts. Skipped block data is not validated; malformed biome palettes and missing required
 chunk/section fields still fail. The existing terrain and light read profiles are unchanged.
-This additive profile is tracked on #128.
+See #128.
 
 Heightmaps store the absolute Y of the first free block above the matching surface. The automatic
 reader returns `nil` if stored length cannot uniquely determine width: for example, 11-bit and
@@ -432,9 +432,8 @@ A `BlockState` whose `properties` is empty is in its default state. Since 26.3, 
 
 For batched readers, `ChunkSection.blockIndex(x:y:z:)` addresses the array returned by
 `blockStates.allPaletteIndices()` using the same order as block and light lookups. It wraps each
-coordinate to the section's 0–15 range, including negative coordinates. This additive helper is
-available starting in v0.36.0. This release has no breaking APIs, reader behavior changes or
-cache-version changes.
+coordinate to the section's 0–15 range, including negative coordinates. This helper is available
+since v0.36.0 and changes no reader behavior or cache version.
 
 ### Dimension build limits (v0.33.0)
 
@@ -452,6 +451,9 @@ if let type = try world.dimensionTypes(assets: assets)["minecraft:the_nether"] {
 }
 ```
 
+v0.33.0 introduced this query without `assets:`. The form shown is available since v0.62.0, and
+v0.71.0 removed the other.
+
 Missing, malformed and unresolved types are omitted. Enabled folder and ZIP packs share the same
 priority. ZIP reading validates the complete central directory and matching local headers without
 extracting files. It supports ordinary stored/deflated entries with UTF-8 names, using public
@@ -465,8 +467,8 @@ resource filters are not resolved yet: an unsupported higher-priority pack
 prevents guessing a lower definition, including vanilla. Missing game resources remain unavailable;
 no built-in dimension table substitutes for them. Definitions must have valid aligned bounds and logical height;
 file lookup rejects paths or symlinks escaping the pack. File-read errors propagate. This API
-reads metadata only, has no cache and never writes a world. It does not change terrain decoding,
-`RegionFacts`, or the app's height controls until separate app adoption.
+reads metadata only, has no cache and never writes a world. It does not change terrain decoding or
+`RegionFacts`; height controls belong to the app.
 
 The resource reader follows [PKWARE's ZIP format specification](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
 (6.3.10, sections 4.3–4.4). It uses the existing `CZlib` module; no new library, private SDK
@@ -480,7 +482,7 @@ for a saved `minecraft:noise` generator. Game definitions come from the supplied
 inline/custom bounds are validated without assuming a complete game registry.
 `dimensionTypes(assets:)` remains a type-only read and never opens generator resources.
 
-The additive `dimensionTypes(assets:)` and `dimensionSettings(assets:)` overloads can read vanilla
+The `dimensionTypes(assets:)` and `dimensionSettings(assets:)` overloads can read vanilla
 definitions from the caller-selected `GameAssets` jar, independently of save or jar version labels.
 Enabled data-pack priority is unchanged. A missing or malformed definition remains unknown;
 there is no built-in fallback. Inline definitions remain readable without a jar. Resource queries
@@ -493,8 +495,9 @@ specifies, an absent or JSON-null fixed-time field means false, an absent or nul
 default clock, and absent or null timelines mean an empty list. A missing skylight flag or malformed
 time field leaves the entire time value nil while independently valid build limits remain readable.
 This metadata query does not expand timeline tags, validate clock/timeline registry membership,
-evaluate lighting or simulate elapsed time. The savedSkyLighting query below resolves its lighting projection. These APIs are the metadata prerequisite for
-fahlman/Chunksee#357, tracked in fahlman/ChunkseeKit#175.
+evaluate lighting or simulate elapsed time. The savedSkyLighting query below resolves its lighting
+projection. These APIs are the metadata prerequisite for fahlman/Chunksee#357; see
+fahlman/ChunkseeKit#175.
 
 `World.savedSkyLighting(assets:)` resolves the world's lighting through five timeline tracks:
 sun/moon angle, sky-light factor/color and moon phase. Its internal `LightingTimeline` projection
@@ -521,8 +524,8 @@ The reader bounds JSON to 16 MiB, track entries to 256, relevant keyframes to 4,
 segment endpoints/lengths to Int32. Unsupported/malformed relevant data makes the whole timeline
 unavailable. Unrelated tracks and time markers are not interpreted or validated, so this is not
 a complete timeline-registry validator. Numeric JSON remains strict as in the other asset readers.
-These additive APIs are tracked on fahlman/ChunkseeKit#177 for fahlman/Chunksee#357. They read
-no chunks, write no worlds, simulate no clocks and introduce no mutable cache or dependency.
+See fahlman/ChunkseeKit#177 and fahlman/Chunksee#357. These APIs read no chunks, write no worlds,
+simulate no clocks and introduce no mutable cache or dependency.
 
 `DimensionType.baseSkyLighting` supplies the static layer for readable definitions. It applies
 that definition's `attributes` entries to the registered defaults: sun/moon angle 0 degrees,
@@ -537,8 +540,8 @@ reader and resource priority. Unsupported/malformed relevant entries, ambiguous 
 than 256 attribute entries leave the whole base nil without discarding independently valid build
 or time metadata. Other attributes are ignored, so this is not full registry validation.
 Version labels do not gate these facts. No weather, biome/spatial
-layers, timeline application, final range clamping or rendering happens in this query. This
-additive API is tracked on fahlman/ChunkseeKit#179 for fahlman/Chunksee#357.
+layers, timeline application, final range clamping or rendering happens in this query. See
+fahlman/ChunkseeKit#179 and fahlman/Chunksee#357.
 
 `World.savedSkyLighting(assets:)` composes each readable dimension's base and timeline layers
 using each timeline's own named saved clock. It uses the shared type, clock, resource and sampler
@@ -560,8 +563,7 @@ weather or biome/spatial effects, perform final range clamping or draw pixels. I
 and writes no worlds. Resources and clock snapshots are shared within the call, with no persistent
 mutable cache. Bounds are 64 enabled packs, 64 tag levels, 4,096 entries/members per tag/direct list,
 16 MiB per resource, 64 MiB of selected payloads and 65,536 reference/member steps per query.
-These additive APIs are tracked on fahlman/ChunkseeKit#181; app lighting remains on
-fahlman/Chunksee#357.
+See fahlman/ChunkseeKit#181 and, for the app's lighting, fahlman/Chunksee#357.
 
 The spawn-light extension adds `monsterSpawnBlockLightLimit` (0...15) and
 `monsterSpawnLightLevel` (an inclusive range) to each dimension type. The latter reports the
@@ -586,7 +588,7 @@ Stale lighting and invalid query coordinates stay unknown; raw
 stored-array accessors are unchanged. Read all light fields or use the terrain-plus-light profile:
 a caller that selectively skips `BlockLight` but retains `isLightOn` has discarded the distinction.
 No sky-light fallback or light propagation is added. The monster-light convenience query uses
-this shared interpretation. This additive API is tracked on fahlman/ChunkseeKit#187.
+this shared interpretation. See fahlman/ChunkseeKit#187.
 
 `World.nightMonsterLighting(assets:)` supplies a clear-night planning snapshot for each readable
 dimension. It reads the separate gameplay sky-light attribute and applies the dimension's
@@ -604,8 +606,8 @@ ceiling and the raw-brightness threshold both apply; a ceiling of 15 does not di
 requires a saved sky array only when that dimension has skylight and block light has not
 already ruled out a pass. Missing sky light never makes a known excessive block value unknown.
 It includes the game's horizontal brightness bounds. To opt in when decoding, use
-`Chunk.keysNotNeededForTerrainAndLight`; the original terrain read profile is unchanged. This additive prerequisite is tracked on
-fahlman/ChunkseeKit#185; the app overlay and its checks remain on fahlman/Chunksee#86.
+`Chunk.keysNotNeededForTerrainAndLight`; the original terrain read profile is unchanged. See
+fahlman/ChunkseeKit#185 and, for the app overlay and its checks, fahlman/Chunksee#86.
 
 `NoiseGenerationSettings.seaLevel` is the saved `sea_level`, independently optional when missing
 or not a readable signed 32-bit integer. It uses the same inline definitions and enabled folder/ZIP
@@ -620,8 +622,8 @@ setting, not a measurement of water in saved chunks; display scales and colours 
 it starts at the larger minimum Y and uses the smaller height. This differs from intersecting
 range endpoints. For the vanilla Nether, build bounds are `0...255` but the surface-rule range
 is `0..<128`. Neither this range nor `hasCeiling` proves where a physical roof block exists;
-view selection and colors remain the caller's policy. These companion APIs are available starting
-in v0.40.0; app adoption is tracked separately on fahlman/ChunkseeKit#51.
+view selection and colors remain the caller's policy. `range` and `surfaceRuleRange(in:)` are
+available since v0.40.0, `seaLevel` since v0.49.0 and `dimensionSettings(assets:)` since v0.62.0.
 
 
 ### Region facts (v0.30.0)
@@ -663,17 +665,16 @@ and format counts without enabling legacy terrain decoding.
 `RegionIndex.structures` contain `StructureFacts`, whose pieces are the requested subset.
 `RegionFormatCounts` retains only readable/legacy counts. `DimensionIndex` no longer concatenates
 structures or creatures; use its per-region contributions. Raw `Chunk` and `StructureStart` APIs
-are unchanged. RegionFacts interpretation revision 36 rejects previous archives; this requires
-one minor release and app adoption.
+are unchanged. RegionFacts interpretation revision 36 rejects previous archives.
 
-The additive `RegionFacts.paletteBlockIDs` catalog retains declared block IDs from fully generated
+The `RegionFacts.paletteBlockIDs` catalog retains declared block IDs from fully generated
 chunks' saved palettes, including unused entries and modded names. It is collected during the same
 section walk without counting block positions. It names available palette choices; it does not assert that every name occupies a block.
 `RegionIndex.paletteBlockIDs` retains the compact regional set and `DimensionIndex.paletteBlockIDs`
 unions the retained regions. Refresh, failed-read retention, replacement and deletion use the same
 rules as the other dimension aggregates. Partial/legacy/unreadable chunks contribute no names.
-RegionFacts interpretation version **7** rejects older archives, which lack this catalog. Consumers
-must rebuild their scan caches when adopting it. This is a prerequisite for Chunksee #365;
+RegionFacts interpretation version **7** rejects older archives, which lack this catalog.
+Consumers must rebuild their older scan caches. This is a prerequisite for Chunksee #365;
 block hiding, highlighting, labels and native controls remain app responsibilities.
 
 Starting in v0.39.0, `Chunk.surfaceY(x:z:height:)` returns the highest non-air block's absolute Y in
@@ -686,7 +687,7 @@ references stay unavailable; air variants are skipped, while plants and water co
 `MOTION_BLOCKING` is not used because it describes a different set of blocks. Roof hiding,
 water shading and cave-biome classification are separate from this reader.
 
-Starting in v0.40.0, the additive `Chunk.forEachColumnRun(from:_:)` API visits saved blocks in all
+Starting in v0.40.0, `Chunk.forEachColumnRun(from:_:)` visits saved blocks in all
 256 columns in one downward traversal. Use `.surface(height: knownBuildHeight)` for the same
 WORLD_SURFACE/actual-block starting rule, or `.height(y)` for an explicit cutaway. Uniform
 sections produce a clipped inclusive Y range; other sections produce one block per run. The
@@ -718,12 +719,11 @@ method and checked against Heightmap.NOT_AIR. The air tag is a separate runtime 
 changing that tag does not change Minecraft's surface predicate. Identifier's default namespace
 still makes `air` and `:air` equivalent to `minecraft:air`. Unknown block code returns nil, and
 surface traversal/CLI keep those readable states visible rather than skip them. Raw block IDs
-remain unchanged. This intentional breaking API change requires a minor release; callers use
-`isAir == true` when only known air should be skipped. Item reads use the same namespace rule for the empty `minecraft:air` item,
+remain unchanged. Callers use `isAir == true` when only known air should be skipped.
+Item reads use the same namespace rule for the empty `minecraft:air` item,
 including nested contents; the CLI chunk listing uses the shared block-air classification.
 RegionFacts interpretation version 6 invalidates older cached biome samples and empty-item
-interpretations; rebuild them after adopting this change. Explicit sampling Y and the used-biome
-list are unchanged.
+interpretations; rebuild them. Explicit sampling Y and the used-biome list are unchanged.
 
 Cache keys must include all three source-file fingerprints, the options,
 `RegionFacts.interpretationVersion`, and the consumer's transform version. Kit must bump the
@@ -742,12 +742,11 @@ release tool, and any dependent interpretation values. Light and region facts in
 contract. Keep the whole typed value in keys, alongside the actual input files/options and
 consumer-owned drawing version. Persist its encoded value, never Swift's randomized hashValue.
 
-This is a breaking public API change: `RegionFacts.interpretationVersion` is now an
-`InterpretationVersion`, not an integer, and its archive stores that complete value. Old integer
-archives are rejected and must be rebuilt. The same decoded facts remain readable; the region
-and chunk read paths do not change. A minor release and consumer adoption are required.
-`RegionScanOptions`, `MonsterSpawnLight`, `BiomeDefinition` and `MapItem` support whole-value `Hashable` and
-`Encodable` keys, so clients need not copy their fields by hand. Call
+`RegionFacts.interpretationVersion` is now an `InterpretationVersion`, not an integer, and
+its archive stores that complete value. Old integer archives are rejected and must be
+rebuilt. The same decoded facts remain readable; the region and chunk read paths do not change.
+`RegionScanOptions`, `MonsterSpawnLight`, `BiomeDefinition` and `MapItem` support whole-value
+`Hashable` and `Encodable` keys, so clients need not copy their fields by hand. Call
 `try InterpretationKey.identity(of: completeKey)` for a persisted SHA-256 identity. Kit owns
 canonical binary property-list encoding and explicit recursive key sorting; clients never
 configure an encoder for keys. Compute immutable catalog identities once when publishing them. These new
@@ -774,7 +773,7 @@ required alongside the focused behavioral tests and generated-fact identities.
 Missing region files are empty. Unreadable individual chunks are counted and skipped, while
 region-open errors and cancellation throw; callers must not cache a failed scan as an empty or
 complete region. Scanning does no disk caching or background scheduling of its own. The API is
-available starting in v0.30.0; app adoption is tracked separately in fahlman/Chunksee#212.
+available since v0.30.0.
 
 ### Slime chunks
 
@@ -867,8 +866,8 @@ let pockets = player.inventory + player.enderChest   // PlayerInfo
 `GameAssets.Version.isStable` and `buildTime` preserve the jar's own release flag and ISO-8601
 build instant from `version.json`. Missing or malformed optional metadata stays unknown without
 discarding other readable resources. Clients choose installed game files using these runtime
-facts; neither Kit nor the client needs to classify a release by its name. This additive API
-requires a minor release and does not change scan caches.
+facts; neither Kit nor the client needs to classify a release by its name. This API does not change
+scan caches.
 
 `GameAssets.containsBlockDefinition(_:)` reports blockstate-file presence in the selected jar,
 excluding code-generated rendering-only definitions. No game jar or an unreadable archive snapshot
@@ -876,8 +875,8 @@ leaves the answer unknown; a valid absent path is false. Custom identifiers and 
 labels use the same lookup. This is resource evidence, not proof of membership in a running or
 modded game's registry, nor a claim that the definition/model/texture can be rendered. Minecraft's
 BlockStateDefinitions combines synthetic rendering definitions with the live block registry;
-only its non-block exceptions are generated. Missing-picture diagnostics remain separate #234 work.
-This additive API needs a minor release; no world scan or cache interpretation changes.
+only its non-block exceptions are generated. Missing-picture diagnostics are separate; see #234. No
+world scan or cache interpretation changes.
 
 `ItemStack.itemModelID` identifies the item definition used for its picture. It reads the saved
 `minecraft:item_model` reference with the shared Identifier codec; absent overrides use the item's
@@ -897,8 +896,8 @@ Malformed material/model values leave the selection unavailable. Only the materi
 read: trim-pattern and tooltip fields do not choose an inventory picture, and this does not validate
 the full trim codec or resolve its registry. Names, counts, trim patterns and independent dye/potion
 color values do not change this model key; component presence can select a different picture.
-Apply independent tints separately using the original stack. These additive
-selection APIs are for fahlman/Chunksee#390; no serialized field or rescan is added.
+Apply independent tints separately using the original stack. These selection APIs are for
+fahlman/Chunksee#390; no serialized field or rescan is added.
 
 The #229 extension also evaluates saved `block_state`, `has_component`, `broken`
 and `charge_type` branches. Block-property strings keep exact Unicode identity; a bad unrelated
@@ -917,8 +916,8 @@ unknown because its arbitrary value cannot be compared with the default from pre
 Component and block-property projections are bounded to 4,096 entries and 64 KiB of retained
 text each; charged-projectile inspection is bounded to 4,096 entries. The immutable model key
 includes these facts. Clients add `savedPropertyStorageCost` to their existing key-memory charge
-when adopting the minor release (fahlman/Chunksee#447). ItemStack's retained components and Codable
-stay unchanged, so existing saved scan data needs no rescan or RegionFacts version change.
+(fahlman/Chunksee#447). ItemStack's retained components and Codable stay unchanged, so existing
+saved scan data needs no rescan or RegionFacts version change.
 
 `ItemStack.customModelData` reads the saved floats, flags, strings and RGB colors used by custom
 item pictures. Missing/removed components return known empty lists; malformed data returns nil
@@ -929,7 +928,7 @@ existing conservative color reader: nonfinite or out-of-range channels remain un
 Java numeric conversion, mixed-list wrappers and array tags are shared with the NBT/color owners.
 The hashable selection includes these data, including custom colors that become constant tints;
 float identity preserves narrowed negative zero and canonicalizes NaNs, and strings keep their
-exact Unicode spelling. This additive API is tracked on #183 for fahlman/Chunksee#390.
+exact Unicode spelling. See #183 and fahlman/Chunksee#390.
 
 `ItemStack.potDecorations` exposes decorated-pot sides (v0.67.0). It reads current
 `pot_decorations` named item templates, earlier back/left/right/front lists and legacy
@@ -947,7 +946,7 @@ each pattern's asset comes from the supplied jar's `decorated_pot_pattern` regis
 and inline patterns override defaults, and removed patterns stay blank. Unknown mod-item defaults,
 unsafe/missing/malformed selected definitions remain unavailable. This
 is a static inventory model, without wobble animation or world writes. It adds no image decoder,
-app renderer or bundled artwork. App adoption remains on fahlman/Chunksee#390 after release.
+app renderer or bundled artwork. See fahlman/Chunksee#390.
 
 `ItemStack.bannerDesign` exposes the saved base dye and ordered banner patterns used by shield
 and banner pictures (#189). Missing or removed fields are known empty; malformed
@@ -959,7 +958,7 @@ Invalid legacy dye IDs stay unknown. Limits are 4,096 layers and 16 MiB of patte
 the reader keeps every accepted layer rather than applying a renderer's layer limit.
 `DyeColor` is the common saved-name/legacy-ID owner, also used by pet collars. This computed
 reader changes no stored item or cache format. Picture selection and material resolution use
-the shared model API below; pixel decoding/compositing and the app's adoption remain separate.
+the shared model API below; pixel decoding/compositing is client work.
 
 The #191 extension includes this design in `ItemModelSelection`. For the
 shield model, `GameAssets.itemModel(for:)` resolves named patterns from the supplied jar's
@@ -971,8 +970,8 @@ The first overlay uses the base dye (white when only patterns are saved), follow
 16 saved patterns, matching the game's drawing limit. The full saved list stays in `bannerDesign`.
 Pattern JSON and overlays share the existing whole-item budget; missing, malformed or unsafe
 definitions stay unavailable. This interprets the supplied jar, not resource-pack layering or
-world registry overrides. Image decoding, compositing and cache-cost adoption remain app work
-on fahlman/Chunksee#390. Consumers must handle material overlays before adopting patterned images.
+world registry overrides. Image decoding, compositing and cache cost are app work; see
+fahlman/Chunksee#390. Consumers must handle material overlays before using patterned images.
 
 The #197 extension resolves banner special models through those same APIs.
 The definition chooses the base dye and ground (default) or wall attachment; a stack's base-color
@@ -1062,10 +1061,10 @@ for item in contents.containers.flatMap(\.allItems) {
 The #360 contents cleanup limits `RegionContents` to containers and signs.
 Its unused `namedCreatures` and `spawners` members are removed; use `Dimension.creatures`
 for creatures, or `Dimension.scan(region:)` for the complete saved facts including spawners.
-This is a breaking API change requiring a minor release. `Dimension.containers` uses the same
-traversal without constructing signs. Both queries retain terrain-embedded and separate entity
-containers, their saved order and the shared format upgrades; no creature or spawner reader is
-removed, and the full scan's result and cache contract remain unchanged.
+`Dimension.containers` uses the same traversal without constructing signs. Both queries retain
+terrain-embedded and separate entity containers, their saved order and the shared format upgrades;
+no creature or spawner reader is removed, and the full scan's result and cache contract remain
+unchanged.
 
 ### Creatures
 
@@ -1103,8 +1102,8 @@ coordinates with `PlayerInfo.dimension`, which is available independently of pla
 the reader retains saved mobs even if that attachment cannot be reconstructed. Minecraft
 excludes a root vehicle with exactly one player passenger from normal entity storage, saving
 that tree with the player instead. These APIs read saved facts without simulating mounting.
-The CLI combines these mobs with entity-region records. The app must adopt the player API
-after the library is published; region facts alone cannot supply player-file mounts.
+The CLI combines these mobs with entity-region records. Clients must also read the player API;
+region facts alone cannot supply player-file mounts.
 
 `PlayerInfo.shoulderPets` reads mobs stored in `ShoulderEntityLeft` and
 `ShoulderEntityRight`, left first, through the same `Creature` reader and player
@@ -1115,8 +1114,7 @@ with the player's current `position`, applying dimension and coordinate checks. 
 unavailable player position does not discard its shoulder pets.
 The dimension's entity-region reader does not include them; a client combines the
 player and dimension records. Verified against the official 26.3 save/load and
-shoulder-mount code. This additive API is available starting in v0.30.0; app adoption is
-tracked separately in fahlman/ChunkseeKit#74.
+shoulder-mount code. Available since v0.30.0.
 
 The `creatures` command includes shoulder mobs in its selected dimension's
 listing and totals. Their location is the carrier's saved position, with the
@@ -1179,10 +1177,9 @@ archive. No region file read or changed region cache key is needed.
 The #357 change removes the stored/defaulted `Creature.maxHealth` and player
 `maxHealth` property, the definition arguments on player/creature readers, and
 `RegionScanOptions.enchantments`. Use the explicit resolution methods above. Region-facts
-interpretation 35 rejects earlier archives; adoption causes one rescan to obtain typed inputs.
-Standalone old creature records without those inputs keep maximum health unavailable. This is a
-breaking API change requiring a minor release before the separate app adoption. The result uses
-Minecraft's Float precision. No maximum is guessed from current health.
+interpretation 35 rejects earlier archives; one rescan is needed to obtain typed inputs.
+Standalone old creature records without those inputs keep maximum health unavailable. The result
+uses Minecraft's Float precision. No maximum is guessed from current health.
 
 `Villager.isUnemployed` interprets the resolved profession's explicit `minecraft:none` category,
 using the shared identifier rules (so `none` means the same thing). Unavailable professions
@@ -1204,9 +1201,8 @@ means the field was absent. A nil savedData means an older archive or a caller-e
 does not establish the original field. Assigning profession, type or level keeps all projected
 values but retires that original-save provenance. Older standalone archives keep their known
 values without inventing missing defaults. New archives encode the saved input, not a second
-editable projection. This additive API and behavior change require a minor release and client
-adoption. RegionFacts interpretation 34 invalidates earlier creature caches; generated facts
-also contribute their release-tool digest.
+editable projection. RegionFacts interpretation 34 invalidates earlier creature caches; generated
+facts also contribute their release-tool digest.
 
 `Villager.supportsTrading(using:)` combines saved offers with an immutable `TradingDefinitions`
 snapshot from `World.tradingDefinitions(assets:)` or `GameAssets.tradingDefinitions()`. Saved
@@ -1219,8 +1215,8 @@ selection or a level with no code link establishes false. Missing code, level or
 dynamic selection amounts stay unknown. Offers are not rolled and merchant conditions, age,
 sleep and sold-out status are not evaluated. Enabled folder/ZIP overrides use shared resource priority;
 a malformed override never reveals the lower definition. There is no version gate.
-This intentionally replaces the old no-argument property, requiring a minor release. The app must
-retain the world's resource snapshot and pass it when adopting the release.
+This intentionally replaces the old no-argument property. The app must retain the world's resource
+snapshot and pass it.
 
 `Villager.offerState` retains whether the game has an uninitialized list, a complete readable
 list or recipes Kit could not fully read. Minecraft saves an initialized empty list as `Offers: {}` (Recipes is optional), so
@@ -1229,8 +1225,8 @@ current definitions, while a non-list Recipes becomes an initialized empty list.
 uninitialized offers allow the current-level definition query. Incomplete saved recipes preserve every readable trade;
 without a readable trade the answer stays unknown. Offers without VillagerData still retain
 these facts. Older standalone Codable values decode with unknown offerState, preserving readable
-trades without guessing whether an empty list was saved. RegionFacts interpretation 20 requires
-a rescan for this distinction; the new optional property and enum are additive public API.
+trades without guessing whether an empty list was saved. RegionFacts interpretation 20 requires a
+rescan for this distinction.
 
 `Villager.level` uses the game's Java `Number.intValue` conversion and generated minimum.
 An absent or malformed level in a compound uses the codec's default, preserving readable
@@ -1284,17 +1280,14 @@ cover the nautilus, zombie nautilus and camel husk in 26.3.
 
 Stored fields remain optional so old cached creatures still decode. RegionFacts interpretation
 version 20 includes the additional saved appearance traits, resource-derived health, legacy
-equipment interpretation and saved-offer state. Making
-`CreatureAppearance.variant` optional is an intentional breaking API change requiring a minor
-release: clients must unwrap it independently of `markings` and `traits`, and must not discard an
-appearance because its variant is nil. The app's `PetDetailText.appearance` needs this migration
-when it adopts the published release (fahlman/Chunksee#432/#438).
+equipment interpretation and saved-offer state. `CreatureAppearance.variant` is optional:
+clients must unwrap it independently of `markings` and `traits`, and must not discard an
+appearance because its variant is nil (fahlman/Chunksee#432/#438).
 `Creature.creatures(inEntityChunk:)` passes the chunk's saved version;
 callers decoding a single entity may use `Creature(entity, dataVersion: chunkVersion)`.
 For one chunk, `try dimension.creatures(chunkX: x, chunkZ: z)` retains the saved entity version
 automatically. `dimension.entities` still returns raw NBT without that context; existing callers
-remain source compatible. The per-chunk creature method is additive public API and requires a
-minor release. Cache users should reread creatures when adopting the corrected maximums.
+remain source compatible. Cache users should reread creatures for the corrected maximums.
 
 ### Nether portals
 
@@ -1331,9 +1324,9 @@ the Overworld; portals in other valid dimensions route to the Nether when its fa
 Supply possible return portals from the Overworld for a custom dimension's outbound trip.
 
 This intentionally replaces implicit-default destination/link/roundTrip calls with required
-resource arguments and adds a RoundTrip case, requiring a minor release and client migration.
-Code-only pairing, search radii, scale codec limits, border clamp margin/absolute limit and the
-actual default border size are regenerated by Tools/GameFacts. The current saved border size is
+resource arguments and adds a RoundTrip case; clients must pass those arguments and handle that
+case. Code-only pairing, search radii, scale codec limits, border clamp margin/absolute limit and
+the actual default border size are regenerated by Tools/GameFacts. The current saved border size is
 used; its future motion, live portal-block validation and terrain for creating a portal are not
 predicted. Raw POI grouping and region decoding are unchanged.
 
@@ -1392,7 +1385,7 @@ storage slots 9–35. Missing/out-of-range slots are omitted from this layout an
 readable item wins a repeated slot, matching the game's loaded inventory. The selected-hand
 reader uses that same hotbar, correcting its old first-item choice for duplicate slots; an
 explicit saved main hand still wins. Raw inventory, ender-chest and equipment APIs are unchanged.
-This additive API is available starting in v0.32.0.
+Available since v0.32.0.
 
 `PlayerStatistics.unit(of:in:)` exposes the saved scale of known vanilla general statistics:
 centimeters, ticks (20 per second), or tenths of a damage point. Unscaled counts and unknown
@@ -1401,14 +1394,13 @@ units belong to the front end. The original `values` dictionary is unchanged.
 The units come from Minecraft's code through the release generator and apply to every saved version,
 including legacy play-time and diving names. `distances` uses the same unit
 lookup and no longer assumes that every unknown or custom ID ending in `_one_cm` is a distance.
-Those values remain in `values`. This additive API and corrected classification are available in v0.38.0;
-the app adoption is tracked in fahlman/Chunksee#298.
+Those values remain in `values`. This API and corrected classification are available since v0.38.0.
 
 `GameRule.wanderingTraderSpawning.value(in: rules)` recognizes the current
 `minecraft:spawn_wandering_traders` identifier and the legacy `doTraderSpawning` identifier.
 It returns an explicit `.bool` value, or `nil` for missing or malformed values; the current
 identifier takes precedence. Display names and other namespaces do not match. The existing
-`World.gameRules()` dictionary is unchanged. This additive lookup is available starting in v0.32.0.
+`World.gameRules()` dictionary is unchanged. Available since v0.32.0.
 
 Modern world spawn, player death and player respawn share the `{dimension, pos: [I; x, y, z]}`
 reader. A partial/unsupported world-spawn record leaves **both** `spawnDimension` and
@@ -1424,8 +1416,7 @@ interpretation are unchanged.
 `PlayerInfo.equippedItems` combines the saved equipment slots and the selected main-hand item.
 An explicit saved main hand takes precedence over the selected hotbar slot; unselected inventory
 items are excluded. Player maximum health uses this same collection. The existing `equipment`,
-`inventory` and `mainHandItem` APIs keep their meanings. `equippedItems` is an additive API
-available starting in v0.32.0.
+`inventory` and `mainHandItem` APIs keep their meanings. `equippedItems` is available since v0.32.0.
 
 Player maximum health uses the same saved attribute arithmetic as creatures, including permanent
 Health Boost in modern and legacy saves. It is not reconstructed from the effect list. Equipped-item
@@ -1493,8 +1484,8 @@ stay outside this API. Minecraft's numeric-format placeholder conversion and dat
 deprecated-key removals/renames are applied. Reads share a 16 MiB budget and remain inside the
 supplied installation. As in Minecraft, the current index and hash-named objects supply the
 text; older download checksums do not reject parseable local files. No files are
-downloaded, extracted or written, and no game text is bundled with the library. This additive
-API came with #225; app adoption is tracked on fahlman/Chunksee#438. No save or region-cache interpretation changes.
+downloaded, extracted or written, and no game text is bundled with the library. This API came
+with #225; see fahlman/Chunksee#438. No save or region-cache interpretation changes.
 
 `GameAssets` reads a supplied Minecraft game jar through the same validated ZIP reader as data
 packs. It never extracts files. The jar must contain a readable `version.json` with an ID and
@@ -1529,7 +1520,7 @@ to block units and clamped as in the game. Generated items expose ordered layer0
 at the first absent layer. Texture reads return the original PNG bytes; image decoding, compositing,
 projection, tint application and color averaging belong to the client.
 
-The additive `readModel`, `readDefaultItemModel`, `readItemModel(for:)`,
+The `readModel`, `readDefaultItemModel`, `readItemModel(for:)`,
 `readBlockModel(for:)`, `readTexture` and `readPalettedTexture(_:in:)` methods throw
 `AssetReadError` with the reason a selected resource failed. The existing optional methods
 delegate to these same readers. Only confirmed absent model/item/blockstate or plain PNG entries
@@ -1542,8 +1533,8 @@ An atlas-generated sprite need not have its own PNG. Resolve its palette recipe 
 the recipe's PNGs. The throwing atlas query returns nil for no palette recipe, but reports
 unsupported sources or plain-sprite aliases separately, so callers cannot mistake an unhandled
 mapping for a missing picture. An absent atlas is unavailable context. With no `GameAssets`,
-optional chaining remains unknown. These diagnostics require a minor release; the app owns its
-missing-picture pattern and fallback presentation on fahlman/Chunksee#430.
+optional chaining remains unknown. The app owns its missing-picture pattern and fallback
+presentation; see fahlman/Chunksee#430.
 
 Parents and texture references have cycle detection and a 64-step limit. Each resource and the
 combined model JSON have a 16 MiB limit, and a model may have at most 4,096 elements. Missing or
@@ -1561,16 +1552,16 @@ game's actual `SpawnEggItem.byId` relationship through item ENTITY_DATA componen
 picture names never establish this relationship. There is no naming heuristic, exception
 list or version gate. A missing relationship or resource returns nil, including custom
 entities whose prototype code facts are unavailable. A found item can still have an unsupported
-model, so the app retains its symbol fallback. This additive API requires a minor release;
-app adoption is fahlman/Chunksee#433. It changes no saved facts or cache interpretation.
+model, so the app retains its symbol fallback (fahlman/Chunksee#433). This API changes no saved
+facts or cache interpretation.
 
 `assets.blockItemID(for: "minecraft:oak_wall_sign")` returns the block's code-defined inventory
 item (`minecraft:oak_sign` in the generated facts) when that item definition is readable in the
 selected jar. It uses the game's `Block.asItem` / `Item.byBlock` relationship, generated by the
 same release tool. A nil result means no item or unavailable relationship/resource facts; it does
 not determine whether Minecraft knows the block. Use the actual saved block ID, not a POI or
-block-entity category. Model support and picture rendering remain the existing item path. This
-additive #286 API has no asset-version gate and requires a minor release before app adoption.
+block-entity category. Model support and picture rendering remain the existing item path. This #286
+API has no asset-version gate.
 
 `assets.palettedTexture("minecraft:trims/items/helmet_trim_quartz", in: "minecraft:items")`
 resolves a palette-generated sprite from one readable atlas definition. Its
@@ -1590,9 +1581,9 @@ After decoding both palettes to row-major **unpremultiplied `0xAARRGGBB`** pixel
 must have equal lengths, at most 4,096 entries. Matching ignores alpha, skips fully transparent
 key entries and uses the last repeated RGB key. Replacement alpha multiplies the source alpha
 with integer division by 255; unmatched or fully transparent source pixels stay unchanged.
-These rules come from the official `PaletteMapping`, `Palette` and atlas loaders. The APIs are
-a foundation for fahlman/Chunksee#390; saved trim selection and app image/cache
-adoption follow separately. Clients own PNG decoding, pixel conversion and caching.
+These rules come from the official `PaletteMapping`, `Palette` and atlas loaders. The APIs are a
+foundation for fahlman/Chunksee#390; saved trim selection is separate. Clients own PNG decoding,
+pixel conversion and caching.
 
 `assets.defaultItemModel("minecraft:leather_helmet")` resolves the static default variant from
 an item definition. Its ordered `AssetItem.parts` reuse `AssetModel` and carry
@@ -1700,8 +1691,8 @@ The separate `minecraft:player_head` renderer shares the zombie head/hat geometr
 material, UV, transform and budget code, with the game's translucent skin material. Resource paths
 remain checked by the shared asset reader. Named/UUID/texture-property profiles without a local
 body resource stay unavailable instead of being shown as their temporary default skin. No network
-lookup, downloaded-skin cache, image decoder, artwork or world write is added. This additive API
-needs a minor release before app adoption; remaining online skins stay on fahlman/Chunksee#390.
+lookup, downloaded-skin cache, image decoder, artwork or world write is added. Online skins are
+separate; see fahlman/Chunksee#390.
 
 The #207 API `AssetModel.Material.staticTextureAspectRatio` identifies the verified
 whole-image width/height ratio for these static special skins. It is derived from the same skin
@@ -1735,7 +1726,7 @@ let leaves = tags["minecraft:leaves"]?.members.map(\.id)
 let village = try assets?.tag("minecraft:village", in: "minecraft:worldgen/structure")
 ```
 
-These additive APIs read any version whose tag files parse. One shared reader handles all
+These APIs read any version whose tag files parse. One shared reader handles all
 registry directories, nested tag references, first-occurrence ordering, enabled folder/ZIP
 pack priority and `replace`. A replacing higher layer can settle a tag without lower sources.
 The world API uses its saved enabled-pack list and the caller's supplied game jar. The selected
@@ -1768,8 +1759,7 @@ flag is needed alongside each declared ID.
 **Migration:** the static `Dimension.vanillaBiomes` property and its built-in inventories are
 removed. Pass the world and the caller-selected game assets to
 `possibleBiomes(in:assets:)` instead;
-clients can use `?? []` when displaying an unavailable list. This intentional breaking API
-change requires a minor release before app adoption. No snapshot-specific catalog remains.
+clients can use `?? []` when displaying an unavailable list. No snapshot-specific catalog remains.
 
 ### Static biome spawn candidates
 
@@ -1797,7 +1787,7 @@ no definitions when its discovered catalog exceeds 4,096 IDs.
 These are declared static candidates, not a prediction that a mob can actually spawn. Counts,
 spawn costs, light, height, structures, timelines, weather and entity-specific rules are separate.
 Readable candidate fields remain useful even when those unrelated fields are missing. No chunk
-scan, saved record, cache format or slime-chunk arithmetic changes. App adoption follows release.
+scan, saved record, cache format or slime-chunk arithmetic changes.
 
 ### Biome color definitions (v0.52.0)
 
@@ -1842,12 +1832,11 @@ correction to the earlier direct-resource lookup). Each queried category is list
 are read only for requested IDs. Inline dimension settings do not require listing, and type-only
 queries do not open noise-setting resources.
 An unfamiliar grass modifier retains its raw string in `GrassColorModifier.unknown` and leaves
-only resolved grass color unavailable; the other colors and climate remain readable. Adding
-this enum case is an intentional breaking change for exhaustive switches, requiring a minor
-release. Malformed definitions remain absent, and an unknown or changed higher pack cannot expose a
-lower definition. Cancellation and file-read errors propagate. Retain the returned value as
-a snapshot; reread after changing enabled packs or their contents. Image decoding, color
-caches and tile invalidation remain client-owned.
+only resolved grass color unavailable; the other colors and climate remain readable.
+Exhaustive switches must handle this enum case. Malformed definitions remain absent, and an
+unknown or changed higher pack cannot expose a lower definition. Cancellation and file-read
+errors propagate. Retain the returned value as a snapshot; reread after changing enabled packs
+or their contents. Image decoding, color caches and tile invalidation remain client-owned.
 The jar-only `GameAssets.biomeDefinition(_:)` and requested-ID
 `World.biomeDefinitions(for:assets:)` conveniences are internal since the #360 cleanup.
 Clients use the complete snapshot above and select the returned IDs they need.
@@ -1867,8 +1856,7 @@ map fluid rule. A top stair or slab has a solid upper face even when waterlogged
 measure texture coverage or opacity. Rules needing world/block-entity context, such as a shulker
 box's moving shape, remain nil. An unknown face does not hide a known fluid answer, and irrelevant
 malformed properties do not hide independent facts. Both queries apply without version gates,
-perform no I/O and add no persisted state. These additive APIs require a minor release before the
-app adopts them for fahlman/Chunksee#443.
+perform no I/O and add no persisted state. See fahlman/Chunksee#443.
 
 `BlockState.tintSource(at:)` interprets a block model face's tint index using code-only facts
 extracted by the single release tool. Its `BlockTint` is either a fixed 24-bit RGB color or a `BiomeColor`
@@ -1882,8 +1870,8 @@ leaving the texture's own colors intact, as Minecraft's model renderer does. Che
 leaves are examples. This does not establish that the selected game knows the block or has its
 picture. Unknown code behavior, invalid color-driving properties and negative indexes return nil;
 unrelated malformed properties do not hide an independently known tint.
-The generated facts apply across versions. Removing the former `gameDataVersion` argument is
-an intentional breaking API change; app adoption is tracked on fahlman/Chunksee#431.
+The generated facts apply across versions; the former `gameDataVersion` argument was removed
+(fahlman/Chunksee#431).
 
 This API describes in-world **block models**, not item or particle colors. Fluid water obtains
 its color directly from the biome; the water/bubble block-model sources are white because the
@@ -1926,7 +1914,7 @@ signed overflow and rejection rules. Omitted properties use the same generated d
 predicates. No resources are reread during position selection.
 
 `AssetModel.Face.textureCoordinates` returns the four normalized UV coordinates in original
-face-vertex order after the face's own rotation. The additive
+face-vertex order after the face's own rotation.
 `AssetBlock.Alternative.textureCoordinates(for:facing:)` also applies the block's UV lock,
 verified against 26.3 `ModelState` and `FaceBakery`. Pass the original face direction before
 element/block rotation; rotate geometry separately. Partial and inverted rectangles retain
@@ -1971,9 +1959,9 @@ multipart result remains empty. Reads share a 16 MiB JSON / 4,096-element budget
 4,096 nodes/terms and 64 nested levels. Weighted alternatives have positive weights with a
 signed 32-bit total; a standalone model ignores the weight field, as in the game.
 
-This additive API reuses the existing archive/model/texture owners. Image decoding, caching,
-tinting, color averaging and map drawing remain client/adoption work on
-fahlman/Chunksee#363. No world data, persisted shape or RegionFacts interpretation changes.
+This API reuses the existing archive/model/texture owners. Image decoding, caching, tinting, color
+averaging and map drawing are client work; see fahlman/Chunksee#363. No world data, persisted shape
+or RegionFacts interpretation changes.
 
 ### Raw NBT
 
@@ -2094,7 +2082,7 @@ The game's numeric biome meanings, omitted defaults, status/heightmap renames an
 are generated by `Tools/GameFacts`. Whole synthetic chunks are compared with the game's complete
 CHUNK upgrades. Old terrain-embedded entities participate in the normal dimension, container,
 creature and combined region queries; each source keeps its own version. Raw NBT and files stay
-unchanged. The additive `Dimension.entities(in: Chunk)` query reuses already decoded terrain;
+unchanged. The `Dimension.entities(in: Chunk)` query reuses already decoded terrain;
 the CLI uses it to avoid reading each terrain chunk again. RegionFacts interpretation 24
 invalidates cached omissions.
 
@@ -2127,9 +2115,9 @@ keys are retained verbatim in `minecraft:custom` with their raw counts and no gu
 
 `ItemContainer.lootTable` exposes the saved optional loot-table ID on block and entity containers,
 including chest minecarts. It adds no item prediction. Consumers can pair it with `isSealedLoot`
-to name unopened loot; an opened container no longer has a saved table. This additive property is
-**available starting in v0.31.0**. Older standalone container archives decode with a nil table;
-RegionFacts interpretation version 2 invalidated earlier region archives so they were reread.
+to name unopened loot; an opened container no longer has a saved table. Available since **v0.31.0**.
+Older standalone container archives decode with a nil table; RegionFacts interpretation version 2
+invalidated earlier region archives so they were reread.
 
 `ItemContainer.uuid` is the optional saved identity of an entity container (added in **v0.34.0**).
 It uses the shared UUID reader for current arrays, strings and legacy Most/Least pairs, keeping
@@ -2172,17 +2160,17 @@ available starting in v0.30.0.
 
 The #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
 `Dimension.dataDirectory`, which have no production callers inside Kit. Kit's synthetic fixtures
-keep their existing numeric input versions in test support and tests. Chunksee's test target
-still references `SaveVersion.java26_3`, `java26_2` and `perBlockBiomes`; its adoption PR must
-replace those references with their existing literal fixture versions. That adoption must follow
-Chunksee #586, which removes app main's production use of `DataVersion.flatChunkRoot`.
-Four test-only conveniences become
-internal: `GameAssets.biomeDefinition(_:)`, `World.biomeDefinitions(for:assets:)`,
+keep their existing numeric input versions in test support and tests. A client's test fixture that
+used a constant such as `SaveVersion.java26_3` or `DataVersion.flatChunkRoot` can write that input
+version as a number. A client that used one in its own reading code should drop the comparison and
+use the save's structure, or Kit's readers. Neither should start another catalog of releases.
+Four test-only conveniences become internal:
+`GameAssets.biomeDefinition(_:)`, `World.biomeDefinitions(for:assets:)`,
 `GameAssets.lightingTimeline(_:)`, and `Chunk.surfaceHeights(height:)`. The `LightingTimeline`
 projection returned by the jar-only helper also becomes internal. The complete biome
-snapshot, saved world lighting and column traversal APIs remain public. This is a breaking
-public API change requiring a minor release; it changes no save parsing, saved facts or cache
-interpretation. Existing behavior tests retain access to the internal helpers.
+snapshot, saved world lighting and column traversal APIs remain public. The cleanup changes no save
+parsing, saved facts or cache interpretation. Existing behavior tests retain access to the internal
+helpers.
 
 v0.31.0 also adds `ChunkPosition(containingBlockX:blockZ:)` and
 `ChunkPosition.localColumnIndex(blockX:blockZ:)` for clients that have a block column without a
