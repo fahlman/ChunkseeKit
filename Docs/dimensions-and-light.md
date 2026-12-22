@@ -4,8 +4,8 @@ Dimension settings, data packs, biome definitions, sky light, clocks and natural
 [repository instructions](../REPO_AGENTS.md): what is written here is still a rule.
 
 `DimensionType` owns validated build bounds, logical height and the ceiling flag.
-The no-argument dimension queries are removed: callers must explicitly supply selected assets or
-`nil` (fahlman/Chunksee#431).
+The no-argument dimension queries were removed in v0.71.0: callers must explicitly supply selected
+assets or `nil` (fahlman/Chunksee#431).
 
 `World.dimensionTypes(assets:)` follows saved dimension-to-type links in modern world-generation data
 or legacy inline settings. Enabled folder packs resolve in reverse priority order; game
@@ -15,8 +15,8 @@ pack blocks lower fallbacks. This narrow reader does not infer types from dimens
 Y from logical height, load a complete game registry, or cache metadata. Path checks keep reads
 within the selected pack; file-read failures propagate. The fields, bounds and pack priority were
 checked against the official 26.3 DimensionType/LevelStem codecs and resource manager; the saved
-mapping was checked in the committed ChunkseeTestWorld 26.3 metadata. Available since v0.33.0; see
-fahlman/Chunksee#248 and, for shared ownership, #51.
+mapping was checked in the committed ChunkseeTestWorld 26.3 metadata. Available since v0.62.0; v0.33.0
+introduced the form without assets. See fahlman/Chunksee#248 and, for shared ownership, #51.
 
 The #175 extension adds optional `DimensionType.time` (DimensionTime), with the
 fixed-time/skylight flags, optional default clock and unresolved timeline tag/list.
@@ -259,7 +259,8 @@ DimensionType owns the common packed-Y validation, with its extra nonempty-heigh
 `surfaceRuleRange(in:)` follows WorldGenerationContext/VerticalAnchor's max-of-minima and
 min-of-heights calculation, not range intersection or logical height. It describes surface-rule
 anchors, not a verified physical roof. Official 26.3 bytecode/JSON and the frozen world copy's
-saved generator references were checked without writing to the copy. These APIs are available since
+saved generator references were checked without writing to the copy. `dimensionSettings(assets:)` is
+available since v0.62.0, `seaLevel` since v0.49.0, and `range` and `surfaceRuleRange(in:)` since
 v0.40.0. Cave inference and app colors/view policy are unchanged.
 
 `World.clockTimes()` owns named saved-clock whole ticks, normalizing IDs through Identifier

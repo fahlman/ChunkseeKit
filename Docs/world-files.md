@@ -75,8 +75,9 @@ containers, signs and spawners share modern block-entity list/position readers. 
 legacy terrain support. These public APIs are available starting in v0.30.0.
 The #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
 `Dimension.dataDirectory`, which have no production callers inside Kit. Kit's two fixture
-callers retain their numeric values in test support/tests. Clients that used those
-constants must use literal values; they must not introduce another release catalog. No
+callers retain their numeric values in test support/tests. A client's fixture can do the same. Its
+production code must drop the version comparison and read the saved structure, or use Kit's readers.
+Neither may introduce another release catalog. No
 Kit reader behavior, saved field or cache interpretation changes. The four test-only
 conveniences `GameAssets.biomeDefinition`, `World.biomeDefinitions(for:assets:)`,
 `GameAssets.lightingTimeline` and `Chunk.surfaceHeights(height:)` are internal in this cleanup,

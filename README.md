@@ -450,6 +450,9 @@ if let type = try world.dimensionTypes(assets: assets)["minecraft:the_nether"] {
 }
 ```
 
+v0.33.0 introduced this query without `assets:`. The form shown is available since v0.62.0, and
+v0.71.0 removed the other.
+
 Missing, malformed and unresolved types are omitted. Enabled folder and ZIP packs share the same
 priority. ZIP reading validates the complete central directory and matching local headers without
 extracting files. It supports ordinary stored/deflated entries with UTF-8 names, using public
@@ -618,8 +621,8 @@ setting, not a measurement of water in saved chunks; display scales and colours 
 it starts at the larger minimum Y and uses the smaller height. This differs from intersecting
 range endpoints. For the vanilla Nether, build bounds are `0...255` but the surface-rule range
 is `0..<128`. Neither this range nor `hasCeiling` proves where a physical roof block exists;
-view selection and colors remain the caller's policy. These companion APIs are available since
-v0.40.0.
+view selection and colors remain the caller's policy. `range` and `surfaceRuleRange(in:)` are
+available since v0.40.0, `seaLevel` since v0.49.0 and `dimensionSettings(assets:)` since v0.62.0.
 
 
 ### Region facts (v0.30.0)
@@ -2156,9 +2159,11 @@ available starting in v0.30.0.
 
 The #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
 `Dimension.dataDirectory`, which have no production callers inside Kit. Kit's synthetic fixtures
-keep their existing numeric input versions in test support and tests. Clients that referenced
-constants such as `SaveVersion.java26_3` or `DataVersion.flatChunkRoot` must use the literal
-data versions instead. Four test-only conveniences become internal:
+keep their existing numeric input versions in test support and tests. A client's test fixture that
+used a constant such as `SaveVersion.java26_3` or `DataVersion.flatChunkRoot` can write that input
+version as a number. A client that used one in its own reading code should drop the comparison and
+use the save's structure, or Kit's readers. Neither should start another catalog of releases.
+Four test-only conveniences become internal:
 `GameAssets.biomeDefinition(_:)`, `World.biomeDefinitions(for:assets:)`,
 `GameAssets.lightingTimeline(_:)`, and `Chunk.surfaceHeights(height:)`. The `LightingTimeline`
 projection returned by the jar-only helper also becomes internal. The complete biome
