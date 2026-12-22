@@ -11,15 +11,15 @@ is unavailable; the output is not narrowed, so extreme valid source coordinates 
 another cell. `cellOrigin(at:in:)` applies the verified 26.3 source-chunk Y clamp using the
 existing validated DimensionType's build limits, independently of logical height. It does not
 read files, fill missing data, blend colors or change per-block palette semantics. Ordinary Chunk.biome remains a direct saved-cell
-lookup. The additive API is unreleased for fahlman/Chunksee#361; app neighbor-data integration
-follows a reviewed release. No serialized facts or RegionFacts interpretation change.
+lookup. The additive API is for fahlman/Chunksee#361; app neighbor-data integration
+is separate. No serialized facts or RegionFacts interpretation change.
 
 `Chunk.biomeSnapshot` projects an immutable ChunkBiomeSnapshot retaining only section Y values
 and biome palettes. It does not keep the raw chunk, blocks or light arrays. Full Chunk/ChunkSection
 and this view share one section lookup and cell/per-block addressing rule, preserving missing,
 sparse, duplicate-height and invalid palette-reference behavior. Layout availability follows
 the shared decoder, including one-name palettes' layout from the chunk's format. It performs
-no I/O, nearest-cell selection, height clamping or color blending. This additive API is unreleased
+no I/O, nearest-cell selection, height clamping or color blending. This additive API is
 for fahlman/Chunksee#361 so the app can reuse decoded neighbor biomes without retaining whole
 chunks or decoding them twice. No stored facts or RegionFacts interpretation change.
 
@@ -42,7 +42,7 @@ range as numbers, within StrictJsonParser's 1,024-character token limit. Terrain
 assets revision 3 record these handwritten changes; light, region facts and block counts inherit
 terrain revision 4.
 
-The unreleased #128 `Chunk.keysNotNeededForBiomes` profile extends the terrain skip set with
+The #128 `Chunk.keysNotNeededForBiomes` profile extends the terrain skip set with
 `block_states` and `Heightmaps`. Neighbor-only readers pass it to RegionFile, construct the
 existing Chunk and retain its biomeSnapshot; no second decoder or cache is introduced.
 Cell/per-block lookup and missing-data rules stay shared. As an explicit partial read, it does
@@ -72,7 +72,7 @@ it changes no public signature or RegionFacts value. POI, map banners and paired
 reader; only map banners retain their existing legacy coordinate-compound fallback. Chunk,
 containers, signs and spawners share modern block-entity list/position readers. This adds no
 legacy terrain support. These public APIs are available starting in v0.30.0.
-The unreleased #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
+The #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
 `Dimension.dataDirectory`, which have no production callers inside Kit. Kit's two fixture
 callers retain their numeric values in test support/tests. The app still uses `SaveVersion`
 at 35 sites in 18 test files at its frozen #586 head. App main also uses
@@ -146,7 +146,7 @@ StructureStart and Chunk APIs remain intact. Biome and structure-piece selection
 RegionScanOptions inputs, with nil/all distinct from empty, and both enter persisted identities.
 The unused unreadable-format counters and dimension-wide structures/creatures arrays are removed
 explicitly; their per-region contributions remain. These are breaking public changes in the
-unreleased revision-36 cache work (#359), requiring a minor release and app adoption.
+revision-36 cache work (#359).
 Block counts and their requested IDs are removed from RegionScanOptions, TerrainChunkFacts
 and the core index; the independent RegionBlockCounts path owns them. No task scheduling is introduced here.
 The revision in `RegionFacts.interpretationVersion` must increase whenever a fact reader changes
@@ -212,7 +212,7 @@ consumers also key all three file fingerprints and their own transform version. 
 conformances remain source-compatible until separately migrated. The new API is available in
 v0.30.0; Chunksee's pin and app adoption are separate work.
 
-The unreleased #316 chunk-field correction uses the following declared readers in
+The #316 chunk-field correction uses the following declared readers in
 `SerializableChunkData.parse`. Its `CompoundTag` numeric getters accept all six numeric tags;
 they do not use the `Codec`/`NbtOps` boxed-number conversions. `NBTNumber` owns both families.
 
@@ -242,7 +242,7 @@ inhabited-time interpretation. Light inherits the changed terrain identity witho
 revision bump. Generated facts and the asset contract do not change. Required build/tests,
 paired copied-world timing and independent review remain the publication gates for this slice.
 
-The unreleased #316 player-progress correction declares five directly assigned saved fields:
+The #316 player-progress correction declares five directly assigned saved fields:
 
 | Saved field | Game reader | Saved-data result |
 |---|---|---|
@@ -260,7 +260,7 @@ unclamped saved values and unchanged raw bytes. Health projection,
 mode, position and DataVersion remain separate field audit work. These five player metadata
 values are not part of RegionFacts, terrain, light or asset archives; no cache contract changes.
 
-The unreleased #316 selected-slot correction follows `Player.readAdditionalSaveData`:
+The #316 selected-slot correction follows `Player.readAdditionalSaveData`:
 `SelectedItemSlot` uses `ValueInput.getIntOr`, then `Inventory.setSelectedSlot` accepts only
 the hotbar range. `PlayerInfo.selectedSlot` owns the shared primitive-int conversion and range
 validation, reusing `PlayerInventorySection.hotbar`; `mainHandItem` consumes that validated

@@ -180,6 +180,9 @@ Ryan approved this process on 2026-10-09.
 - Before tagging, run the required checks (`swift build` and `swift test`) on the exact commit
   being tagged, even after documentation-only merges. See "Required checks" above.
 - Record the tag, its commit and the checks in the release's issue.
+- The README and the notes in `Docs/` describe the code beside them. Don't mark anything there as
+  unreleased, because nobody updates the mark when a tag is made. The tags, pull requests and issues
+  say what was released when.
 - Release order: tag ChunkseeKit first, then bump the Chunksee app's pin.
 - The first release is `v0.1.0`, made after fahlman/ChunkseeKit#2 merges.
 - **What can publish:** only pushing a version tag, because Swift packages are fetched by tag. No
