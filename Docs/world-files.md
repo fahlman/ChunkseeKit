@@ -381,3 +381,9 @@ private DateFormatter is fully configured once and never mutated by readers. App
 modern DateFormatter as thread safe on 64-bit macOS, covering this Mac-only macOS 27 target:
 https://developer.apple.com/documentation/foundation/dateformatter. No custom unchecked-concurrency
 annotation or additional lock is used.
+
+RegionFacts interpretation 38 adds End portal frames, End portal blocks and End gateways
+(fahlman/Chunksee#32). Frames and portal blocks come from the saved palettes, gateways from their block
+entities, and nothing is computed from the game's placement formulas. A scan unpacks block positions only
+in chunks read after a portal block's name appears in the region's palettes. Clients group frames into
+portals, because one can cross a region's edge. EnderDragonFight.exitPortal is the location the game saved.

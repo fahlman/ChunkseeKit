@@ -38,6 +38,7 @@ import Testing
         #expect(try world.enderDragonFight() == EnderDragonFight(dragonKilled: true, previouslyKilled: true, remainingGateways: 19,
                                                                  needsStateScanning: false))
         #expect(try world.enderDragonFight()?.isDefeated == true)
+        #expect(try world.enderDragonFight()?.exitPortal == nil)
     }
 
     @Test func olderLevelDatFields() throws {
@@ -74,6 +75,7 @@ import Testing
                                      to: dir.appendingPathComponent("level.dat"))
         try Fixtures.writeGzippedNBT(.compound(["DataVersion": .int(4772), "data": .compound([
             "dragon_killed": .byte(1), "previously_killed": .byte(1), "needs_state_scanning": .byte(1),
+            "exit_portal_location": .intArray([0, 63, 0]),
             "gateways": .list((0..<20).map { NBT.int(Int32($0)) }),
         ])]), to: dir.appendingPathComponent("dimensions/minecraft/the_end/data/minecraft/ender_dragon_fight.dat"))
         for folder in ["overworld", "the_end"] {
@@ -82,6 +84,7 @@ import Testing
         }
         let fight = try #require(try World(contentsOf: dir).enderDragonFight())
         #expect(fight.needsStateScanning && fight.previouslyKilled && !fight.isDefeated && fight.remainingGateways == 20)
+        #expect(fight.exitPortal == BlockPosition(blockX: 0, blockY: 63, blockZ: 0))
     }
 
     /// A world from before the game saved the check: its kill stays unconfirmed until the game
@@ -91,10 +94,12 @@ import Testing
         defer { try? FileManager.default.removeItem(at: dir) }
         try Fixtures.writeGzippedNBT(.compound(["Data": .compound([
             "LevelName": .string("Old"),
-            "DragonFight": .compound(["DragonKilled": .byte(1), "PreviouslyKilled": .byte(1), "Gateways": .list((0..<19).map { NBT.int(Int32($0)) })]),
+            "DragonFight": .compound(["DragonKilled": .byte(1), "PreviouslyKilled": .byte(1), "Gateways": .list((0..<19).map { NBT.int(Int32($0)) }),
+                                      "ExitPortalLocation": .compound(["X": .int(0), "Y": .int(58), "Z": .int(0)])]),
         ])]), to: dir.appendingPathComponent("level.dat"))
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("region"), withIntermediateDirectories: true)
         let fight = try #require(try World(contentsOf: dir).enderDragonFight())
         #expect(fight.needsStateScanning && fight.previouslyKilled && !fight.isDefeated && fight.remainingGateways == 19)
+        #expect(fight.exitPortal == BlockPosition(blockX: 0, blockY: 58, blockZ: 0))
     }
 }

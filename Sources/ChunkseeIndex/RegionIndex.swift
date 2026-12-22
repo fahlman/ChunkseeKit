@@ -8,6 +8,9 @@ public struct RegionIndex: Sendable {
     public let containers: [ItemContainer]
     public let signs: [Sign]
     public let spawners: [Spawner]
+    public let endPortalFrames: [EndPortalFrame]
+    public let endPortalBlocks: [BlockPosition]
+    public let endGateways: [EndGateway]
     public let structures: [StructureFacts]
     public let creatures: [CreatureEntry]
     public let pointsOfInterest: [PointOfInterest]
@@ -22,6 +25,7 @@ public struct RegionIndex: Sendable {
     public init(_ facts: RegionFacts, caveBiomeIDs: Set<String>) {
         dimension = facts.dimension; region = facts.region
         containers = facts.containers; signs = facts.signs; spawners = facts.spawners
+        endPortalFrames = facts.endPortalFrames; endPortalBlocks = facts.endPortalBlocks; endGateways = facts.endGateways
         structures = facts.structures; creatures = facts.creatures.compactMap(CreatureEntry.init)
         pointsOfInterest = facts.pointsOfInterest
         self.caveBiomeIDs = caveBiomeIDs

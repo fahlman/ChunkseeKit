@@ -48,6 +48,8 @@ public struct EnderDragonFight: Sendable, Equatable {
     /// may have killed the dragon and still be waiting for this check. A missing value means true,
     /// as the game reads it.
     public var needsStateScanning: Bool
+    /// The middle of the End's exit portal, once the game has found or built it.
+    public var exitPortal: BlockPosition?
 
     /// Whether the game has confirmed a kill. False while `needsStateScanning` is true means the
     /// fight's outcome is unknown, not that the dragon is alive.
@@ -169,11 +171,13 @@ extension World {
         if let data {
             return EnderDragonFight(dragonKilled: data["dragon_killed"]?.bool ?? false, previouslyKilled: data["previously_killed"]?.bool ?? false,
                                     remainingGateways: data["gateways"]?.list?.count ?? 0,
-                                    needsStateScanning: data["needs_state_scanning"]?.bool ?? true)
+                                    needsStateScanning: data["needs_state_scanning"]?.bool ?? true,
+                                    exitPortal: data["exit_portal_location"]?.blockPosition)
         }
         guard let fight = level.nbt["DragonFight"] ?? level.nbt["DimensionData"]?["1"]?["DragonFight"] else { return nil }
         return EnderDragonFight(dragonKilled: fight["DragonKilled"]?.bool ?? false, previouslyKilled: fight["PreviouslyKilled"]?.bool ?? false,
                                 remainingGateways: fight["Gateways"]?.list?.count ?? 0,
-                                needsStateScanning: fight["NeedsStateScanning"]?.bool ?? true)
+                                needsStateScanning: fight["NeedsStateScanning"]?.bool ?? true,
+                                exitPortal: fight["ExitPortalLocation"].flatMap { $0.blockPosition ?? $0.olderBlockPosition })
     }
 }
