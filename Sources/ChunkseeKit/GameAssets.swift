@@ -12,6 +12,7 @@ public struct GameAssets: Sendable {
 
     public let version: Version
     let resources: ZipResources
+    let folders: GameFolderNames
 
     /// Metadata captured from the opened file, or nil for immutable Data-backed resources.
     /// Compare with SourceIdentity(contentsOf:) before reusing a reader for a current path.
@@ -68,8 +69,9 @@ public struct GameAssets: Sendable {
     private init?(resources: ZipResources) {
         guard let metadata = resources.read("version.json"),
               let version = try? Version(json: AssetJSON.object(AssetJSON.value(from: metadata, limitsNumbers: false))),
-              !version.id.isEmpty else { return nil }
+              !version.id.isEmpty, let paths = resources.paths(under: "data/") else { return nil }
         self.resources = resources
+        folders = GameFolderNames(paths: paths)
         self.version = version
     }
 

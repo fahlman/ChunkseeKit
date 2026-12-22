@@ -47,7 +47,7 @@ Malformed key collisions keep the complete original progress map instead of losi
 throwing as the game's advancement fixer can. Furnace recipe-use layouts, other statistics
 formats/units and scoreboard criteria remain separate #255/#222 work. This player-only slice
 does not change regional facts or their interpretation version.
-This additive API is unreleased for #255; remaining identifier/field changes and numeric flattening
+This additive API is part of #255; remaining identifier/field changes and numeric flattening
 remain separate work on that issue. Pre-namespace
 entity IDs stay with their required earlier type splits in the older-entity-format slice.
 
@@ -102,7 +102,7 @@ The official Language, ClientLanguage, DeprecatedTranslationsInfo and IndexedAss
 classes establish JSON primitives, numeric-placeholder normalization, merge order, key migrations
 and the launcher object layout. Invalid entries leave other readable translations intact.
 Resource-pack layering, argument substitution and text layout are client work. The additive API
-is unreleased for #225/fahlman/Chunksee#438; no public API removal or RegionFacts version change.
+is for #225/fahlman/Chunksee#438; no public API removal or RegionFacts version change.
 
 `GameAssets.languageCodes(minecraftDirectory:)` exposes sorted, deduplicated codes from the
 same language-file owner for #300/fahlman/Chunksee#465. It reads bounded jar resources and the

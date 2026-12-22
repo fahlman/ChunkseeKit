@@ -14,54 +14,73 @@ extension World {
         let vanilla = assets.map { WorldResourcePack.zip($0.resources) } ?? .unavailable
         return WorldResourceStack(
             packs: try WorldResourcePack.load(enabled: level.enabledDataPacks, in: url, vanilla: vanilla),
-            game: assets?.resources)
+            folders: assets?.folders ?? .current)
     }
 }
 
-/// Enabled packs, highest priority first, together with the game that loads them. The game picks
-/// the folder names for every pack, even a pack that also holds files under another game's names.
+/// Enabled packs, highest priority first, together with the folder names of the game that loads them.
 struct WorldResourceStack {
-    static let empty = Self(packs: [], game: nil)
-    static let unavailable = Self(packs: [.unavailable], game: nil)
+    static let empty = Self(packs: [], folders: .current)
+    static let unavailable = Self(packs: [.unavailable], folders: .current)
 
     let packs: [WorldResourcePack]
-    private let game: ZipResources?
+    let folders: GameFolderNames
 
     /// A jar read by itself is both the only pack and the game.
-    init(game: GameAssets) { self.init(packs: [.zip(game.resources)], game: game.resources) }
+    init(game: GameAssets) { self.init(packs: [.zip(game.resources)], folders: game.folders) }
 
-    fileprivate init(packs: [WorldResourcePack], game: ZipResources?) {
-        self.packs = packs; self.game = game
+    fileprivate init(packs: [WorldResourcePack], folders: GameFolderNames) {
+        self.packs = packs; self.folders = folders
+    }
+}
+
+/// The names one game uses for data folders that were later renamed. The game picks them for every
+/// pack, even a pack that also holds files under another game's names. They are read once, from the
+/// jar's list of files when it is opened, so a jar that changes afterward isn't taken for a current game.
+struct GameFolderNames: Sendable {
+    /// Without a jar nothing shows that an older game is loading the packs, and a current game
+    /// ignores the older folders.
+    static let current = Self(paths: [])
+
+    /// Current directory to this game's own name for it, only where they differ.
+    private let olderNames: [String: String]
+
+    /// Files, not a version number, show which names a game uses. It renamed the folders in one table
+    /// together, so any of them speaks for one the jar has no files in. Only a file that the registry
+    /// listing accepts is evidence; its contents aren't read.
+    init(paths: [String]) {
+        var folders = Set<String>()
+        for path in paths {
+            // data/<namespace>/<folder>/… or data/<namespace>/tags/<folder>/…
+            let parts = path.split(separator: "/", maxSplits: 4)
+            guard parts.count > 3 else { continue }
+            let folder = parts[2] == "tags" ? "tags/" + parts[3] : String(parts[2])
+            if !folders.contains(folder), WorldResourcePack.identifier(for: path, in: folder) != nil {
+                folders.insert(folder)
+            }
+        }
+        olderNames = [Self.tagFolders, Self.advancementFolder].reduce(into: [:]) { result, renamed in
+            guard folders.isDisjoint(with: renamed.keys), !folders.isDisjoint(with: renamed.values) else { return }
+            result.merge(renamed) { _, older in older }
+        }
     }
 
     /// The folder holding a registry's tags: its ID's path, except where the game uses an older name.
     func tagDirectory(for registry: String) -> String {
-        directory("tags/" + registry, olderNames: Self.olderTagFolders)
+        directory("tags/" + registry)
     }
 
-    var advancementDirectory: String {
-        directory("advancement", olderNames: ["advancement": "advancements"])
-    }
+    var advancementDirectory: String { directory("advancement") }
 
-    /// Files, not a version number, show which names a game uses. It renamed the folders in one table
-    /// together, so any of them speaks for one the jar has no files in. Without a jar nothing shows
-    /// that an older game is loading the packs, and a current game ignores the older folders.
-    private func directory(_ current: String, olderNames: [String: String]) -> String {
-        guard let older = olderNames[current], let paths = game?.paths(under: "data/") else { return current }
-        let folders = Set(paths.compactMap { path -> String? in
-            // data/<namespace>/<folder>/… or data/<namespace>/tags/<folder>/…
-            let parts = path.split(separator: "/", maxSplits: 4)
-            guard parts.count > 3 else { return nil }
-            return parts[2] == "tags" ? "tags/" + parts[3] : String(parts[2])
-        })
-        return folders.isDisjoint(with: olderNames.keys) && !folders.isDisjoint(with: olderNames.values) ? older : current
-    }
+    private func directory(_ current: String) -> String { olderNames[current] ?? current }
 
     /// Every exception in 1.18.2's TagManager to a registry's path naming its tag folder.
-    private static let olderTagFolders = [
+    private static let tagFolders = [
         "tags/block": "tags/blocks", "tags/entity_type": "tags/entity_types", "tags/fluid": "tags/fluids",
         "tags/game_event": "tags/game_events", "tags/item": "tags/items",
     ]
+
+    private static let advancementFolder = ["advancement": "advancements"]
 }
 
 /// One enabled data-pack order and safe-path policy for dimension, biome and lighting resources.
@@ -129,7 +148,7 @@ enum WorldResourcePack {
         private let identifiers: Set<String>
 
         init(tagsFor registry: String, in stack: WorldResourceStack) throws {
-            try self.init(directory: stack.tagDirectory(for: registry), in: stack)
+            try self.init(directory: stack.folders.tagDirectory(for: registry), in: stack)
         }
 
         init(directory: String, in stack: WorldResourceStack) throws {
@@ -247,7 +266,7 @@ enum WorldResourcePack {
         }
     }
 
-    private static func identifier(for path: String, in directory: String) -> String? {
+    fileprivate static func identifier(for path: String, in directory: String) -> String? {
         guard validPath(path), path.hasSuffix(".json") else { return nil }
         let parts = path.split(separator: "/"), category = directory.split(separator: "/")
         guard parts.count > category.count + 2, parts[0] == "data",
