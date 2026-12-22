@@ -361,9 +361,9 @@ current-over-legacy precedence. Those source methods were checked in the officia
 no new type list is added. Dropped-item/player container exclusions remain unchanged. Numeric
 legacy statistic keys retain their raw counts without invented IDs or units. Chunk decoding uses
 the saved structure rather than the version label; named Level.Sections now uses the shared
-legacy layout adapter, while numeric block storage remains unsupported. Chunk
-and TerrainChunkFacts dataVersion are optional, an intentional breaking API requiring a minor
-release. The CLI prints missing versions as unknown. Saved item-model branches remain on #229.
+legacy layout adapter, while numeric block storage remains unsupported. Chunk.dataVersion is
+optional, so a missing version stays nil, and TerrainChunkFacts leaves the version out (#359). The
+CLI prints missing versions as unknown. Saved item-model branches remain on #229.
 
 The #235 reader retains variant strings, saved collar dyes and equipment without an
 owner or type inventory. Numeric appearances use the generated schemas in GeneratedMobAppearance;

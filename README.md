@@ -2084,10 +2084,9 @@ For example:
 
 Chunks upgraded from pre-1.18 worlds can keep a leftover `Level: {Structures}` compound. These chunks are parsed normally.
 
-Modern chunk structure is readable even when `DataVersion` is absent or unfamiliar. The
-`Chunk.dataVersion` and `TerrainChunkFacts.dataVersion` properties are now optional, preserving
-missing metadata instead of inventing a version. This is an intentional breaking API change;
-clients must handle nil, and the next Kit release must be a minor version.
+Modern chunk structure is readable even when `DataVersion` is absent or unfamiliar.
+`Chunk.dataVersion` is optional: a chunk saved without a version reports nil instead of an invented
+one, so clients must handle nil. The compact `TerrainChunkFacts` leaves the version out.
 
 The older named-palette adapter reads the original saved build range, using Minecraft's
 `ChunkBiomeFix`, `BitStorageAlignFix`, `ChunkHeightAndBiomeFix` and `ChunkRenamesFix` formats.
