@@ -62,11 +62,14 @@ from one grouping pass. Nonpositive limits return only the total; nearestDeposit
 existing empty-list behavior. Totals describe currently retained counts, including last-good
 values after a failed refresh, not an estimate for unsearched regions.
 Both query methods are synchronous throwing operations, following Kit's reader convention.
-They check task cancellation between chunks and throughout ranking. Cancellation never returns a
-partial total or nearest list. One query resolves each saved ID to its requested groups once, and
-holds at most twice the limit in rows while it ranks. NotableBlock.DepositGrouping is the one
-combining rule, shared with Deposit.grouped. Grouped results are not kept between queries, so
-changed counts, tags or packs have nothing extra to invalidate.
+They check task cancellation between chunks, throughout ranking and for every row copied into the
+result. Cancellation never returns a partial total or nearest list. One query resolves each saved ID
+to its requested groups once and finds a group's row in the current chunk by its rank. The ranking
+buffer holds at most twice a positive limit; a nonpositive limit skips ranking but still groups every
+chunk for the total. Beside that buffer, a query holds the current chunk's groups, one slot per
+catalog group and one entry per distinct saved ID. NotableBlock.DepositGrouping is the one combining
+rule, shared with Deposit.grouped. Grouped results are not kept between queries, so changed counts,
+tags or packs have nothing extra to invalidate.
 Callers must use `try`; the previously nonthrowing signatures are removed. A single internal
 implementation accepts a check only to support deterministic cancellation tests. No raw counts,
 saved-fact interpretation or cache archive changes. Task scheduling and cancellation stay with

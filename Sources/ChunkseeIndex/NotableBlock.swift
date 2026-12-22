@@ -109,22 +109,27 @@ public enum NotableBlock: Sendable, Hashable {
         private let catalog: Catalog
         private let requested: Set<NotableBlock>?
         private var ranksByID: [String: [Int]] = [:]
+        /// By rank, where the current chunk's row for a group is. A tag may name thousands of blocks,
+        /// so finding a row can't depend on how many the chunk already has.
+        private var slots: [Int?]
         /// The groups in the last combined chunk, in no particular order.
         private(set) var rows: [(rank: Int, deposit: Deposit)] = []
 
         /// A nil request keeps every group in the catalog.
         init(catalog: Catalog, requested: Set<NotableBlock>?) {
             self.catalog = catalog; self.requested = requested
+            slots = Array(repeating: nil, count: catalog.groups.count)
         }
 
         mutating func combine(_ values: [ChunkseeKit.BlockDeposit]) {
+            for row in rows { slots[row.rank] = nil }
             rows.removeAll(keepingCapacity: true)
             for value in values {
                 for rank in ranks(for: value.id) {
-                    // One chunk holds few groups, so a short scan finds a repeat without hashing identities.
-                    if let index = rows.firstIndex(where: { $0.rank == rank }) {
-                        rows[index].deposit.add(value)
+                    if let slot = slots[rank] {
+                        rows[slot].deposit.add(value)
                     } else {
+                        slots[rank] = rows.count
                         rows.append((rank, Deposit(block: catalog.groups[rank], count: value.count,
                                                    minY: value.minY, maxY: value.maxY)))
                     }

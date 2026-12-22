@@ -64,28 +64,85 @@ import Testing
         for (x, z) in [(0.0, 0.0), (250.0, -90.5)] {
             let origin = try #require(BlockSearchOrigin(x: x, z: z))
             for groups in [Set(catalog.groups), [.diamond, .tag("minecraft:mixed_ores")], [.block("minecraft:lapis_ore")]] {
-                var complete: [(distance: Double, row: BlockCountIndex.ChunkDeposit)] = []
-                for (chunk, values) in chunks {
-                    let distance = hypot(Double(chunk.x) * 16 + 8 - x, Double(chunk.z) * 16 + 8 - z)
-                    for group in groups {
-                        let members = values.filter { catalog.ids(for: group)?.contains($0.id) == true }
-                        guard let minY = members.map(\.minY).min(), let maxY = members.map(\.maxY).max() else { continue }
-                        complete.append((distance, .init(chunk: chunk, deposit: .init(
-                            block: group, count: members.map(\.count).reduce(0, +), minY: minY, maxY: maxY))))
-                    }
-                }
-                complete.sort {
-                    if $0.distance != $1.distance { return $0.distance < $1.distance }
-                    return ($0.row.chunk.x, $0.row.chunk.z, $0.row.deposit.block.id)
-                        < ($1.row.chunk.x, $1.row.chunk.z, $1.row.deposit.block.id)
-                }
+                let complete = completeRanking(of: chunks, in: groups, using: catalog, from: origin)
                 for limit in [1, 7, 200, complete.count, .max] {
                     let matches = try index.matchingDeposits(matching: groups, using: catalog, from: origin, limit: limit)
                     #expect(matches.totalCount == complete.count)
-                    #expect(matches.nearest == complete.prefix(limit).map(\.row))
+                    #expect(matches.nearest == Array(complete.prefix(limit)))
                 }
             }
         }
+    }
+
+    /// A pack's tag can name thousands of blocks, and one block can be in several tags.
+    @Test func aBroadCatalogLeavesNothingBehindForTheNextChunk() throws {
+        let names = (0..<300).map { "ore_\($0)" }, steps = 2...9
+        let entries: [String] = names + steps.map { "#every_\($0)" }
+        var tags = [try NotableBlockFixtures.tag("ores", entries)]
+        for step in steps {
+            let members: [String] = stride(from: 0, to: names.count, by: step).map { names[$0] }
+            tags.append(try NotableBlockFixtures.tag("every_\(step)", members))
+        }
+        let jar = try NotableBlockFixtures.assets(tags)
+        let catalog = NotableBlock.Catalog(tags: ["minecraft:ores": try #require(try jar.tag("minecraft:ores", in: "block"))])
+        func deposits(_ indices: some Sequence<Int>, count: Int) -> [ChunkseeKit.BlockDeposit] {
+            indices.map { .init(id: "minecraft:ore_\($0)", count: count + $0, minY: -$0, maxY: count) }
+        }
+        let broad = deposits(names.indices, count: 1), sparse = deposits([0, 6, 299], count: 1000)
+
+        var grouping = NotableBlock.DepositGrouping(catalog: catalog, requested: nil)
+        let order: [[ChunkseeKit.BlockDeposit]] = [broad, sparse, [], Array(sparse.reversed()), Array(broad.reversed()), sparse]
+        for values in order {
+            grouping.combine(values)
+            let rows = grouping.rows.sorted { $0.rank < $1.rank }
+            #expect(rows.map(\.deposit) == expectedDeposits(of: values, in: catalog.groups, using: catalog))
+            #expect(rows.allSatisfy { catalog.groups[$0.rank] == $0.deposit.block })
+            #expect(NotableBlock.Deposit.grouped(values, using: catalog) == rows.map(\.deposit))
+        }
+
+        let chunks = Dictionary(uniqueKeysWithValues: (0..<12).map {
+            (ChunkPosition(x: $0, z: 0), $0.isMultiple(of: 3) ? broad : sparse)
+        })
+        let counts = RegionBlockCounts(dimension: "example:world", region: .init(x: 0, z: 0),
+                                       blockIDs: catalog.blockIDs, chunks: chunks)
+        let index = BlockCountIndex(dimension: "example:world").updating(available: [counts.region], replacements: [counts])
+        let origin = try #require(BlockSearchOrigin(x: 96, z: 8))
+        for groups in [Set(catalog.groups), [.block("minecraft:ore_6"), .tag("minecraft:every_3")]] {
+            let complete = completeRanking(of: chunks, in: groups, using: catalog, from: origin)
+            for limit in [0, 50, .max] {
+                let matches = try index.matchingDeposits(matching: groups, using: catalog, from: origin, limit: limit)
+                #expect(matches.totalCount == complete.count)
+                #expect(matches.nearest == Array(complete.prefix(limit)))
+            }
+        }
+    }
+
+    /// One chunk's groups from the catalog's membership alone, in identity order.
+    private func expectedDeposits(of values: [ChunkseeKit.BlockDeposit], in groups: some Collection<NotableBlock>,
+                                  using catalog: NotableBlock.Catalog) -> [NotableBlock.Deposit] {
+        groups.sorted { $0.id < $1.id }.compactMap { group in
+            let members = values.filter { catalog.ids(for: group)?.contains($0.id) == true }
+            guard let minY = members.map(\.minY).min(), let maxY = members.map(\.maxY).max() else { return nil }
+            return .init(block: group, count: members.map(\.count).reduce(0, +), minY: minY, maxY: maxY)
+        }
+    }
+
+    /// Every matching row in the documented order, from a plain sort.
+    private func completeRanking(of chunks: [ChunkPosition: [ChunkseeKit.BlockDeposit]], in groups: Set<NotableBlock>,
+                                 using catalog: NotableBlock.Catalog, from origin: BlockSearchOrigin) -> [BlockCountIndex.ChunkDeposit] {
+        var complete: [(distance: Double, row: BlockCountIndex.ChunkDeposit)] = []
+        for (chunk, values) in chunks {
+            let distance = hypot(Double(chunk.x) * 16 + 8 - origin.x, Double(chunk.z) * 16 + 8 - origin.z)
+            for deposit in expectedDeposits(of: values, in: groups, using: catalog) {
+                complete.append((distance, .init(chunk: chunk, deposit: deposit)))
+            }
+        }
+        complete.sort {
+            if $0.distance != $1.distance { return $0.distance < $1.distance }
+            return ($0.row.chunk.x, $0.row.chunk.z, $0.row.deposit.block.id)
+                < ($1.row.chunk.x, $1.row.chunk.z, $1.row.deposit.block.id)
+        }
+        return complete.map(\.row)
     }
 
     @Test func tiesAndLimitedMembershipSurviveArchiveOrderAndPartialReplacement() throws {
@@ -206,6 +263,39 @@ import Testing
                     let checkpoint = checks
                     checks += 1
                     if checkpoint == stop { throw failure }
+                }
+            }
+            #expect(checks == stop + 1)
+        }
+    }
+
+    @Test func cancellationIsCheckedForEveryCopiedRow() throws {
+        struct Stopped: Error, Equatable { let checkpoint: Int }
+        let fixture = try CountsFixture()
+        defer { fixture.remove() }
+        let catalog = try NotableBlockFixtures.catalog()
+        let facts = try fixture.write((0..<64).map { .init(x: $0, z: 0) }, includeEmerald: true, ids: catalog.blockIDs)
+        let index = BlockCountIndex(dimension: fixture.dimension.id)
+            .updating(available: Set(facts.map(\.region)), replacements: facts)
+        let origin = try #require(BlockSearchOrigin(x: 8, z: 8)), groups: Set<NotableBlock> = [.diamond, .emerald]
+        func checkCount(limit: Int) -> Int {
+            var checks = 0
+            let matches = index.matchingDeposits(matching: groups, using: catalog, from: origin, limit: limit,
+                                                 checkingCancellation: { checks += 1 })
+            #expect(matches.totalCount == 128 && matches.nearest.count == min(limit, 128))
+            return checks
+        }
+        // Each of these limits sorts the same 128 rows once, so only the copying differs.
+        let all = checkCount(limit: .max)
+        #expect(checkCount(limit: 128) == all)
+        #expect(all - checkCount(limit: 100) == 28)
+        // Stopping at the first, a middle or the last copied row returns no list.
+        for stop in [all - 128, all - 64, all - 1] {
+            var checks = 0
+            #expect(throws: Stopped(checkpoint: stop)) {
+                try index.matchingDeposits(matching: groups, using: catalog, from: origin, limit: .max) {
+                    defer { checks += 1 }
+                    if checks == stop { throw Stopped(checkpoint: stop) }
                 }
             }
             #expect(checks == stop + 1)

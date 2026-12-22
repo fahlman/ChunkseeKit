@@ -177,7 +177,11 @@ public struct BlockCountIndex: Sendable {
 
         mutating func ranked(checkingCancellation checkCancellation: () throws -> Void) rethrows -> [ChunkDeposit] {
             try keepNearest(checkingCancellation: checkCancellation)
-            return rows.map(\.value)
+            // A large limit can keep every match, so copying them must stop on cancellation too.
+            return try rows.map {
+                try checkCancellation()
+                return $0.value
+            }
         }
 
         private mutating func keepNearest(checkingCancellation checkCancellation: () throws -> Void) rethrows {
