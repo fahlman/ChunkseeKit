@@ -363,7 +363,7 @@ legacy statistic keys retain their raw counts without invented IDs or units. Chu
 the saved structure rather than the version label; named Level.Sections now uses the shared
 legacy layout adapter, while numeric block storage remains unsupported. Chunk.dataVersion is
 optional, so a missing version stays nil, and TerrainChunkFacts leaves the version out (#359). The
-CLI prints missing versions as unknown. Saved item-model branches remain on #229.
+CLI prints `?` for a chunk without one. Saved item-model branches remain on #229.
 
 The #235 reader retains variant strings, saved collar dyes and equipment without an
 owner or type inventory. Numeric appearances use the generated schemas in GeneratedMobAppearance;
