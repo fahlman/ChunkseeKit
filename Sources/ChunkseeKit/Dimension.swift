@@ -68,9 +68,14 @@ public struct Dimension: Sendable {
 
     /// The region file at region coordinates in a folder, if it exists.
     public func region(_ folder: Folder = .terrain, x: Int, z: Int) throws -> RegionFile? {
+        try region(folder, x: x, z: z, reading: .wholeFile)
+    }
+
+    /// The same region, copying only as much as `reading` says. `.neededChunks` suits a few chunks.
+    public func region(_ folder: Folder = .terrain, x: Int, z: Int, reading: RegionFile.Reading) throws -> RegionFile? {
         let url = regionURL(folder, x: x, z: z)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try RegionFile(contentsOf: url)
+        return try RegionFile(contentsOf: url, reading: reading)
     }
 
     /// Visits one decoded chunk at a time, with region-local X/Z and raw NBT. Entries named in
@@ -99,9 +104,7 @@ public struct Dimension: Sendable {
     public func chunk(x: Int, z: Int) throws -> Chunk? { try chunk(at: ChunkPosition(x: x, z: z)) }
 
     public func chunk(at position: ChunkPosition) throws -> Chunk? {
-        guard let region = try region(x: position.region.x, z: position.region.z),
-              let nbt = try region.chunkNBT(localX: position.localX, localZ: position.localZ) else { return nil }
-        return try Chunk(nbt: nbt)
+        try rawChunk(.terrain, at: position).map(Chunk.init(nbt:))
     }
 
     /// The block at absolute world coordinates. Loads the chunk each call; cache `Chunk`s for bulk reads.
@@ -147,10 +150,12 @@ public struct Dimension: Sendable {
 
     private func rawChunk(_ folder: Folder, at position: ChunkPosition,
                           skipping: Set<String> = []) throws -> NBT? {
-        let url = regionURL(folder, at: position.region)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try RegionFile.chunkNBT(contentsOf: url, localX: position.localX,
-                                       localZ: position.localZ, skipping: skipping)
+        func read() throws -> NBT? {
+            try region(folder, x: position.region.x, z: position.region.z, reading: .neededChunks)?
+                .chunkNBT(localX: position.localX, localZ: position.localZ, skipping: skipping)
+        }
+        // The game may save between the header and the chunk. The second try reads the saved file.
+        do { return try read() } catch RegionError.changedSinceOpened { return try read() }
     }
 }
 
