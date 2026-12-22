@@ -1380,7 +1380,8 @@ let names = UserCache.names(under: minecraft)
 let assets = try GameAssets(contentsOf: gameJarURL)
 let overworldBiomes = try world.possibleBiomes(in: "minecraft:overworld", assets: assets)
 
-// Every saved world in every installation's game folder (backups aren't included).
+// Every saved world in every installation's game folder (backup folders aren't included). A missing or
+// damaged level.dat or player file is read from the game's own previous save of it, as the game does.
 let worlds = World.saved(under: minecraft).compactMap { try? World(contentsOf: $0) }
 
 let enchantments = try world.enchantmentDefinitions(assets: assets)

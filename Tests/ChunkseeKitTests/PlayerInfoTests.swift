@@ -62,7 +62,7 @@ import Testing
             try Fixtures.writeGzippedNBT(.compound(["Dimension": .string("minecraft:overworld"), "Pos": pos(x, 64, 0)]),
                                          to: dir.appendingPathComponent("players/data/\(u.uuidString.lowercased()).dat"))
         }
-        // Not a player file; must be ignored.
+        // The game's previous save of a file that can be read; must be ignored.
         try Fixtures.write(Array("x".utf8), to: dir.appendingPathComponent("players/data/\(other.uuidString.lowercased()).dat_old"))
 
         let players = try World(contentsOf: dir).players()
