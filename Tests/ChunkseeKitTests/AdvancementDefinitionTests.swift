@@ -169,9 +169,10 @@ import ChunkseeKitTestSupport
         let diamondTitle = TextComponent.Content.translated(
             key: "advancements.story.mine_diamond.title", fallback: nil, arguments: [])
         for (folder, title) in [("advancement", "Current"), ("advancements", "Older")] {
-            // A file that can't be an advancement doesn't show the other name.
-            let stray = TestZIP.Entry(path: "data/minecraft/\(folder == "advancement" ? "advancements" : "advancement")/README.txt", text: "")
-            let jar = try assets([entry("minecraft:story/mine_diamond", diamond, folder: folder), stray])
+            // Neither an empty folder nor a file that can't be an advancement shows the other name.
+            let other = "data/minecraft/\(folder == "advancement" ? "advancements" : "advancement")/"
+            let strays = ["", "README.txt"].map { TestZIP.Entry(path: other + $0, text: "") }
+            let jar = try assets([entry("minecraft:story/mine_diamond", diamond, folder: folder)] + strays)
             #expect(try jar.advancementDefinitions(for: ["story/mine_diamond"])["minecraft:story/mine_diamond"]?.title == diamondTitle)
             let read = try world.advancementDefinitions(for: ["story/mine_diamond", "test:root"], assets: jar)
             #expect(read["minecraft:story/mine_diamond"]?.title == diamondTitle && read["test:root"]?.title == .literal(title))
@@ -180,6 +181,28 @@ import ChunkseeKitTestSupport
         for jar in [try assets([.init(path: "data/minecraft/tags/blocks/logs.json", text: #"{"values":[]}"#)]), nil] {
             #expect(try world.advancementDefinitions(for: ["test:root"], assets: jar)["test:root"]?.title == .literal("Current"))
         }
+    }
+
+    @Test func aJarThatChangesAfterOpeningKeepsItsAdvancementFolder() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pack = root.appendingPathComponent("datapacks/both")
+        try write(metadata, at: "pack.mcmeta", under: pack)
+        for (folder, title) in [("advancement", "Current"), ("advancements", "Older")] {
+            try write(#"{"display":{"title":"\#(title)"}}"#, at: "data/test/\(folder)/root.json", under: pack)
+        }
+        let file = root.appendingPathComponent("game.jar")
+        try Data(TestZIP.zip([.init(path: "version.json", text: #"{"id":"fixture","world_version":1}"#),
+                              entry("minecraft:story/mine_diamond", diamond, folder: "advancements")])).write(to: file)
+        let jar = try #require(try GameAssets(contentsOf: file))
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data([0]))
+        try handle.close()
+        #expect(!jar.isUnchanged)
+        let read = try world(root, packs: ["vanilla", "file/both"])
+            .advancementDefinitions(for: ["story/mine_diamond", "test:root"], assets: jar)
+        #expect(read["test:root"]?.title == .literal("Older") && read["minecraft:story/mine_diamond"] == nil)
     }
 
     @Test func missingOrDynamicTitlesDoNotDiscardSavedProgress() throws {
