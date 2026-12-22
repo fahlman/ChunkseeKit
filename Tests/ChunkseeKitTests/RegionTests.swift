@@ -55,6 +55,26 @@ import Testing
         }
     }
 
+    @Test func savedFileNamesGiveTheirRegion() throws {
+        for (name, x, z) in [("r.0.0.mca", 0, 0), ("r.-3.12.mca", -3, 12), ("c.0.31.mcc", 0, 0), ("c.32.-1.mcc", 1, -1),
+                             ("c.-32.-33.mcc", -1, -2), ("c.\(Int.min).\(Int.max).mcc", Int.min >> 5, Int.max >> 5)] {
+            #expect(RegionFile.region(ofFileNamed: name) == RegionPosition(x: x, z: z), "\(name)")
+        }
+        for name in ["", "level.dat", "r.0.0.mcc", "c.0.0.mca", "c.0.mcc", "c.0.0.0.mcc", "c.+1.0.mcc", "c.01.0.mcc", "c..0.0.mcc",
+                     "c.9223372036854775808.0.mcc", "tmp1.mcc", "r.x.0.mca"] {
+            #expect(RegionFile.region(ofFileNamed: name) == nil, "\(name)")
+        }
+        // The name a region file looks for is the one that leads back to it.
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("r.-2.3.mca")
+        try Fixtures.write(try Fixtures.region([.init(localX: 31, localZ: 0, nbt: .compound([:]), compression: 0x82)]), to: url)
+        var missing: String?
+        do { _ = try RegionFile(contentsOf: url).chunkNBT(localX: 31, localZ: 0) } catch RegionError.missingExternalChunk(let name) { missing = name }
+        #expect(missing == "c.-33.96.mcc")
+        #expect(missing.flatMap(RegionFile.region(ofFileNamed:)) == RegionPosition(x: -2, z: 3))
+    }
+
     @Test func externalChunksOfFarRegions() throws {
         let dir = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
