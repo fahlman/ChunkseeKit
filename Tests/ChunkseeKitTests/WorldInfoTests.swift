@@ -65,6 +65,18 @@ import Testing
         #expect(!world.level.wasModded && world.level.serverBrands.isEmpty)
     }
 
+    /// 1.21.11 (data version 4671) renamed the rules but didn't yet give them their own file.
+    @Test func gameRulesInLevelDatUnderTheirCurrentNames() throws {
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try Fixtures.writeGzippedNBT(.compound(["Data": .compound([
+            "DataVersion": .int(4671),
+            "game_rules": .compound(["minecraft:keep_inventory": .byte(1), "minecraft:random_tick_speed": .int(3)]),
+        ])]), to: dir.appendingPathComponent("level.dat"))
+        #expect(try World(contentsOf: dir).gameRules()
+            == ["minecraft:keep_inventory": .bool(true), "minecraft:random_tick_speed": .int(3)])
+    }
+
     /// Ryan's Realm's real file: nobody has been to the End, yet both kill flags are set. The game
     /// hasn't checked the End, so they aren't a kill.
     @Test func anUncheckedFightIsNotADefeat() throws {
