@@ -36,7 +36,7 @@ public struct Creature: Sendable, Equatable, Codable {
     /// Saved anger, for mobs such as wolves and bees that keep a grudge; nil for others.
     public var anger: CreatureAnger?
 
-    public init(id: String, x: Double, y: Double, z: Double, customName: String? = nil, owner: UUID? = nil, villager: Villager? = nil, health: Double? = nil, healthInputs: MaximumHealthInputs? = nil, sittingOrder: Bool? = nil, appearance: CreatureAppearance? = nil, collarColor: String? = nil, equipment: [String: ItemStack]? = nil, uuid: UUID? = nil, soundVariant: String? = nil, isBaby: Bool? = nil, anger: CreatureAnger? = nil) {
+    public init(id: String, x: Double, y: Double, z: Double, customName: String? = nil, owner: UUID? = nil, villager: Villager? = nil, health: Double? = nil, healthInputs: MaximumHealthInputs? = nil, sittingOrder: Bool? = nil, appearance: CreatureAppearance? = nil, collarColor: String? = nil, equipment: [String: ItemStack]? = nil, uuid: UUID? = nil) {
         self.id = id
         self.x = x
         self.y = y
@@ -51,9 +51,6 @@ public struct Creature: Sendable, Equatable, Codable {
         self.collarColor = collarColor
         self.equipment = equipment
         self.uuid = uuid
-        self.soundVariant = soundVariant
-        self.isBaby = isBaby
-        self.anger = anger
     }
 
     /// Reads Minecraft's saved mob format, including new and modded type IDs.

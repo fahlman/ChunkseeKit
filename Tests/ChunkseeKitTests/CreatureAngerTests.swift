@@ -8,7 +8,7 @@ import Testing
 @Suite struct CreatureAngerTests {
     private let target = UUID(uuidString: "06D119DA-BC79-410F-8F7B-062CE442A86D")!
 
-    private func read(_ samples: [[String: NBT]]) throws -> [Creature] {
+    private func withSavedMobs<Result>(_ samples: [[String: NBT]], read: (ChunkseeKit.Dimension) throws -> Result) throws -> Result {
         let root = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         let dimension = Dimension(id: "example:world", url: root)
@@ -18,7 +18,11 @@ import Testing
         }
         let chunk = NBT.compound(["DataVersion": .int(5023), "Position": .intArray([0, 0]), "Entities": .list(mobs)])
         try Fixtures.write(try Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]), to: dimension.regionURL(.entities, x: 0, z: 0))
-        let creatures = try dimension.creatures(regionX: 0, regionZ: 0)
+        return try read(dimension)
+    }
+
+    private func read(_ samples: [[String: NBT]]) throws -> [Creature] {
+        let creatures = try withSavedMobs(samples) { try $0.creatures(regionX: 0, regionZ: 0) }
         try #require(creatures.count == samples.count)
         return creatures
     }
@@ -53,6 +57,32 @@ import Testing
             (["IsBaby": .byte(1)], true), (["IsBaby": .byte(0)], false), ([:], nil), (["Age": .string("young")], nil),
         ]
         #expect(try read(samples.map(\.0)).map(\.isBaby) == samples.map(\.1))
+    }
+
+    /// Region facts are what an app keeps between launches.
+    @Test func babyStateAndAngerSurviveAScanAndReopening() throws {
+        let samples: [(fields: [String: NBT], isBaby: Bool, anger: CreatureAnger)] = [
+            (["Age": .int(-1), "anger_end_time": .long(1000), "angry_at": Fixtures.uuidInts(target)], true,
+             CreatureAnger(duration: .until(gameTime: 1000), target: target)),
+            (["IsBaby": .byte(0), "AngerTime": .int(300), "AngryAt": Fixtures.uuidInts(target)], false,
+             CreatureAnger(duration: .remaining(ticks: 300), target: target)),
+        ]
+        let scanned = try withSavedMobs(samples.map(\.fields)) { try $0.scan(region: RegionPosition(x: 0, z: 0)) }
+        let reopened = try PropertyListDecoder().decode(RegionFacts.self, from: PropertyListEncoder().encode(scanned))
+        #expect(reopened.creatures == scanned.creatures)
+        #expect(reopened.creatures.map(\.isBaby) == samples.map(\.isBaby))
+        #expect(reopened.creatures.map(\.anger) == samples.map(\.anger))
+    }
+
+    /// Code that passes the initializer around, not only code that calls it, keeps compiling.
+    @Test func makingACreatureIsStillTheSameFunction() {
+        let make: (String, Double, Double, Double, String?, UUID?, Villager?, Double?, MaximumHealthInputs?, Bool?,
+                   CreatureAppearance?, String?, [String: ItemStack]?, UUID?) -> Creature
+            = Creature.init(id:x:y:z:customName:owner:villager:health:healthInputs:sittingOrder:appearance:collarColor:equipment:uuid:)
+        let made = make("minecraft:wolf", 1, 64, 2, nil, target, nil, 8, nil, true, nil, "red", nil, target)
+        #expect(made == Creature(id: "minecraft:wolf", x: 1, y: 64, z: 2, owner: target, health: 8, sittingOrder: true,
+                                 collarColor: "red", uuid: target))
+        #expect(made.soundVariant == nil && made.isBaby == nil && made.anger == nil)
     }
 
     @Test func soundTypeIsRetainedIncludingOnesAPackAdds() throws {
