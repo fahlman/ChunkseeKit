@@ -27,7 +27,7 @@ public struct LevelInfo: Sendable {
     let nbt: NBT
 
     init(_ root: NBT) throws {
-        guard let data = root["Data"] else { throw WorldError.invalidLevelDat }
+        guard let data = root["Data"], data.compound != nil else { throw WorldError.invalidLevelDat }
         nbt = data
         name = data["LevelName"]?.string
         dataVersion = data["DataVersion"]?.int ?? data["Version"]?["Id"]?.int
