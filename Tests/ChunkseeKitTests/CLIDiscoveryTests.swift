@@ -111,22 +111,7 @@ import Testing
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }
         let folder = command == "poi" ? "poi" : "region"
-        let chest = NBT.compound(["id": .string("minecraft:chest"), "x": .int(1), "y": .int(64), "z": .int(1),
-                                  "Items": .list([book])])
-        let wolf = Fixtures.mob(["id": .string("minecraft:wolf"), "Pos": .list([.double(2), .double(64), .double(2)])])
-        let temple = NBT.compound([
-            "id": .string("custom:temple"), "ChunkX": .int(0), "ChunkZ": .int(0),
-            "Children": .list([.compound(["id": .string("minecraft:jigsaw"), "BB": .intArray([0, 60, 0, 1, 64, 1])])]),
-        ])
-        let point = NBT.compound(["DataVersion": .int(5023), "Sections": .compound([
-            "4": .compound(["Valid": .byte(1), "Records": .list([.compound([
-                "type": .string("minecraft:home"), "pos": .intArray([1, 64, 1]), "free_tickets": .int(0),
-            ])])]),
-        ])])
-        let chunk = command == "poi" ? point : Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: [
-            "block_entities": .list([chest]), "entities": .list([wolf]), "InhabitedTime": .long(72_000),
-            "structures": .compound(["starts": .compound(["custom:temple": temple])]),
-        ])
+        let chunk = savedChunk(for: command)
         try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]),
                            to: directory(in: root).appendingPathComponent("\(folder)/r.0.0.mca"))
         // Only part of the header is there.
@@ -216,6 +201,28 @@ import Testing
         #expect(try run(root, command: "scan").output.contains("ERROR ×1: position mismatch"))
     }
 
+    /// A chunk too large for its region file is saved in a file named after the chunk's position, which doesn't fit here.
+    @Test(arguments: ["scan", "time", "structures", "poi", "creatures", "find", "text"])
+    func aRegionNumberTooLargeToNameAnExternalChunkOnlyLosesThatChunk(_ command: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = directory(in: root).appendingPathComponent(command == "poi" ? "poi" : "region")
+        let chunk = savedChunk(for: command), name = "r.\(Int.max).0.mca"
+        try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk, compression: 0x82),
+                                            .init(localX: 1, localZ: 0, nbt: chunk)]), to: folder.appendingPathComponent(name))
+        try Fixtures.write(Fixtures.region([.init(localX: 0, localZ: 0, nbt: chunk)]), to: folder.appendingPathComponent("r.0.0.mca"))
+
+        let result = try run(root, command: command)
+        // `time` and `scan` place chunks by the region's number, so they can't use this file's other chunk either.
+        let readable = try #require(["scan": "minecraft:overworld: 1 chunks", "time": "1 chunks with time recorded",
+                                     "structures": "2 structures", "poi": "2 points of interest",
+                                     "creatures": "2 minecraft:wolf", "find": "2 containers", "text": "2 matches"][command])
+        #expect(result.output.contains(readable))
+        #expect(result.status == (command == "time" ? 1 : 0))
+        #expect(result.output.contains("ERROR ×1: invalidFileName(\"\(name)\")") == (command == "scan"))
+        #expect(result.output.contains("ERROR ×1: position mismatch") == (command == "scan"))
+    }
+
     @Test func timeListsChunksWithTheSameTimeByPosition() throws {
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -250,6 +257,27 @@ import Testing
         #expect(result.standardError.contains("/overworld/region"))
         #expect(result.standardError.contains("/overworld/entities"))
         #expect(result.standardError.split(separator: "\n").count == 2)
+    }
+
+    /// One chunk holding something for each command to find: a container with a book, a mob, a structure and time
+    /// spent there, or for `poi`, a point of interest.
+    private func savedChunk(for command: String) -> NBT {
+        let chest = NBT.compound(["id": .string("minecraft:chest"), "x": .int(1), "y": .int(64), "z": .int(1),
+                                  "Items": .list([book])])
+        let wolf = Fixtures.mob(["id": .string("minecraft:wolf"), "Pos": .list([.double(2), .double(64), .double(2)])])
+        let temple = NBT.compound([
+            "id": .string("custom:temple"), "ChunkX": .int(0), "ChunkZ": .int(0),
+            "Children": .list([.compound(["id": .string("minecraft:jigsaw"), "BB": .intArray([0, 60, 0, 1, 64, 1])])]),
+        ])
+        let point = NBT.compound(["DataVersion": .int(5023), "Sections": .compound([
+            "4": .compound(["Valid": .byte(1), "Records": .list([.compound([
+                "type": .string("minecraft:home"), "pos": .intArray([1, 64, 1]), "free_tickets": .int(0),
+            ])])]),
+        ])])
+        return command == "poi" ? point : Fixtures.chunk(x: 0, z: 0, dataVersion: 5023, sections: [], extra: [
+            "block_entities": .list([chest]), "entities": .list([wolf]), "InhabitedTime": .long(72_000),
+            "structures": .compound(["starts": .compound(["custom:temple": temple])]),
+        ])
     }
 
     private func world() throws -> URL {

@@ -88,16 +88,25 @@ The CLI structure scan streams each region through `RegionFile.forEachChunk`, th
 `Chunk.isFullyGenerated` and `structureStarts` after skipping unneeded block data; it does not
 repeat region/chunk reads or apply its own chunk-status or placement rules. Structure-center
 X/Z coordinates use the same public single-axis conversion without inventing a height.
-CLI item/text searches share inventory-plus-equipment selection and a deduplicated union of
-terrain/entity region coordinates. ChunkseeKit's existing readers own item and region formats.
+CLI item and text searches share inventory-plus-equipment selection. `find`, `text` and `creatures`
+read region files one at a time, ordered by region coordinates, each region's terrain file before its
+entity file, so a damaged one doesn't hide the other. ChunkseeKit's existing readers own item and
+region formats.
 CLI folder discovery consumes `Dimension.readRegionFiles`; the library alone decides whether
 a folder listing is complete. Commands retain output from readable folders and dimensions,
-then report unavailable folders on stderr and exit nonzero. A region file that can't be opened is
-reported the same way, by dimension, folder and file name, after what the other files hold. Commands
-open the listed file itself, through `RegionFile`'s own readers: a listed file that can't be opened is
-not an empty region, and a damaged terrain file doesn't hide the entity file at the same coordinates.
-A file whose name Minecraft wouldn't write, such as `r.01.0.mca`, is reported and not read. Missing or
-empty region folders remain successful. Portal listings keep the readable side and leave its destination unknown
+then report unavailable folders on stderr and exit nonzero. All but `portals` report a file whose
+name Minecraft wouldn't write, such as `r.01.0.mca`, the same way and don't read it. Missing or empty
+region folders remain successful. What happens to a listed file that can't be opened depends on the
+command:
+
+- `time`, `structures`, `poi`, `creatures`, `find` and `text` open the listed file itself, through
+  `RegionFile`'s own readers, so it isn't taken for an empty region. They print what the other files
+  hold, then report it on stderr by dimension, folder and file name, and exit nonzero.
+- `scan` also opens the listed file itself. It counts the error in that dimension's totals on stdout.
+- `summary` counts listed files without opening them.
+- `portals` reads through `Dimension.netherPortals()`, which looks each region up by its coordinates.
+
+Portal listings keep the readable side and leave its destination unknown
 when the other side's folder is unavailable; they do not predict creation from failed discovery.
 `Dimension.netherPortals()` owns the POI read loop and throws `CocoaError.Code.fileReadUnknown`
 with the POI folder's `filePath` on discovery failure. The CLI collects only that error;

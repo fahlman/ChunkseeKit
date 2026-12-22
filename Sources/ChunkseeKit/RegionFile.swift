@@ -157,7 +157,8 @@ public struct RegionFile: Sendable {
         // A set high bit means the chunk was too large (>1020 KiB) and lives in c.<x>.<z>.mcc.
         let data: [UInt8]
         if typeByte & 0x80 != 0 {
-            let name = "c.\(region.x * 32 + localX).\(region.z * 32 + localZ).mcc"
+            guard let origin = region.chunkOrigin else { throw RegionError.invalidFileName(url.lastPathComponent) }
+            let name = "c.\(origin.x + localX).\(origin.z + localZ).mcc"
             let external = url.deletingLastPathComponent().appendingPathComponent(name)
             guard let contents = try? Data(contentsOf: external) else { throw RegionError.missingExternalChunk(name) }
             data = [UInt8](contents)
