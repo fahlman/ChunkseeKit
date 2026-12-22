@@ -45,35 +45,42 @@ struct GameFolderNames: Sendable {
     /// Current directory to this game's own name for it, only where they differ.
     private let olderNames: [String: String]
 
-    /// Files, not a version number, show which names a game uses. It renamed these folders together,
-    /// so any of them speaks for a registry whose tags the jar doesn't have. Only a file that the
-    /// registry listing accepts is evidence; its contents aren't read.
+    /// Files, not a version number, show which names a game uses. It renamed the folders in one table
+    /// together, so any of them speaks for one the jar has no files in. Only a file that the registry
+    /// listing accepts is evidence; its contents aren't read.
     init(paths: [String]) {
         var folders = Set<String>()
         for path in paths {
+            // data/<namespace>/<folder>/… or data/<namespace>/tags/<folder>/…
             let parts = path.split(separator: "/", maxSplits: 4)
-            guard parts.count == 5, parts[2] == "tags" else { continue }
-            let folder = "tags/" + parts[3]
+            guard parts.count > 3 else { continue }
+            let folder = parts[2] == "tags" ? "tags/" + parts[3] : String(parts[2])
             if !folders.contains(folder), WorldResourcePack.identifier(for: path, in: folder) != nil {
                 folders.insert(folder)
             }
         }
-        let usesOlderNames = folders.isDisjoint(with: Self.tagFolders.keys)
-            && !folders.isDisjoint(with: Self.tagFolders.values)
-        olderNames = usesOlderNames ? Self.tagFolders : [:]
+        olderNames = [Self.tagFolders, Self.advancementFolder].reduce(into: [:]) { result, renamed in
+            guard folders.isDisjoint(with: renamed.keys), !folders.isDisjoint(with: renamed.values) else { return }
+            result.merge(renamed) { _, older in older }
+        }
     }
 
     /// The folder holding a registry's tags: its ID's path, except where the game uses an older name.
     func tagDirectory(for registry: String) -> String {
-        let directory = "tags/" + registry
-        return olderNames[directory] ?? directory
+        directory("tags/" + registry)
     }
+
+    var advancementDirectory: String { directory("advancement") }
+
+    private func directory(_ current: String) -> String { olderNames[current] ?? current }
 
     /// Every exception in 1.18.2's TagManager to a registry's path naming its tag folder.
     private static let tagFolders = [
         "tags/block": "tags/blocks", "tags/entity_type": "tags/entity_types", "tags/fluid": "tags/fluids",
         "tags/game_event": "tags/game_events", "tags/item": "tags/items",
     ]
+
+    private static let advancementFolder = ["advancement": "advancements"]
 }
 
 /// One enabled data-pack order and safe-path policy for dimension, biome and lighting resources.
