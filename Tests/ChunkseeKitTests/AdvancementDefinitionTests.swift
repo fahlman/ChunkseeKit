@@ -169,7 +169,9 @@ import ChunkseeKitTestSupport
         let diamondTitle = TextComponent.Content.translated(
             key: "advancements.story.mine_diamond.title", fallback: nil, arguments: [])
         for (folder, title) in [("advancement", "Current"), ("advancements", "Older")] {
-            let jar = try assets([entry("minecraft:story/mine_diamond", diamond, folder: folder)])
+            // A file that can't be an advancement doesn't show the other name.
+            let stray = TestZIP.Entry(path: "data/minecraft/\(folder == "advancement" ? "advancements" : "advancement")/README.txt", text: "")
+            let jar = try assets([entry("minecraft:story/mine_diamond", diamond, folder: folder), stray])
             #expect(try jar.advancementDefinitions(for: ["story/mine_diamond"])["minecraft:story/mine_diamond"]?.title == diamondTitle)
             let read = try world.advancementDefinitions(for: ["story/mine_diamond", "test:root"], assets: jar)
             #expect(read["minecraft:story/mine_diamond"]?.title == diamondTitle && read["test:root"]?.title == .literal(title))

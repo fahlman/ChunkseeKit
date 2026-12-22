@@ -111,9 +111,8 @@ inside the existing section walk, regardless of the deposit-count filter. Unused
 are included; this is a catalog, not evidence of occupancy. No second chunk decode or block traversal
 is added. The regional set is retained compactly and dimension aggregation unions the retained
 contributions, so successful replacement/deletion removes stale names while failed reads preserve
-them. RegionFacts interpretation version 7 rejects older catalog-less archives. This additive API
-is unreleased; app adoption follows its dependency release and keeps presentation/filter policy
-outside the library.
+them. RegionFacts interpretation version 7 rejects older catalog-less archives. Presentation and
+filter policy stay outside the library.
 
 `WorldIndex<Dimension>` owns the dimension-keyed world snapshot and its typed Placed/all enumeration.
 The generic payload lets clients keep native projections with their shared facts, without a second
@@ -134,4 +133,4 @@ SearchSelection owns inventory-plus-saved-equipment inputs, saved book/sign sear
 creature-filter membership. The CLI consumes PlayerInfo.searchableInventory, BookContent.searchText
 and Sign.searchLines from this module. Saved whitespace and line boundaries remain significant.
 The old WorldIndex.richestDeposits, DimensionIndex.ChunkDeposit/blocks and RegionIndex.blocks
-APIs are removed in the unreleased cache revision; BlockCountIndex owns nearest selection.
+APIs are removed; BlockCountIndex owns nearest selection.

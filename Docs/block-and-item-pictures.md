@@ -23,7 +23,7 @@ Particle and item colors are distinct. Water/bubble block-model tints are white;
 uses the biome's water color directly. `BiomeDefinition.color` resolves the four biome color
 kinds, including overrides, climate clamping, dark-forest adjustment and position-dependent
 swamp grass. The caller supplies a decoded colormap pixel; no image decoding or artwork is added.
-The additive, unreleased `BiomeDefinition.colorDependsOnPosition(_:)` exposes the color resolver's
+The additive `BiomeDefinition.colorDependsOnPosition(_:)` exposes the color resolver's
 own spatial-dependency rule for fahlman/Chunksee#405 (Claude-F405-3). Clients can precompute static
 colors without duplicating modifier rules. The resolver calls the same helper; color arithmetic
 and cache interpretation are unchanged. Public-path tests cover every source and modifier,
@@ -31,7 +31,7 @@ including explicit grass overrides.
 ClimateColorMap is shared with item grass tints. The narrow fixed-seed 2D swamp noise and slime
 chunks share LegacyRandom's existing 48-bit generator rule; the slime predicate is unchanged.
 All 28 registered blocks' 1,676 state/index cases, 30 compact-default cases, 8,864 biome colors
-and 40,401 swamp positions match an independent official-26.3 probe. These tint APIs are unreleased
+and 40,401 swamp positions match an independent official-26.3 probe. These tint APIs are
 for #361; app adoption, biome selection/blending, rendering/cache identity and timing remain there.
 
 `Tools/GameFacts/BlockStateValues` owns the release tool's property reduction for block tints,
@@ -66,10 +66,10 @@ fields reject Boolean, nonfinite and nonintegral integer values rather than appl
 The official 26.3 JSON, CuboidModel/Element/Face deserializers, TextureSlots, ResolvedModel,
 ItemModelGenerator, FaceBakery and ItemTransform establish the format/defaults. Synthetic tests
 share the existing independent TestZIP writer; no game artwork is checked in. These additive APIs
-are unreleased, tracked on #143. Chunksee chooses the installed jar, caches decoded images/colors, and owns
+are tracked on #143. Chunksee chooses the installed jar, caches decoded images/colors, and owns
 projection, compositing and display policy for fahlman/Chunksee#390 and #363.
 
-The unreleased #156 change uses ZipBytes for both in-memory archives and file-backed game jars
+The #156 change uses ZipBytes for both in-memory archives and file-backed game jars
 or data packs. The existing directory/header parser is shared. Two temporary bounded byte windows
 serve metadata validation and are discarded before the immutable reader is published; only copied
 entry names/ranges and the source remain. Requested payloads are bounded to 32 MiB compressed and
@@ -108,12 +108,12 @@ This corrects in-hand spear/spyglass choices and makes the flat trident illustra
 budgets span all selected models. RGB conversion is shared with ItemStack's saved-color reader;
 grass tint sources expose the official 256×256 colormap sample without decoding an image.
 JSON numeric fields use the shared game-number conversion and retain their semantic checks. These additive APIs are
-unreleased, tracked on #147. The app selects this static representation, applies saved colors,
+tracked on #147. The app selects this static representation, applies saved colors,
 and owns images and caching. Potion color calculation uses ItemStack.potionColor. Saved firework
 colors, blockstate selection and resource-pack layering remain separate; no UI or world writing
 is added here.
 
-The unreleased #234 diagnostics add typed-throwing model, default/saved item, block, plain-texture
+The #234 diagnostics add typed-throwing model, default/saved item, block, plain-texture
 and palette-recipe reads. Existing optional APIs delegate to those same paths. AssetReadError
 reports missingModel/missingTexture only after the unchanged ZIP directory confirms absence;
 successful reads keep their existing I/O path. Changed/unreadable entries, malformed definitions,
@@ -126,7 +126,7 @@ branches, saved selections, heads, CRC/source changes, aliases and resource limi
 API needs a minor release and app adoption on fahlman/Chunksee#430; no save/region/cache
 interpretation or renderer traversal changes.
 
-The unreleased #236 `GameAssets.spawnEggItemID(for:)` query exposes the game's entity-to-egg
+The #236 `GameAssets.spawnEggItemID(for:)` query exposes the game's entity-to-egg
 relationship when the jar's item definition is readable. Tools/GameFacts invokes the official
 SpawnEggItem.byId after item components are bound; its ENTITY_DATA/TypedEntityData lookup is
 code-only. Each generated entry names that source. No suffix heuristic, exception list or
@@ -208,7 +208,7 @@ otherwise; this does not simulate a live golem.
 There is no new public API, artwork, image decoder, app renderer, cache or world write. Published
 app adoption/native pictures remain separate on fahlman/Chunksee#390.
 
-The unreleased #205 mob-head extension resolves the six static `minecraft:head` kinds through
+The #205 mob-head extension resolves the six static `minecraft:head` kinds through
 that same geometry/material owner. Verified SkullModel, DragonHeadModel and PiglinHeadModel
 layers supply their phase-zero cuboids, inflations, scales and rotations; skin IDs come from
 SkullBlockRenderer's mapping. Explicit overrides preserve their namespace and use the renderer's
@@ -221,7 +221,7 @@ unknown kinds remain unavailable. No public API change,
 player-skin download, image decoder, cache, app renderer, artwork or world write is added.
 Published app adoption/native pictures remain on fahlman/Chunksee#390.
 
-The unreleased #209 player-head extension adds `ItemStack.headSkin` and the matching
+The #209 player-head extension adds `ItemStack.headSkin` and the matching
 `ItemModelSelection.headSkin` identity. Current profile.texture supplies a local resource;
 missing/removed profiles use the verified unprofiled default and other profiles remain unresolved.
 Current components/removal take precedence over legacy SkullOwner. Only relevant picture fields
@@ -234,7 +234,7 @@ UUID skin, online request, downloaded-skin-cache access, app renderer or world w
 This additive API requires a minor release and separate app adoption on fahlman/Chunksee#390;
 unresolved online skins keep that broader issue open.
 
-The unreleased #207 additive `AssetModel.Material.staticTextureAspectRatio` records verified
+The #207 additive `AssetModel.Material.staticTextureAspectRatio` records verified
 whole-skin width/height ratios. The special cuboid owner derives it from the same per-part skin
 layout as its UV conversion and copies the existing texture, translucency and overlay recipe.
 Conduit and skeleton/wither/creeper skins are 2:1; current other static skins are square. It does
@@ -273,7 +273,7 @@ Strict JSON primitives share `AssetJSON` with item definitions; archive reads, p
 textures and the cumulative JSON/element budget retain their existing owners. Block selection
 is additionally bounded to 256 selected models, 4,096 selectors/condition nodes or terms and
 64 condition levels. The model reader shipped in v0.51.0; the compact-default correction is
-unreleased on #195 for fahlman/Chunksee#363. BlockState.CODEC, StateHolder and StateDefinition
+#195, for fahlman/Chunksee#363. BlockState.CODEC, StateHolder and StateDefinition
 were verified against all 1,286 registered default states and 2,313 partial-property decodes in
 the official 26.3 client. Public-path tests need no game data. App drawing, caches and performance
 checks remain separate. No world, serialized model or RegionFacts version change.
@@ -304,7 +304,7 @@ RGB matching, transparent-key skipping, last duplicate winning and integer-multi
 Palette arrays must have equal lengths and at most 4,096 entries. The official PalettedPermutations,
 Palette/PaletteMapping, DirectoryLister, SingleFile and SpriteSourceList establish paths, ordering
 and pixel semantics. Synthetic tests use the shared TestZIP writer without artwork. These APIs
-are an unreleased foundation for fahlman/Chunksee#390; the app owns decoding/compositing/caching,
+are a foundation for fahlman/Chunksee#390; the app owns decoding/compositing/caching,
 and saved trim selection remains separate.
 
 `AssetModel.Face.textureCoordinates` owns the face's four normalized UV corners and quarter-turn
@@ -312,8 +312,7 @@ ordering. `AssetBlock.Alternative.textureCoordinates(for:facing:)` additionally 
 using the original face direction. BlockMath's face frames and FaceBakery's inverse transform
 around the texture center are verified in 26.3. Exact quarter-turn arithmetic avoids trigonometric
 roundoff; inverted/outside rectangles stay intact. Neither method changes model geometry, state
-selection, weights, caches or sampling. These additive APIs are unreleased for fahlman/Chunksee#363;
-the app's drawing-path adoption follows a reviewed release.
+selection, weights, caches or sampling. These additive APIs are for fahlman/Chunksee#363.
 
 `BlockState.containsFluid(in:)` owns fluid-tag membership over code-generated BlockState.getFluidState
 answers, with known-empty states independent of a missing runtime tag. The caller resolves the
