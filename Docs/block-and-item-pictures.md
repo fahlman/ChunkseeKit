@@ -17,22 +17,22 @@ table, public API or interpretation identity changes in this ownership consolida
 Known blocks with no source at a nonnegative index return the game's ModelBlockRenderer
 missing-source result (white, preserving cherry/pale-oak texture colors). Unknown code behavior,
 malformed color-driving values and negative indexes remain unavailable. These facts apply across
-versions; they do not establish block existence or picture availability. The former game-version
-argument is removed, an intentional breaking API change for fahlman/Chunksee#431's adoption.
+versions; they do not establish block existence or picture availability. The former
+game-version argument is removed (fahlman/Chunksee#431).
 Particle and item colors are distinct. Water/bubble block-model tints are white; fluid water
 uses the biome's water color directly. `BiomeDefinition.color` resolves the four biome color
 kinds, including overrides, climate clamping, dark-forest adjustment and position-dependent
 swamp grass. The caller supplies a decoded colormap pixel; no image decoding or artwork is added.
-The additive `BiomeDefinition.colorDependsOnPosition(_:)` exposes the color resolver's
-own spatial-dependency rule for fahlman/Chunksee#405 (Claude-F405-3). Clients can precompute static
+`BiomeDefinition.colorDependsOnPosition(_:)` exposes the color resolver's own
+spatial-dependency rule for fahlman/Chunksee#405 (Claude-F405-3). Clients can precompute static
 colors without duplicating modifier rules. The resolver calls the same helper; color arithmetic
 and cache interpretation are unchanged. Public-path tests cover every source and modifier,
 including explicit grass overrides.
 ClimateColorMap is shared with item grass tints. The narrow fixed-seed 2D swamp noise and slime
 chunks share LegacyRandom's existing 48-bit generator rule; the slime predicate is unchanged.
 All 28 registered blocks' 1,676 state/index cases, 30 compact-default cases, 8,864 biome colors
-and 40,401 swamp positions match an independent official-26.3 probe. These tint APIs are
-for #361; app adoption, biome selection/blending, rendering/cache identity and timing remain there.
+and 40,401 swamp positions match an independent official-26.3 probe. These tint APIs are for #361;
+biome selection/blending, rendering/cache identity and timing are app work.
 
 `Tools/GameFacts/BlockStateValues` owns the release tool's property reduction for block tints,
 fluid identity and upper-face support. Extractors supply their actual observations, including
@@ -47,16 +47,16 @@ precedence. No registered-block list is bundled. The shared validated resource p
 supply presence without decoding model payloads; a changed archive stays unknown. The existing
 ZIP override-presence API treats that unknown as shadowing, so invalid higher resources never
 expose lower ones. File presence is not proof of live/modded registry membership or drawable
-resources. This additive #234 part-1 API needs a minor release; picture diagnostics remain part 2.
-No region/chunk decoding, renderer or RegionFacts interpretation changes.
+resources. This API is part 1 of #234; picture diagnostics are part 2. No region/chunk decoding,
+renderer or RegionFacts interpretation changes.
 
 `GameAssets` owns read-only game-jar metadata, model inheritance and texture-resource access through
 that same `ZipResources` owner. `Version.isStable` and `buildTime` read the optional `stable` and
 ISO-8601 `build_time` fields independently from `version.json`; missing/malformed values do not
 discard the jar or its other metadata. The client owns selection, using the newest installed
 release and then the newest installed version of any kind if no release exists, as recorded on
-fahlman/Chunksee#431. No name heuristic, content inventory or version gate is introduced. These
-additive fields require a minor release and do not change RegionFacts interpretation.
+fahlman/Chunksee#431. No name heuristic, content inventory or version gate is
+introduced. These fields do not change RegionFacts interpretation.
 `AssetModel` exposes generated item layers or cuboid elements,
 resolved materials, tint indices, default/explicit UVs, rotations and GUI settings. It retains the
 26.3 translucent-material and element-shading facts. The reader is immutable and Sendable; it has
@@ -83,16 +83,16 @@ The final reader closes the descriptor, including rejected initialization paths.
 metadata boundaries, replacement, in-place edits/truncation, concurrent copies, malformed resources
 and handle lifetime. Separate memory/latency measurement remains pending; no measured saving is claimed.
 
-The #348 additive API makes `GameAssets.SourceIdentity` the single owner of the archive's
+The #348 API makes `GameAssets.SourceIdentity` the single owner of the archive's
 file-validity facts. Path discovery and the opened descriptor use the same regular-file check,
 device/inode, size, mode, and nanosecond modification/change times. Clients compare the current
 path identity with `GameAssets.sourceIdentity` and can query `isUnchanged` for the opened reader.
 Data-backed readers have no file identity and are always unchanged. The Hashable identity includes
 an opaque stable `cacheKey`; clients add the source URL and their interpretation inputs rather
 than copying the metadata rule. It is a metadata identity, not a content hash or archive validation.
-This preserves ZIP reads and interpretation versions; no save decoder or renderer changes. The
-app removes its duplicated stat implementation after this API's minor release. Public-path tests
-cover unchanged reuse, restoration with unchanged size/mtime, replacement, edits, and invalid files.
+This preserves ZIP reads and interpretation versions; no save decoder or renderer changes.
+Public-path tests cover unchanged reuse, restoration with unchanged size/mtime, replacement, edits,
+and invalid files.
 
 `GameAssets.defaultItemModel` resolves a caller-requested static fallback variant from item
 definitions using that same model owner. `AssetItem` retains ordered model parts and typed tint
@@ -107,8 +107,8 @@ This corrects in-hand spear/spyglass choices and makes the flat trident illustra
 (Claude-F148-1). JSON, element, node and part
 budgets span all selected models. RGB conversion is shared with ItemStack's saved-color reader;
 grass tint sources expose the official 256×256 colormap sample without decoding an image.
-JSON numeric fields use the shared game-number conversion and retain their semantic checks. These additive APIs are
-tracked on #147. The app selects this static representation, applies saved colors,
+JSON numeric fields use the shared game-number conversion and retain their semantic
+checks. See #147. The app selects this static representation, applies saved colors,
 and owns images and caching. Potion color calculation uses ItemStack.potionColor. Saved firework
 colors, blockstate selection and resource-pack layering remain separate; no UI or world writing
 is added here.
@@ -122,9 +122,8 @@ failures remain distinct. Model success does not establish texture availability 
 The atlas reader retains source order and treats plain-sprite aliases as unsupported context;
 later supported palette recipes can replace them. Missing atlas context never becomes a missing
 model/texture verdict. Tests cover public readers, inherited failures, selected versus unselected
-branches, saved selections, heads, CRC/source changes, aliases and resource limits. This additive
-API needs a minor release and app adoption on fahlman/Chunksee#430; no save/region/cache
-interpretation or renderer traversal changes.
+branches, saved selections, heads, CRC/source changes, aliases and resource limits. See
+fahlman/Chunksee#430; no save/region/cache interpretation or renderer traversal changes.
 
 The #236 `GameAssets.spawnEggItemID(for:)` query exposes the game's entity-to-egg
 relationship when the jar's item definition is readable. Tools/GameFacts invokes the official
@@ -132,10 +131,10 @@ SpawnEggItem.byId after item components are bound; its ENTITY_DATA/TypedEntityDa
 code-only. Each generated entry names that source. No suffix heuristic, exception list or
 version gate is used; unfamiliar relationships and missing resources return nil. Existing
 item/model/texture readers own the picture. Custom prototype relationships cannot be inferred
-from picture definitions. The additive API requires a minor release; fahlman/Chunksee#433 owns
-app adoption and the symbol fallback. No saved-field, RegionFacts or dependency change.
+from picture definitions. The app owns the symbol fallback (fahlman/Chunksee#433). No saved-field,
+RegionFacts or dependency change.
 
-The additive #286 `GameAssets.blockItemID(for:)` query returns a block's inventory item when
+The #286 `GameAssets.blockItemID(for:)` query returns a block's inventory item when
 the selected jar supplies its readable item definition. The same Tools/GameFacts entrypoint
 calls Block.asItem and checks Item.byBlock after registry bootstrap, including wall/standing
 registrations; it omits the game's no-item AIR result. A nil result means no item or unavailable
@@ -143,7 +142,6 @@ code/resource facts, never a block-existence verdict. Saved state properties do 
 lookup. Clients read the actual saved block through the existing Dimension/Chunk API instead of
 guessing from POI or block-entity categories. Item models and textures remain runtime data.
 No name conversion, version gate, save/region/cache interpretation or dependency change is added.
-This needs a minor release before app #433 adopts it.
 
 `SpecialItemModel` supplies closed single-chest, shulker, shield, banner, conduit, decorated-pot,
 copper-statue, mob-head and player-head cuboids for selected special item definitions, independently
@@ -169,7 +167,7 @@ remain unavailable rather than being dropped. Final special-model coordinates st
 within the existing -16...32 model range, and special parts share the item/model budgets.
 No public enum case, image decoder, cache, artwork or world interpretation change is introduced.
 Containers shipped for fahlman/Chunksee#395; the shield extension shipped in v0.55.0 for
-fahlman/Chunksee#390. App adoption follows its own checks.
+fahlman/Chunksee#390.
 
 The v0.66.3 conduit extension shares that geometry/UV owner. ConduitSpecialRenderer
 bakes the closed shell and uses `entity/conduit/base`; ConduitRenderer.createShellLayer defines
@@ -177,8 +175,7 @@ its 6×6×6 cube and 32×16 skin. The shared UV conversion now uses the skin's w
 existing 64×64 skins retain their mapping. The supplied item definition owns transforms and
 base GUI presentation. The special renderer is stateless; active world-conduit animation stays
 outside this item path. Existing part and coordinate limits still apply. No public API,
-image decoder, app renderer, world interpretation or artwork is added. App adoption remains on
-fahlman/Chunksee#390 after release.
+image decoder, app renderer, world interpretation or artwork is added. See fahlman/Chunksee#390.
 
 The v0.67.0 decorated-pot extension shares that geometry and pattern-resource owner.
 `ItemStack.potDecorations` retains four named side templates and their default/removed/named/inline
@@ -194,7 +191,7 @@ supplied jar's decorated_pot_pattern data through the same path/JSON/budget owne
 patterns. Known vanilla non-pattern items and removed overrides stay blank; unknown mod defaults
 remain unavailable. Geometry, material paths and all defaults are checked against official baked
 models/registrations. No renderer, mutable cache, image decoder, artwork or world write is added.
-App adoption and native pictures remain on fahlman/Chunksee#390 after release.
+Native pictures are app work; see fahlman/Chunksee#390.
 
 The v0.67.1 copper-golem-statue extension uses those same cuboids, deformations, face UVs
 and element rotations. The selected definition supplies the required standing/sitting/running/star
@@ -205,8 +202,8 @@ Nested forearm offsets/rotations compose before entering the existing element re
 All eight vanilla definitions, four poses, four supplied image hashes and baked corner/UV pairs
 are checked against the official jar. Block-state selectors use saved properties when available and the definition's fallback
 otherwise; this does not simulate a live golem.
-There is no new public API, artwork, image decoder, app renderer, cache or world write. Published
-app adoption/native pictures remain separate on fahlman/Chunksee#390.
+There is no new public API, artwork, image decoder, app renderer, cache or world write. Native
+pictures are app work; see fahlman/Chunksee#390.
 
 The #205 mob-head extension resolves the six static `minecraft:head` kinds through
 that same geometry/material owner. Verified SkullModel, DragonHeadModel and PiglinHeadModel
@@ -219,7 +216,7 @@ The public reader's baked corner/UV pairs, six texture hashes and supplied GUI t
 checked against the official 26.3/5023 jar. Absent/zero animation is supported; nonzero animation,
 unknown kinds remain unavailable. No public API change,
 player-skin download, image decoder, cache, app renderer, artwork or world write is added.
-Published app adoption/native pictures remain on fahlman/Chunksee#390.
+Native pictures are app work; see fahlman/Chunksee#390.
 
 The #209 player-head extension adds `ItemStack.headSkin` and the matching
 `ItemModelSelection.headSkin` identity. Current profile.texture supplies a local resource;
@@ -231,10 +228,9 @@ establish the flat component shape and texture path; DefaultPlayerSkin supplies 
 The separate player-head renderer shares SkullModel's humanoid boxes with zombie heads,
 the existing geometry/UV/transform/budget owner, and the verified translucent material. No guessed
 UUID skin, online request, downloaded-skin-cache access, app renderer or world write is added.
-This additive API requires a minor release and separate app adoption on fahlman/Chunksee#390;
-unresolved online skins keep that broader issue open.
+Online skins stay unresolved; see fahlman/Chunksee#390.
 
-The #207 additive `AssetModel.Material.staticTextureAspectRatio` records verified
+The #207 `AssetModel.Material.staticTextureAspectRatio` property records verified
 whole-skin width/height ratios. The special cuboid owner derives it from the same per-part skin
 layout as its UV conversion and copies the existing texture, translucency and overlay recipe.
 Conduit and skeleton/wither/creeper skins are 2:1; current other static skins are square. It does
@@ -242,8 +238,8 @@ not prescribe pixel resolution. Ordinary generated/element textures retain nil b
 reader has not established their frame layout. Clients can distinguish those ordinary textures
 from known rectangular static skins without importing game-type rules. Public tests cover every
 supported special family, ordinary absence and transformed pattern recipes; official PNG headers
-verify the ratios. No image decode, cache, artwork or world write is added. App adoption is in
-fahlman/Chunksee#421; the combined release including #206 needs a minor version bump.
+verify the ratios. No image decode, cache, artwork or world write is added. See
+fahlman/Chunksee#421.
 
 Ordinary element models preserve translations and unit axis-aligned half-turns through that same
 `AssetItemTransform` owner. Translation is in blocks and moves corners and rotation origins in
@@ -289,7 +285,7 @@ weighted-choice vectors from LegacyRandomSource. Unknown methods keep overview a
 can still select deterministic pictures; weighted choices remain unavailable. Shared BlockProperties
 supplies saved values and actual generated defaults. Coordinates are checked before intentional
 Int32 offsets and Int64 mixing. LegacyRandom retains weighted draws and per-part reseeding.
-No serialized facts change. App drawing and cache adoption remain separate work after release.
+No serialized facts change. App drawing and caching are separate.
 
 `GameAssets.palettedTexture(_:in:)` interprets one readable atlas's generated palette sprites
 through the existing bounded archive reader. `AssetPalettedTexture` carries the original base,
@@ -312,7 +308,7 @@ ordering. `AssetBlock.Alternative.textureCoordinates(for:facing:)` additionally 
 using the original face direction. BlockMath's face frames and FaceBakery's inverse transform
 around the texture center are verified in 26.3. Exact quarter-turn arithmetic avoids trigonometric
 roundoff; inverted/outside rectangles stay intact. Neither method changes model geometry, state
-selection, weights, caches or sampling. These additive APIs are for fahlman/Chunksee#363.
+selection, weights, caches or sampling. These APIs are for fahlman/Chunksee#363.
 
 `BlockState.containsFluid(in:)` owns fluid-tag membership over code-generated BlockState.getFluidState
 answers, with known-empty states independent of a missing runtime tag. The caller resolves the
@@ -320,13 +316,13 @@ world's composed fluid tag once; water membership is never bundled. `hasSolidUpp
 owns the isFaceSturdy(UP) support fact used by MapItem.getCorrectStateForFluidBlock, preserving
 unknown results for rules that query world/block-entity context. Tools/GameFacts samples every
 registered state and removes only proven irrelevant properties. Both facts share BlockProperties
-for omitted defaults; explicit relevant saved values win. These additive queries do not change
-existing scans, serialized facts, rendering or cache interpretation. App #443 adoption follows
-release and owns its water-surface presentation and required paired renderer timing.
+for omitted defaults; explicit relevant saved values win. These queries do not change
+existing scans, serialized facts, rendering or cache interpretation. The app owns its water-surface
+presentation and required paired renderer timing (app #443).
 
 `BlockState.hasBlockEntityRenderer` exposes the generated client renderer registration for a
 block, independently of its runtime model. Unknown code returns nil; it does not classify block
 existence, saved entity presence or face coverage. The single generator cross-checks every state
 through its actual EntityBlock factory (or the type factory when creation requires world context)
-and dispatcher type lookup. This additive #232 item 1 API
-changes no reader or cache interpretation; app #442 measures runtime geometry and textures.
+and dispatcher type lookup. This #232 item 1 API changes no reader or cache interpretation; app #442
+measures runtime geometry and textures.

@@ -11,16 +11,16 @@ is unavailable; the output is not narrowed, so extreme valid source coordinates 
 another cell. `cellOrigin(at:in:)` applies the verified 26.3 source-chunk Y clamp using the
 existing validated DimensionType's build limits, independently of logical height. It does not
 read files, fill missing data, blend colors or change per-block palette semantics. Ordinary Chunk.biome remains a direct saved-cell
-lookup. The additive API is for fahlman/Chunksee#361; app neighbor-data integration
-is separate. No serialized facts or RegionFacts interpretation change.
+lookup. The API is for fahlman/Chunksee#361; app neighbor-data integration is separate. No
+serialized facts or RegionFacts interpretation change.
 
 `Chunk.biomeSnapshot` projects an immutable ChunkBiomeSnapshot retaining only section Y values
 and biome palettes. It does not keep the raw chunk, blocks or light arrays. Full Chunk/ChunkSection
 and this view share one section lookup and cell/per-block addressing rule, preserving missing,
 sparse, duplicate-height and invalid palette-reference behavior. Layout availability follows
 the shared decoder, including one-name palettes' layout from the chunk's format. It performs
-no I/O, nearest-cell selection, height clamping or color blending. This additive API is
-for fahlman/Chunksee#361 so the app can reuse decoded neighbor biomes without retaining whole
+no I/O, nearest-cell selection, height clamping or color blending. This API is for
+fahlman/Chunksee#361 so the app can reuse decoded neighbor biomes without retaining whole
 chunks or decoding them twice. No stored facts or RegionFacts interpretation change.
 
 One-name biome palettes (#217): Minecraft omits packed data from a section with one biome in
@@ -47,8 +47,8 @@ The #128 `Chunk.keysNotNeededForBiomes` profile extends the terrain skip set wit
 existing Chunk and retain its biomeSnapshot; no second decoder or cache is introduced.
 Cell/per-block lookup and missing-data rules stay shared. As an explicit partial read, it does
 not validate skipped block palettes, while malformed biomes and required identity fields still
-fail. Existing terrain/light profiles and stored facts are unchanged. App adoption and a
-bounded real-renderer comparison remain separate prerequisites to a performance claim.
+fail. Existing terrain/light profiles and stored facts are unchanged. A bounded real-renderer
+comparison is a prerequisite to a performance claim.
 
 The library's public `BlockPosition` owns conversion from exact positions to whole containing
 blocks. Its `coordinate(containing:)` function handles one axis; its failable XYZ initializer,
@@ -61,10 +61,11 @@ Their typed Dimension overloads and the older integer overloads share those rule
 exact Location exposes a checked containing block without changing its saved decimals.
 X/Z-only callers use `ChunkPosition(containingBlockX:blockZ:)` and `localColumnIndex(blockX:blockZ:)`;
 the full BlockPosition conversion delegates to the same initializer. RegionPosition owns its
-public block-side constant, independent of renderer pixels. These additive APIs are available in v0.31.0; app adoption is tracked on fahlman/Chunksee#214 (Claude-F2 on #232).
-`Identifier` owns the default namespace and 26.3 character validation. Dimension/effect/enchantment
-readers use it; malformed saved identifiers become unavailable. The empty-path codec value is
-retained, but World.dimension still requires a nonempty path and rejects an explicit empty namespace.
+public block-side constant, independent of renderer pixels. Available since v0.31.0; see
+fahlman/Chunksee#214 (Claude-F2 on #232). `Identifier` owns the default namespace and 26.3
+character validation. Dimension/effect/enchantment readers use it; malformed saved
+identifiers become unavailable. The empty-path codec value is retained, but
+World.dimension still requires a nonempty path and rejects an explicit empty namespace.
 Identifier syntax is not file-path validation. PlayerInfo and MapItem share the unknown-dimension description
 next to the NBT dimension-tag reader: raw strings and integers remain readable, unsupported tag
 shapes use `?`, and missing values remain absent. This replaces the player's debug-NBT fallback;
@@ -74,12 +75,9 @@ containers, signs and spawners share modern block-entity list/position readers. 
 legacy terrain support. These public APIs are available starting in v0.30.0.
 The #360 cleanup removes `SaveVersion`, its `DataVersion` alias and
 `Dimension.dataDirectory`, which have no production callers inside Kit. Kit's two fixture
-callers retain their numeric values in test support/tests. The app still uses `SaveVersion`
-at 35 sites in 18 test files at its frozen #586 head. App main also uses
-`DataVersion.flatChunkRoot` in production until #586 lands. The app's separate adoption PR
-must follow #586 and replace those test references with their existing literal fixture values;
-it must not introduce another release catalog. This requires a minor release for the public
-API removals; no Kit reader behavior, saved field or cache interpretation changes. The four test-only
+callers retain their numeric values in test support/tests. Clients that used those
+constants must use literal values; they must not introduce another release catalog. No
+Kit reader behavior, saved field or cache interpretation changes. The four test-only
 conveniences `GameAssets.biomeDefinition`, `World.biomeDefinitions(for:assets:)`,
 `GameAssets.lightingTimeline` and `Chunk.surfaceHeights(height:)` are internal in this cleanup,
 along with the jar-only helper's `LightingTimeline` result type. Their existing behavior tests
@@ -111,8 +109,7 @@ radii and border limits/default size come from Tools/GameFacts; any non-Nether d
 to the Nether, and the return routes to the Overworld. Unknown outward facts return nil; a known
 outward link with unavailable return facts is retained by RoundTrip.returnUnknown. Empty source
 portal arrays cannot trap link prediction. The CLI accepts an optional game jar and uses the same
-public context. This #228 API migration is intentionally breaking and requires a minor release
-and app adoption. POI grouping, core region/chunk reads and serialized caches are unchanged.
+public context. See #228. POI grouping, core region/chunk reads and serialized caches are unchanged.
 Predictions do not know later border movement, live portal-block validity or creation terrain.
 
 `Dimension.scan(region:options:)` owns the combined terrain/entity/POI traversal and returns
@@ -127,11 +124,10 @@ sign/spawner-only reads avoid walking unrelated inventories. `SavedChunkFields` 
 field-specific malformed-input precedence. Raw NBT APIs and saved files remain unchanged.
 The #360 contents cleanup uses one shared records-only traversal for `Dimension.containers`
 and `Dimension.contents`; only the latter constructs signs. `RegionContents` retains containers
-and signs, while its unused named-creature and spawner projections are removed as a breaking
-API change requiring a minor release. The full `Dimension.scan` still returns every creature
-and spawner in `RegionFacts`; those readers, cached facts and interpretation contracts remain
-unchanged. Both selective queries retain embedded and separate entity inventories and the same
-format upgrades, ordering and file-error handling.
+and signs, while its unused named-creature and spawner projections are removed. The full
+`Dimension.scan` still returns every creature and spawner in `RegionFacts`; those readers, cached
+facts and interpretation contracts remain unchanged. Both selective queries retain embedded and
+separate entity inventories and the same format upgrades, ordering and file-error handling.
 The #314 ownership change added no supported format or numeric conversion. The #316 field-codec
 audit in foundation step 4a establishes each game's reader before changing a field family.
 Typed terrain facts expose the explicitly requested used-biome membership, a middle-column
@@ -145,20 +141,20 @@ StructureFacts retains the full start's bounds before filtering its requested pi
 StructureStart and Chunk APIs remain intact. Biome and structure-piece selections are explicit
 RegionScanOptions inputs, with nil/all distinct from empty, and both enter persisted identities.
 The unused unreadable-format counters and dimension-wide structures/creatures arrays are removed
-explicitly; their per-region contributions remain. These are breaking public changes in the
-revision-36 cache work (#359).
-Block counts and their requested IDs are removed from RegionScanOptions, TerrainChunkFacts
-and the core index; the independent RegionBlockCounts path owns them. No task scheduling is introduced here.
-The revision in `RegionFacts.interpretationVersion` must increase whenever a fact reader changes
-meaning. Its typed `InterpretationVersion` also includes the release tool's generated-fact digest
+explicitly; their per-region contributions remain. These removals are part of the
+revision-36 cache work (#359). Block counts and their requested IDs are removed from
+RegionScanOptions, TerrainChunkFacts and the core index; the independent RegionBlockCounts
+path owns them. No task scheduling is introduced here. The revision in
+`RegionFacts.interpretationVersion` must increase whenever a fact reader changes meaning.
+Its typed `InterpretationVersion` also includes the release tool's generated-fact digest
 and `Chunk.interpretationVersion`, so terrain changes invalidate dependent scans without a copied
 counter. The complete value is stored in the archive and checked on decode. Old integer envelopes
-are rejected. This #312 change intentionally replaces the public integer API and requires a minor
-release and app adoption; it changes no chunk/region traversal or decoded fact.
-`Chunk`, `MonsterSpawnLight` and `GameAssets` publish the other interpretation contracts beside
-their readers. They cover terrain/surface, saved light and its light check, and resource-derived
-materials/colors (including saved-map colors). Light also includes the terrain dependency.
-Each handwritten revision covers only its owner's interpretation. Generated digests come from
+are rejected. This #312 change intentionally replaces the public integer API; it changes
+no chunk/region traversal or decoded fact. `Chunk`, `MonsterSpawnLight` and `GameAssets`
+publish the other interpretation contracts beside their readers. They cover
+terrain/surface, saved light and its light check, and resource-derived materials/colors
+(including saved-map colors). Light also includes the terrain dependency. Each
+handwritten revision covers only its owner's interpretation. Generated digests come from
 the single GameFacts entrypoint, whose explicit per-output domain coverage fails for an
 unclassified new production file. Proof/provenance changes do not retire caches; changes to
 covered production output do. Exact source bytes are hashed, so formatting can conservatively
@@ -209,8 +205,7 @@ in another reader. Extending the input matrix is a new fixture baseline, not a r
 an old contract's output digest.
 The versioned envelope is the new Codable boundary, with options and dimension/region identity;
 consumers also key all three file fingerprints and their own transform version. Older model
-conformances remain source-compatible until separately migrated. The new API is available in
-v0.30.0; Chunksee's pin and app adoption are separate work.
+conformances remain source-compatible until separately migrated. The API is available since v0.30.0.
 
 The #316 chunk-field correction uses the following declared readers in
 `SerializableChunkData.parse`. Its `CompoundTag` numeric getters accept all six numeric tags;
@@ -272,14 +267,14 @@ the RegionFacts, terrain, light and asset interpretation contracts remain unchan
 
 `ItemContainer.lootTable` retains the saved table ID for unopened-loot presentation, including
 chest minecarts; readers keep the existing sealed-loot and empty-container behavior. RegionFacts
-interpretation version 2 forced older cached regions to be reread for the new field. The additive
-API is available in v0.31.0 and its app adoption remains on fahlman/Chunksee#122.
+interpretation version 2 forced older cached regions to be reread for the new field. The API is
+available since v0.31.0; see fahlman/Chunksee#122.
 
 `ItemContainer.uuid` retains the optional saved identity of entity containers through the shared
 `NBT.uuid` reader. Fixed block containers have no entity identity, and missing or unreadable IDs
 remain nil. Colocated minecarts stay distinct and moving a cart does not change its saved UUID.
 Standalone older container archives still decode; RegionFacts interpretation version 3 requires
-cached regions to be reread. This additive API is introduced for v0.34.0; app adoption remains on fahlman/Chunksee#122.
+cached regions to be reread. Available since v0.34.0; see fahlman/Chunksee#122.
 
 The library only reads world files. Apart from the NBT writer, which tests and tools use to
 build fixtures, it never writes into a world folder.
@@ -300,8 +295,8 @@ Regression coverage includes 200 saved passenger pairs and compound chains beyon
 `GameRule.wanderingTraderSpawning.value(in:)` looks up the current or legacy saved identifier
 in the existing `World.gameRules()` dictionary. It accepts explicit Boolean values only, gives
 the current ID precedence, and leaves missing/malformed values unknown. Other namespaces and
-display labels do not identify this rule. The raw dictionary API stays unchanged. This additive
-API is available in v0.32.0; Chunksee's display-name comparison adoption remains on #51.
+display labels do not identify this rule. The raw dictionary API stays unchanged. Available since
+v0.32.0.
 
 `Dimension.regionURL(_:x:z:)` owns the `r.x.z.mca` filename under terrain/entities/POI.
 It accepts region coordinates and returns the path without opening or requiring a file. `region(_:x:z:)`
@@ -311,23 +306,22 @@ uses it and keeps missing-file (`nil`) and read-error behavior; clients need not
 individual folder. Missing and empty folders succeed; permission and other listing failures
 cannot establish deletion. The existing `regionFiles` convenience API returns the same files
 without status. Refreshing clients retain previous contributions when discovery is incomplete.
-This additive #363 API changes no saved facts or cache interpretation.
+This #363 API changes no saved facts or cache interpretation.
 
 `Dimension.forEachChunk` exposes a synchronous, throwing visit without retaining a decoded NBT
 array. Missing regions are empty, damaged chunks are skipped, and opening/callback errors
 propagate. `Chunk.inhabitedTime(in:)` owns the current root/legacy `Level` metadata fallback,
 shared with Chunk and the regional time reader. It does not decode legacy terrain or change
-the hold on #38. These are additive public APIs.
+the hold on #38.
 
 `PackedLongs` owns the non-straddling packed-long traversal used by palettes and heightmaps.
 `ChunkSection.blockIndex(x:y:z:)` exposes the existing YZX section-index owner for batched
 consumers. Blocks, per-block biomes and lights call it too. Coordinates retain the existing
 0–15 wrapping; the inlinable public body lets a renderer share the rule in its inner loop.
-This additive API is available in v0.36.0; app adoption remains on #51. Reader/cache meaning is unchanged.
-`Chunk.heightmap(_:)` infers only a unique width from stored length; ambiguous maps require
-`heightmap(_:height:)` with the dimension's actual build height. Both return first-free-block
-absolute Y. Invalid context or overflowing coordinates are unavailable; no legacy terrain support
-is added. The explicit-height overload is additive public API.
+Available since v0.36.0. Reader/cache meaning is unchanged. `Chunk.heightmap(_:)` infers only a
+unique width from stored length; ambiguous maps require `heightmap(_:height:)` with the dimension's
+actual build height. Both return first-free-block absolute Y. Invalid context or overflowing
+coordinates are unavailable; no legacy terrain support is added.
 
 `Chunk.surfaceY(x:z:height:)` and the internal `surfaceHeights(height:)` test convenience share
 the WORLD_SURFACE reader and actual-block fallback. Surface means the highest non-air block,
@@ -337,24 +331,24 @@ columns remain unavailable. Single-column reads inspect only that column; batche
 each reached nonuniform section once. RegionScan uses the same owner for its surface biome
 sample while preserving explicit-Y sampling. RegionFacts interpretation version 4 invalidates
 older sampled biomes, which could use a section top or an unused palette entry without a real
-surface. These additive APIs are available in v0.39.0; app adoption is tracked on #51.
-Colors, water shading, roof-view selection and the held cave-biome rule are unchanged here.
-The additive `Chunk.forEachColumnRun(from:_:)`, available in v0.40.0, shares that fallback
-traversal with surface queries. It visits all columns from the shared surface rule or an explicit Y, emitting
+surface. Available since v0.39.0. Colors, water shading, roof-view selection and the held
+cave-biome rule are unchanged here. `Chunk.forEachColumnRun(from:_:)`, available since
+v0.40.0, shares that fallback traversal with surface queries. It visits all
+columns from the shared surface rule or an explicit Y, emitting
 uniform-section spans and individual nonuniform blocks with their original section/palette
 references. Missing sections remain gaps; invalid references cannot establish a surface.
 Callers stop each column independently, while each reached nonuniform section is unpacked once.
 Single-column surface queries retain direct lookups without unpacking the whole section.
 Checked Y arithmetic, heightmap starts and section/column iteration belong here; colors, water
-shading and roof hiding stay in the app. App adoption and its separate measured comparison are
-tracked on #51 and fahlman/Chunksee#354. No existing surface or cache interpretation changes.
-`BlockState.isAir` is an optional flag generated from BlockState.isAir and verified against
-Heightmap.NOT_AIR for every registered state. The runtime air tag cannot replace that code flag:
-changing its membership does not change the game's surface predicate. Identifier still owns
+shading and roof hiding stay in the app. See #51 and fahlman/Chunksee#354. No existing
+surface or cache interpretation changes. `BlockState.isAir` is an optional flag
+generated from BlockState.isAir and verified against Heightmap.NOT_AIR for every
+registered state. The runtime air tag cannot replace that code flag: changing its
+membership does not change the game's surface predicate. Identifier still owns
 namespace aliases; unknown block code returns nil while raw IDs remain unchanged. Traversal and
-CLI skip only known air, preserving unfamiliar readable states as surface candidates. Changing
-the public Bool to Bool? is an intentional breaking API requiring a minor release. Current
-surface results and serialized facts remain unchanged. RegionFacts interpretation version 5 invalidates cached surface samples
+CLI skip only known air, preserving unfamiliar readable states as surface candidates. The
+public Bool changed to Bool?. Current surface results and serialized facts remain
+unchanged. RegionFacts interpretation version 5 invalidates cached surface samples
 that treated valid short air names as solid blocks. The CLI's air-only section filter uses this
 same classification. ItemStack uses Identifier for the empty `minecraft:air` item too, including
 nested inventories, while retaining other raw IDs. Interpretation version 6 invalidates cached

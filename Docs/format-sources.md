@@ -47,7 +47,7 @@ Malformed key collisions keep the complete original progress map instead of losi
 throwing as the game's advancement fixer can. Furnace recipe-use layouts, other statistics
 formats/units and scoreboard criteria remain separate #255/#222 work. This player-only slice
 does not change regional facts or their interpretation version.
-This additive API is part of #255; remaining identifier/field changes and numeric flattening
+This API is part of #255; remaining identifier/field changes and numeric flattening
 remain separate work on that issue. Pre-namespace
 entity IDs stay with their required earlier type splits in the older-entity-format slice.
 
@@ -81,16 +81,15 @@ or query history (#292). Clients can retain their snapshot identity across uncha
 with the same namespace/indexed-file precedence and without inheriting English's declaration.
 It may differ from the resource filename; absent declarations remain nil while readable translations
 and per-key English fallback stay available. The app owns interpreting this code as a locale and
-choosing a language. This additive #300 API needs a minor release and adds no file reads or parser.
+choosing a language. This #300 API adds no file reads or parser.
 `replacementKey(for:)` exposes the direct old-to-new key declaration from the same bounded
 deprecated-translation metadata read. Clients naming older saved identifiers can use that key
 explicitly without copying the metadata parser or maintaining a rename list. The query does not
 follow chains or promise a translated destination, and the translation subscript keeps its
 existing removal/rename semantics. Missing or malformed metadata supplies no replacements.
-This additive #333 API needs a minor release before app adoption on fahlman/Chunksee#438;
-it changes no saved data, region reads, rendering or interpretation versions.
-Its subscript returns
-nil only when no readable translation remains. The jar supplies language resources across its
+This #333 API is for fahlman/Chunksee#438; it changes no saved data, region reads,
+rendering or interpretation versions. Its subscript returns nil only when no readable
+translation remains. The jar supplies language resources across its
 namespaces; an optional installation folder supplies the jar version's launcher metadata,
 selected asset index and hash-addressed language objects. No installed-version inventory,
 download, runtime Java dependency or mutable cache is added. The read-only byte source and
@@ -100,8 +99,8 @@ files without rejecting readable local text against older launcher download chec
 The official Language, ClientLanguage, DeprecatedTranslationsInfo and IndexedAssetSource
 classes establish JSON primitives, numeric-placeholder normalization, merge order, key migrations
 and the launcher object layout. Invalid entries leave other readable translations intact.
-Resource-pack layering, argument substitution and text layout are client work. The additive API
-is for #225/fahlman/Chunksee#438; no public API removal or RegionFacts version change.
+Resource-pack layering, argument substitution and text layout are client work. The API is
+for #225/fahlman/Chunksee#438; no public API removal or RegionFacts version change.
 
 `GameAssets.languageCodes(minecraftDirectory:)` exposes sorted, deduplicated codes from the
 same language-file owner for #300/fahlman/Chunksee#465. It reads bounded jar resources and the
@@ -137,14 +136,13 @@ ordinary resource parsing keeps its existing syntax rules. Native numeric kinds 
 NBT list wrappers follow JsonOps/NbtOps. Raw file APIs and save bytes remain unchanged.
 The NBT `TextComponent.content`/`plainText` contract no longer guesses JSON from a prefix. Callers
 with standalone JSON use `content(json:)`; saved records use their containing file's versioned
-reader. This behavioral API correction requires a minor release notice. RegionFacts revision 33
-and its generated saved-text digest invalidate earlier name/sign/book projections. The generated
-fixtures capture actual text and complete-record fixer results; public-reader tests cover selective
-sign reads, full region scans, cached round trips and unchanged files. Required checks and paired
-copied-world timing remain release gates.
+reader. RegionFacts revision 33 and its generated saved-text digest invalidate earlier
+name/sign/book projections. The generated fixtures capture actual text and complete-record fixer
+results; public-reader tests cover selective sign reads, full region scans, cached round trips
+and unchanged files. Required checks and paired copied-world timing remain release gates.
 Reads are bounded to 64 packs, 4,096 requested IDs, 16 MiB per resource, 64 MiB per query,
-64 component levels and 65,536 text/argument visits. These additive APIs are tracked on #290;
-saved progress remains unchanged, and no existing public API is removed.
+64 component levels and 65,536 text/argument visits. See #290; saved progress remains unchanged, and
+no existing public API is removed.
 
 Text-component JSON retains original number spellings until JsonOps' primitive-number rule can
 select an exact Int64, otherwise an exactly representable Float, otherwise Double. The shared
@@ -161,8 +159,8 @@ readable, as the game's PRIMITIVE_ARG_CODEC permits; plainText still projects tr
 RegionFacts interpretation 27 invalidates earlier saved-text omissions. Existing resource/text
 bounds remain, along with StrictJsonParser's numeric token rules and Gson's decimal-scale bound.
 Duplicate JSON members select the last, corrected on #297.
-The new public Argument.integer and Argument.float enum cases require a minor release and
-client switch updates. #296 owns this correction; copied-world parity/timing is required.
+Client switches must handle the public Argument.integer and Argument.float enum cases. #296 owns
+this correction; copied-world parity/timing is required.
 
 AssetJSON owns that same raw-number adapter for its resource readers. Typed INT fields truncate
 decimal fractions toward zero and retain the low 32 bits, matching Gson LazilyParsedNumber and
@@ -173,8 +171,8 @@ enchantment maximums apply their existing semantic ranges after conversion. The 
 oracle and public resource fixtures cover signed fractions, overflow, large/exponent values and
 Float halfway boundaries. This #295 correction adds no public API and preserves the text primitive
 selection and native NBT owners. RegionFacts stays at 27: text results are unchanged, and changed
-enchantment snapshots already participate in RegionScanOptions identity. App adoption must invalidate
-its rendered-tile cache because unchanged resource files can now produce different colors/model
+enchantment snapshots already participate in RegionScanOptions identity. The app must invalidate its
+rendered-tile cache because unchanged resource files can now produce different colors/model
 selection; other changed resource projections are recomputed. Paired copied-world checks cover the
 shared text refactor. The remaining #295 migration routes model face tint/rotation, element light emission,
 dimension/noise limits, sea levels and spawn-light providers through that same raw-number owner.
@@ -184,7 +182,7 @@ transforms also parse the original decimal directly as Float. Required field val
 rejects invalid bounds; malformed optional lighting, time, scale and sea-level fields do not hide
 other readable facts. Dimension JSON is parsed once and shared by its projections, including
 natural spawns. Public DimensionTime Decodable remains source-compatible. No public API or saved
-NBT interpretation changes, and RegionFacts stays at 27. App adoption must invalidate tile colors,
+NBT interpretation changes, and RegionFacts stays at 27. The app must invalidate tile colors,
 geometry and dimension-context interpretation again. Native spawn weights remain on #232 and
 duplicate JSON keys on #297; this is not a claim that every JSON/NBT number path has migrated.
 
@@ -202,8 +200,8 @@ boolean; its existing readable progress and name-upgrade policies are unchanged.
 Installed version.json has one reader using the GsonHelper primitive conversions, including
 narrowing world_version. GameAssets.Version no longer conforms to Decodable: clients obtain it
 from GameAssets.version so a second decoder cannot apply conflicting rules to the same metadata.
-This public API removal requires a minor release and downstream tests that decoded Version
-directly must instead read a synthetic game archive. Other Decodable inputs pass through the
+Downstream tests that decoded Version directly must instead read a synthetic game
+archive. Other Decodable inputs pass through the
 same member-selection owner with numeric spelling intact; the iterative
 normalizer preserves their declared Decodable contracts without recursive worker-stack growth.
 Existing document syntax bounds and resource-reader numeric token limits remain distinct from
@@ -217,8 +215,8 @@ above; the remaining saved numeric field families still require their own audits
 
 The supported Unicode encodings share decoded member selection. Only AssetJSON
 calls the Foundation JSON readers for game input. RegionFacts interpretation 28 invalidates
-legacy JSON sign/book/name facts produced with first-member selection. App adoption also needs
-tile invalidation for changed resource definitions. Native NBT text and numeric types are unchanged.
+legacy JSON sign/book/name facts produced with first-member selection. The app must also invalidate
+tiles for changed resource definitions. Native NBT text and numeric types are unchanged.
 
 Tools/GameFacts/regenerate.py is the single release regeneration entrypoint for code-only facts.
 Its current categories are dye IDs/names/texture RGB, mob appearance, enchantment effect

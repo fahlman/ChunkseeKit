@@ -4,8 +4,8 @@ Dimension settings, data packs, biome definitions, sky light, clocks and natural
 [repository instructions](../REPO_AGENTS.md): what is written here is still a rule.
 
 `DimensionType` owns validated build bounds, logical height and the ceiling flag.
-The no-argument dimension queries are removed: callers must explicitly supply selected assets
-or `nil`. This source-breaking change requires a minor release and app adoption on fahlman/Chunksee#431.
+The no-argument dimension queries are removed: callers must explicitly supply selected assets or
+`nil` (fahlman/Chunksee#431).
 
 `World.dimensionTypes(assets:)` follows saved dimension-to-type links in modern world-generation data
 or legacy inline settings. Enabled folder packs resolve in reverse priority order; game
@@ -15,8 +15,8 @@ pack blocks lower fallbacks. This narrow reader does not infer types from dimens
 Y from logical height, load a complete game registry, or cache metadata. Path checks keep reads
 within the selected pack; file-read failures propagate. The fields, bounds and pack priority were
 checked against the official 26.3 DimensionType/LevelStem codecs and resource manager; the saved
-mapping was checked in the committed ChunkseeTestWorld 26.3 metadata. This additive API is
-introduced for v0.33.0, with app adoption on fahlman/Chunksee#248 and shared ownership on #51.
+mapping was checked in the committed ChunkseeTestWorld 26.3 metadata. Available since v0.33.0; see
+fahlman/Chunksee#248 and, for shared ownership, #51.
 
 The #175 extension adds optional `DimensionType.time` (DimensionTime), with the
 fixed-time/skylight flags, optional default clock and unresolved timeline tag/list.
@@ -28,12 +28,13 @@ of version labels. A missing or malformed definition remains unavailable; copied
 noise defaults have been removed. Inline facts remain readable without game resources, including
 when the source list exceeds the shared 64-pack bound. Cancellation also stops inline-only queries.
 This metadata query adds no tag expansion, registry
-validation, timeline evaluation, cache or presentation owner. App lighting remains on fahlman/Chunksee#357.
+validation, timeline evaluation, cache or presentation owner. App lighting is separate; see
+fahlman/Chunksee#357.
 
 `RegistryReferences` owns the tag-or-ordered-list shape shared by dimension timelines and trade
 sets, including the JSON, NBT and public Decodable paths. `DimensionTime.Timelines` remains a
-source-compatible alias with the same cases and conformances; the shared public type is additive.
-Identifier owns syntax normalization. Metadata retains unresolved IDs even when they are not
+source-compatible alias with the same cases and conformances. Identifier owns syntax
+normalization. Metadata retains unresolved IDs even when they are not
 usable file paths. Trading retains GameAssets.resourceID's path validation, whole-list budget
 charge and ordered per-member resource reads, including reads before a later malformed member.
 The shared parser accepts consumer readers so consolidation does not eagerly validate a list and
@@ -48,10 +49,9 @@ are supported; other relevant forms stay unavailable. Float colors retain full p
 Timeline/AttributeTrack/KeyframeTrackSampler, EasingType, AttributeTypes and ARGB establish the
 codec and sampling behavior. The read is bounded and only projects those five attributes, not
 unrelated tracks or time markers. Base attributes come explicitly from the caller; results are
-intermediate, with no final range clamping, weather or spatial effects. This additive API is
-tracked on #177. The extensions below supply world pack/tag resolution and static dimension
-attributes; app drawing remains separate. No chunks, serialized facts, cache
-version or image decoder changes.
+intermediate, with no final range clamping, weather or spatial effects. See #177. The extensions
+below supply world pack/tag resolution and static dimension attributes; app drawing remains
+separate. No chunks, serialized facts, cache version or image decoder changes.
 
 The #179 extension adds independently optional `DimensionType.baseSkyLighting` for
 readable definitions. It applies supported dimension environment-attribute entries to the registered
@@ -102,7 +102,7 @@ behavior. Malformed/cyclic selections conservatively remain unavailable rather t
 partial-registry recovery or depend on hash ordering. Empty lighting tracks impose no clock;
 fixed-time/default-clock metadata never overrides a timeline's own clock. There is no elapsed-time
 simulation, final clamping, weather/spatial layer, app state, persistent cache or serialized-fact
-change. Publication and native drawing adoption remain on fahlman/Chunksee#357.
+change. Native drawing is app work; see fahlman/Chunksee#357.
 
 The spawn-light extension for fahlman/Chunksee#86 adds independently optional
 `monsterSpawnBlockLightLimit` and `monsterSpawnLightLevel` facts to that type. Constant scalar,
@@ -118,7 +118,7 @@ missing arrays remain nil, even in a valid chunk. Raw ChunkSection access remain
 SerializableChunkData and DataLayer establish the flag/array meanings. Terrain skipping is
 unchanged, so requesting this metadata adds no work to the ordinary map scan. This is not a
 spawnability solver: surfaces, space, biome membership, time/weather and mob-specific rules
-remain outside these facts. App adoption, optional light reads and rendering/timing follow separately.
+remain outside these facts. Optional light reads and rendering/timing are separate.
 
 The #185 prerequisite adds `World.nightMonsterLighting(assets:)` and `MonsterSpawnLight` for
 the ordinary monster light check under a clear-night scenario. `DimensionType.baseSkyLightLevel`
@@ -154,8 +154,8 @@ missing sky data stays unknown. Callers must retain all light fields
 (or use keysNotNeededForTerrainAndLight); selectively skipping only BlockLight loses provenance.
 Ordinary terrain reads skip isLightOn as before, so they remain unavailable to this query.
 The public query checks local X/Z and Int32 Y. It adds no asynchronous work or cancellation owner,
-persistent fields, RegionFacts cache version, light propagation, or app-side rule. App adoption
-must invalidate cached light-overlay pixels when updating to the changed interpretation.
+persistent fields, RegionFacts cache version, light propagation, or app-side rule. Apps must
+invalidate cached light-overlay pixels made with an earlier interpretation.
 
 Enabled ZIP packs now use the same priority as folders. `ZipResources` validates their complete
 central directory and matching local headers before a missing resource can permit fallback.
@@ -164,8 +164,8 @@ zlib API through `Compression` for bounded raw deflate and checking CRC and exac
 Duplicate names, overlapping records, encrypted, ZIP64, multipart, unsupported compression and
 malformed archives stay unavailable. Requested JSON payloads have a 16 MiB bound; an invalid
 present override still blocks fallback. No file is extracted, no private SDK declarations or
-new dependency is added. Layout follows PKWARE APPNOTE 6.3.10, sections 4.3–4.4. This support
-is available in v0.40.0, with separate app adoption on #51.
+new dependency is added. Layout follows PKWARE APPNOTE 6.3.10, sections 4.3–4.4. Available since
+v0.40.0.
 
 `WorldResourcePack` owns enabled data-pack priority and safe paths for both dimension settings
 and biome definitions. Vanilla resources use the caller's game archive through the same ZIP path, so a
@@ -189,14 +189,14 @@ guess whether an optional member exists in a live code-defined registry. Typed t
 add their existing definition validation. All consumers share ResourceTagReader and its query
 budget; no mutable cache escapes the read. No version inventory or new dependency is added.
 The world query uses the selected jar and saved enabled-pack list, independently of version labels.
-These additive APIs implement #233; structure/ore/POI/item consumers are separate changes.
+These APIs implement #233; structure/ore/POI/item consumers are separate changes.
 World.possibleBiomes(in:assets:) implements #223 by reading the three standard dimension
 association tags through this owner. The standard dimension-to-tag association is format
 vocabulary; all biome membership comes from the supplied files and enabled packs at runtime.
 Missing/unreadable tags and custom dimensions without a standard association return nil;
 known empty tags remain empty. This is not proof of saved usage or custom-generator output.
-Dimension.vanillaBiomes and its hand-copied inventories are removed, an intentional breaking
-API change requiring a minor release and app adoption. No per-snapshot biome list is maintained.
+Dimension.vanillaBiomes and its hand-copied inventories are removed. No per-snapshot biome list is
+maintained.
 
 `BiomeDefinition` and public `World.biomeDefinitions(assets:)` expose
 base temperature/downfall, RGB water and optional grass/foliage/dry-foliage colors,
@@ -207,11 +207,11 @@ readable definitions, including for older or unlabeled saves. A missing jar make
 unavailable without discarding higher-priority pack overrides. No biome-color table, scan,
 cache or game-registry validator is added. The shared AssetJSON/RGBColor reader handles the
 hex/integer/channel forms. Unknown grass modifiers retain their raw strings and leave only
-resolved grass color unavailable; other colors and climate remain readable. The added
-GrassColorModifier.unknown case requires a minor release for exhaustive-switch compatibility.
-Malformed fields remain unavailable. Shared AssetJSON conversion follows Gson's integer
-truncation/narrowing and direct Float parsing before these fields' own validation.
-Official 26.3 Biome.ClimateSettings, BiomeSpecialEffects and ExtraCodecs codecs establish these
+resolved grass color unavailable; other colors and climate remain readable. Exhaustive
+switches must handle the GrassColorModifier.unknown case. Malformed fields remain
+unavailable. Shared AssetJSON conversion follows Gson's integer truncation/narrowing and
+direct Float parsing before these fields' own validation. Official 26.3
+Biome.ClimateSettings, BiomeSpecialEffects and ExtraCodecs codecs establish these
 fields; an independent codec comparison matched all seven exposed fields in all 67 vanilla
 biomes. Synthetic tests cover priority, invalid-present shadowing, unsupported packs, missing
 version labels/jars, paths and unchanged inputs. The #217 correction removes both
@@ -236,8 +236,8 @@ and type-only queries do not open generator files. Unknown or changed archives c
 definitions. Nested IDs remain canonical; unrelated resources and invalid names are excluded.
 The app can retain the resolved snapshot and derive tile identity from its values, rereading it
 when resources change. No chunk scan, mutable cache, image decoder or second pack reader is added.
-The all-biome API is available in v0.56.0 for fahlman/Chunksee#361. The subset/dimension eligibility
-correction is tracked on #163. Public-path regressions cover category/descendant/file
+The all-biome API is available in v0.56.0 for fahlman/Chunksee#361. See #163 for the
+subset/dimension eligibility correction. Public-path regressions cover category/descendant/file
 links, namespace aliases, lower real-resource fallback, malformed overrides and unreadable regular
 files. Directories named with a .json suffix are not registered files.
 
@@ -252,17 +252,15 @@ the existing bounds reader: integral NBT tags and integer-valued JSON numbers (i
 within Int32 are accepted; floating-point NBT tags, fractional JSON values and overflow stay nil.
 This is deliberately stricter than the game's `Number.intValue` conversion, which can truncate or
 narrow such numbers. The app owns how to use these facts in a height scale; no actual water surface
-is inferred. This additive field supports fahlman/Chunksee#388 and #356, with publication and app
-adoption handled separately.
+is inferred. This field supports fahlman/Chunksee#388 and #356.
 The existing type-only API shares the resolver but never opens generator resources. Empty noise
 heights remain valid; unknown generator kinds and unresolved settings remain unavailable.
 DimensionType owns the common packed-Y validation, with its extra nonempty-height requirement.
 `surfaceRuleRange(in:)` follows WorldGenerationContext/VerticalAnchor's max-of-minima and
 min-of-heights calculation, not range intersection or logical height. It describes surface-rule
 anchors, not a verified physical roof. Official 26.3 bytecode/JSON and the frozen world copy's
-saved generator references were checked without writing to the copy. These additive APIs are
-available in v0.40.0; app ceiling-context adoption remains on #51. Cave inference
-and app colors/view policy are unchanged.
+saved generator references were checked without writing to the copy. These APIs are available since
+v0.40.0. Cave inference and app colors/view policy are unchanged.
 
 `World.clockTimes()` owns named saved-clock whole ticks, normalizing IDs through Identifier
 and using the existing savedData/NBT readers. `dayTime()` consumes that owner. Legacy DayTime
@@ -270,7 +268,7 @@ fills only a missing valid Overworld record; ambiguous aliases are omitted after
 while other malformed records do not discard unrelated clocks. File errors propagate. The 26.3
 ClockState/PackedClockStates codecs establish the saved field and named-map shape. This API does
 not simulate time, evaluate timelines, validate registry membership or infer a dimension's clock.
-The additive reader is for #173 and fahlman/Chunksee#357; no serialized cache changes.
+This reader is for #173 and fahlman/Chunksee#357; no serialized cache changes.
 
 TimelineTiming adds a clock/period projection through the existing TimelineInput decoder for
 #228 and #232's day-length rows. GameAssets and World read any parseable timeline header; World
@@ -282,8 +280,8 @@ simulating time or narrowing the saved integer to a command result. Negative rem
 signed extremes remain readable. Nonperiodic timelines have no cycle. CLI summary reads the
 day timeline's own named saved clock; `summary [game.jar]` supplies optional game resources,
 and absent timing retains raw ticks instead of assuming a day length. Zero-based day numbering
-matches Minecraft's DebugEntryDayCount/F3 counter. Public additive APIs require a minor
-release; app adoption remains #232 item 5. No serialized facts or RegionFacts version changes.
+matches Minecraft's DebugEntryDayCount/F3 counter. No serialized facts or RegionFacts version
+changes.
 
 `MobSpawnSettings` owns static dimension-plus-biome natural-spawn candidates. DimensionType exposes
 its independent `baseMobSpawnSettings`; World.biomeSpawnSettings(for:base:assets:) and the standalone
@@ -301,5 +299,5 @@ byte limits, including all-biome color discovery. GameAssets.resource owns both 
 GeneratedMobSpawnFacts supplies only the code's
 attribute default and omitted-weight rule through the one release tool. No biome list, dimension-name
 gate or actual-spawn probability is inferred. Counts, costs, light, height, structures and dynamic
-environment layers remain separate. These additive APIs are for #232 item 4; no chunk
-reader, serialized/cache data or slime-chunk arithmetic changes.
+environment layers remain separate. These APIs are for #232 item 4; no chunk reader,
+serialized/cache data or slime-chunk arithmetic changes.

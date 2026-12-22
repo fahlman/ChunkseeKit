@@ -7,24 +7,24 @@ ChunkseeIndex: world catalogs, block counts, deposits, totals and searches. Part
 selection and exposed chunk sides. It preserves every area and ignores unmappable chunk origins.
 This pure aggregation takes chosen biome membership; file reads, surface/cave policy, display
 names, colors and drawing paths stay outside it. Membership and boundary discovery share one walk.
-This additive API is available in v0.42.0; app adoption is tracked on fahlman/Chunksee#383 and #214.
-It changes no save reader, cache interpretation or held cave-biome rule.
+Available since v0.42.0; see fahlman/Chunksee#383 and #214. This API changes no save reader, cache
+interpretation or held cave-biome rule.
 
 `ChunkseeIndex.PointIndex` owns immutable region buckets and broad point-candidate lookup, using
 the core checked coordinate conversion and region size. Results preserve input order and retain
 unbucketable entries for the client's final checks; unusable bounds return the full snapshot.
 Sparse queries inspect occupied buckets instead of enumerating huge empty ranges. This is the
 app's existing PointMarkers lookup, with viewport conversion, precise geometry, visibility and
-presentation kept outside the library. The additive API is available in v0.43.0; app adoption is
-tracked on fahlman/Chunksee#384 and #214. It adds no reader, cache or task owner.
+presentation kept outside the library. Available since v0.43.0; see fahlman/Chunksee#384 and #214.
+This API adds no reader, cache or task owner.
 
 `ChunkseeIndex.SearchQuery` owns the app's existing category-prefix parsing and all-word matching.
 Recognized prefixes ignore case and trim horizontal whitespace; unknown prefixes stay literal.
 Its explicit phrase initializer preserves the CLI's contiguous, case-insensitive `find`/`text`
 queries, including spaces and colons. Both forms share one substring matcher. The CLI consumes
 that owner; app names, prompts, symbols, category membership and result formatting remain outside
-the library. This additive API is available in v0.44.0 and adopted by fahlman/Chunksee#385.
-Retained world-index state and typed result aggregation remain separate work on fahlman/Chunksee#214.
+the library. Available since v0.44.0; see fahlman/Chunksee#385. Retained world-index state and typed
+result aggregation are separate; see fahlman/Chunksee#214.
 
 `ChunkseeIndex.NotableBlock` is a tag or direct-block identity, not a fixed ore enum.
 Its Catalog consumes the composed `minecraft:ores` entries exposed by GameTag, retaining
@@ -72,7 +72,7 @@ fahlman/ChunkseeKit#372.
 Raw counts are shared; origin and grouping are query inputs, so windows order independently.
 The app owns captured-player/fixed-map-center lifetime and the main-index-first background pass.
 The compact count APIs were released in the single 0.90.0 #359/#576/#581 cache revision.
-The additive query-total result changes no saved-fact interpretation or cache contract.
+The query-total result changes no saved-fact interpretation or cache contract.
 
 `ChunkseeIndex.RegionIndex` retains compact typed contributions; `DimensionIndex` owns replacement,
 failed-read retention, selected deletion and complete cross-region aggregates. Its public
@@ -95,15 +95,15 @@ The CLI uses `CreatureEntry.Group.group(for:)` for its existing special-category
 including unnamed villagers, without applying the map's location filter: text listings retain records
 with unknown positions. Ordinary mobs remain in its per-type totals.
 Player-carried shoulder pets remain a client projection; totals include every decoded creature.
-The #276 extension adds the public `Group.mob` case and makes `Group.group(for:)` nonoptional;
-both require a minor release and client adoption. Existing named/pet/villager raw values remain
+The #276 extension adds the public `Group.mob` case and makes `Group.group(for:)`
+nonoptional; clients must handle both. Existing named/pet/villager raw values remain
 unchanged for settings; the new raw value is mob. The creature search filter includes all groups;
 pet/villager/trade filters keep their existing scope. Names, colors, symbols and
-player-carried projections remain in the app. The additive region/dimension APIs are available in v0.46.0;
-separate app adoption on fahlman/Chunksee#214 will remove its matching rules and retain cached native
-marker projections for unchanged regions. Background-work scheduling and canceled-publication
-guards remain app-owned. Tests use real synthetic scans, including cross-region joins and incremental
-versus complete reads. No renderer, scan-ID, cave-membership or RegionFacts version change.
+player-carried projections remain in the app. The region/dimension APIs are available since v0.46.0;
+see fahlman/Chunksee#214. Cached native marker projections, background-work scheduling and
+canceled-publication guards remain app-owned. Tests use real synthetic scans, including cross-region
+joins and incremental versus complete reads. No renderer, scan-ID, cave-membership or RegionFacts
+version change.
 
 The palette-catalog extension adds `paletteBlockIDs` to RegionFacts, RegionIndex and DimensionIndex
 for fahlman/Chunksee#365. Core collects the declared IDs from fully generated chunks' typed palettes
@@ -119,15 +119,14 @@ The generic payload lets clients keep native projections with their shared facts
 world catalog or UI imports here. Matching values in different dimensions remain separate records;
 member order is preserved and dimension order is unspecified. Dictionary value semantics retain
 earlier snapshots when a later one replaces a dimension. The app's reader catalog, background tasks,
-cancellation and publication stay app-owned. This additive API is available in v0.47.0; app adoption and
-remaining typed search-result work are tracked on fahlman/Chunksee#214.
+cancellation and publication stay app-owned. Available since v0.47.0; see fahlman/Chunksee#214.
 
 `ItemTotals<Key>` owns matching-stack quantities, using the core ItemStack.allItems traversal for
 nested contents. The caller supplies its predicate and grouping identity; searchable fields,
 localized labels, ordering and output remain client-owned. CLI find uses its existing custom-name
 or saved-ID key; StoredItemTotal uses saved IDs and keeps outer-container counts. A matching
-zero-count stack remains a result. This additive API is available in v0.47.0; app adoption follows the
-release on fahlman/Chunksee#214. No reader, inventory selection or cache meaning changes.
+zero-count stack remains a result. Available since v0.47.0; see fahlman/Chunksee#214. No reader,
+inventory selection or cache meaning changes.
 
 SearchSelection owns inventory-plus-saved-equipment inputs, saved book/sign search fields and
 creature-filter membership. The CLI consumes PlayerInfo.searchableInventory, BookContent.searchText
