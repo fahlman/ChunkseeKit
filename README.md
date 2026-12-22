@@ -39,15 +39,16 @@ targets: [
 
 ## v0.40.0
 
-The no-argument dimension queries have been removed. Callers must explicitly pass their selected
-`GameAssets`, or `nil` when no game is available. This source-breaking change prevents a pin
-update from silently losing vanilla dimension facts.
-
-`World.dimensionSettings(assets:)` exposes independently available dimension types and noise-generation
+`World.dimensionSettings()` exposes independently available dimension types and noise-generation
 bounds through `DimensionSettings` and `NoiseGenerationSettings`. They share the saved mapping
-and resource priorities with `dimensionTypes(assets:)`. The type-only query does not read generator
+and resource priorities with `dimensionTypes()`. The type-only query does not read generator
 resources. Unknown definitions stay unavailable, and empty noise heights remain valid.
 `surfaceRuleRange(in:)` follows verified 26.3 surface-rule anchors; it does not locate a physical roof.
+
+Later releases changed how both queries are called. v0.62.0 added `dimensionSettings(assets:)` and
+`dimensionTypes(assets:)`, and v0.71.0 removed the forms without `assets:`. Since then, callers must
+explicitly pass their selected `GameAssets`, or `nil` when no game is available. This source-breaking
+change prevents a pin update from silently losing vanilla dimension facts.
 
 Enabled ordinary ZIP data packs now use the same resolver as folders. Requested resources use
 bounded raw deflate and CRC checks through the existing public system zlib. No files are extracted;
