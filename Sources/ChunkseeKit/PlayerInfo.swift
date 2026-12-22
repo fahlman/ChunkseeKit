@@ -90,7 +90,7 @@ extension World {
     public func players() -> [PlayerInfo] {
         var players = playerUUIDs().compactMap { uuid -> PlayerInfo? in
             guard let file = try? playerFile(uuid) else { return nil }
-            return PlayerInfo(uuid: uuid, nbt: file.nbt, lastSaved: file.lastSaved)
+            return PlayerInfo(uuid: uuid, nbt: file.contents, lastSaved: file.lastSaved)
         }
         if let embedded = level.nbt["Player"], embedded.compound != nil,
            let uuid = embedded.uuid ?? level.singleplayerUUID,

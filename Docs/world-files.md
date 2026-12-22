@@ -386,5 +386,10 @@ annotation or additional lock is used.
 worlds and reading players. The game keeps the previous save as `<name>_old` and reads it when the
 current file is missing or damaged: `LevelStorageAccess.getUnfixedDataTagWithFallback` and
 `PlayerDataStorage.load`, checked in 26.4. `LevelStorageSource.findLevelCandidates` lists a world that has
-either file. A player read from the backup reports that copy's date in `lastSaved`. Kit repairs
-nothing; the game renames the damaged file itself. No regional fact or cached output changes.
+either file. A copy counts only once its own reader accepts it: a player must be a compound, which the
+game's `NbtIo.read` requires too, and a world must also have a `Data` compound. The game takes a missing
+`Data` for an empty one and never tries the backup; Kit reports such a world as damaged, so it tries the backup
+first. With no usable player file, both `players()` and `playerData(_:)` use the player that an older
+singleplayer world embeds in `level.dat`. A player read from the backup reports that copy's date in
+`lastSaved`. Kit repairs nothing; the game renames the damaged file itself. No regional fact or
+cached output changes.

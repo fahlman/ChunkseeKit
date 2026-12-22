@@ -14,10 +14,10 @@ public struct World: Sendable {
     /// Reads `level.dat`, or the game's previous save of it when that file is missing or damaged.
     public init(contentsOf url: URL) throws {
         self.url = url
-        guard let levelDat = try BackedUpFile.read(url.appendingPathComponent("level.dat")) else {
+        guard let saved = try BackedUpFile.read(url.appendingPathComponent("level.dat"), as: LevelInfo.init) else {
             throw WorldError.missingLevelDat
         }
-        level = try LevelInfo(levelDat.nbt)
+        level = saved.contents
     }
 
     /// The saved worlds under a Minecraft folder: each folder with a `level.dat` or its backup inside a `saves`
@@ -131,16 +131,22 @@ public struct World: Sendable {
     }
 
     /// The player's own file, or the game's previous save of it when that one is missing or damaged.
-    func playerFile(_ uuid: UUID) throws -> BackedUpFile? {
-        try BackedUpFile.read(playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat"))
+    func playerFile(_ uuid: UUID) throws -> (contents: NBT, lastSaved: Date?)? {
+        try BackedUpFile.read(playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")) { nbt in
+            // The game refuses any other root too (`NbtIo.read`).
+            guard nbt.compound != nil else { throw NBTError.invalidRootTag(NBTTagType.list.rawValue) }
+            return nbt
+        }
     }
 
-    /// A player's saved data. For older singleplayer worlds without a file, falls back to `level.dat`'s `Player`.
+    /// A player's saved data. When an older singleplayer world has no usable file for them, falls back to
+    /// `level.dat`'s `Player`, as `players()` does; without that either, a damaged file's error is thrown.
     public func playerData(_ uuid: UUID) throws -> NBT? {
-        if let file = try playerFile(uuid) { return file.nbt }
+        let file = Result { try playerFile(uuid) }
+        if let saved = try? file.get() { return saved.contents }
         if let embedded = level.nbt["Player"], embedded.compound != nil,
            (embedded.uuid ?? level.singleplayerUUID) == uuid { return embedded }
-        return nil
+        return try file.get()?.contents
     }
 
     /// A player's advancements or statistics JSON (`kind` is `"advancements"` or `"stats"`).

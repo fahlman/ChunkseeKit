@@ -110,7 +110,7 @@ import Testing
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
-                "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
+                "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
@@ -118,7 +118,7 @@ import Testing
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
-                "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
+                "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
             ],
         ]
     }
