@@ -31,6 +31,10 @@ public struct Dimension: Sendable {
     /// Discovery status belongs to one folder, independently of the dimension's other folders.
     public struct RegionFileListing: Sendable {
         public let files: [(x: Int, z: Int, url: URL)]
+        /// The `c.<x>.<z>.mcc` files beside them, by the region that holds each chunk and sorted by coordinates. The game
+        /// saves a chunk there when it is too large for its region file, so a cache of a region depends on them too.
+        /// A region without such a file has no entry. A file left behind by an earlier save is listed like any other.
+        public let externalChunkFiles: [RegionPosition: [URL]]
         /// A missing folder is a complete empty listing. Other failures cannot establish removal.
         public let isComplete: Bool
     }
@@ -48,12 +52,16 @@ public struct Dimension: Sendable {
         do { names = try FileManager.default.contentsOfDirectory(atPath: directory.path) }
         catch {
             let code = (error as? CocoaError)?.code
-            return RegionFileListing(files: [], isComplete: code == .fileReadNoSuchFile || code == .fileNoSuchFile)
+            return RegionFileListing(files: [], externalChunkFiles: [:], isComplete: code == .fileReadNoSuchFile || code == .fileNoSuchFile)
         }
         let files: [(x: Int, z: Int, url: URL)] = names.compactMap { name in
             RegionFile.parseCoordinates(name).map { ($0.x, $0.z, directory.appendingPathComponent(name)) }
         }.sorted { ($0.x, $0.z) < ($1.x, $1.z) }
-        return RegionFileListing(files: files, isComplete: true)
+        let external = names.compactMap { name in
+            RegionFile.externalChunk(ofFileNamed: name).map { (chunk: $0, url: directory.appendingPathComponent(name)) }
+        }.sorted { ($0.chunk.x, $0.chunk.z) < ($1.chunk.x, $1.chunk.z) }
+        return RegionFileListing(files: files, externalChunkFiles: Dictionary(grouping: external, by: \.chunk.region).mapValues { $0.map(\.url) },
+                                 isComplete: true)
     }
 
     /// URL of a region file at region coordinates (not chunk or block coordinates).
