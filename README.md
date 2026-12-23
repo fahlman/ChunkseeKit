@@ -1048,6 +1048,21 @@ for spawner in try overworld.scan(region: .init(x: 0, z: 0)).spawners {
 }
 ```
 
+### End portals and gateways
+
+```swift
+let facts = try overworld.scan(region: .init(x: 0, z: 0))
+for frame in facts.endPortalFrames { print(frame.position, frame.hasEye) } // twelve in a ring make a portal
+print(facts.endPortalBlocks.count)                                         // the blocks inside a lit one
+for gateway in try end.scan(region: .init(x: 0, z: 0)).endGateways {
+    print(gateway.position, gateway.exit.map { "leads to \($0)" } ?? "not used yet")
+}
+let exitPortal = try world.enderDragonFight()?.exitPortal
+```
+
+Every position is a saved block's, so only explored chunks have any. A portal can cross a region's edge;
+`DimensionIndex` holds the whole dimension's frames for grouping them.
+
 ### Signs and books
 
 `TextComponent.plainText` removes legacy `§` formatting codes consistently from parsed
@@ -1374,7 +1389,7 @@ for uuid in world.playerUUIDs() {
 let rules = try world.gameRules()                       // ["minecraft:keep_inventory": .bool(false), …]
 let weather = try world.weather()
 let border = try world.worldBorder(of: overworld)       // isLimited is false for the default border
-let dragon = try world.enderDragonFight()               // isDefeated, needsStateScanning, remainingGateways
+let dragon = try world.enderDragonFight()               // isDefeated, needsStateScanning, remainingGateways, exitPortal
 let trader = try world.wanderingTrader()                // spawnDelay (ticks of play), spawnChance (%)
 
 // Player files hold only UUIDs; Minecraft's usercache.json files map them to names.

@@ -76,7 +76,7 @@ public struct RegionFacts: Sendable, Codable {
     /// Bump the revision whenever a fact reader changes meaning, even with the same serialized
     /// shape. Generated facts and the terrain reader contribute their own identities.
     public static let interpretationVersion = InterpretationVersion(
-        domain: "regionFacts", revision: 37, generatedFacts: GeneratedInterpretationDigests.regionFacts,
+        domain: "regionFacts", revision: 38, generatedFacts: GeneratedInterpretationDigests.regionFacts,
         dependencies: [Chunk.interpretationVersion])
 
     public let dimension: String
@@ -85,6 +85,10 @@ public struct RegionFacts: Sendable, Codable {
     public internal(set) var containers: [ItemContainer] = []
     public internal(set) var signs: [Sign] = []
     public internal(set) var spawners: [Spawner] = []
+    public internal(set) var endPortalFrames: [EndPortalFrame] = []
+    /// The blocks that fill a lit End portal, or the End's open exit portal.
+    public internal(set) var endPortalBlocks: [BlockPosition] = []
+    public internal(set) var endGateways: [EndGateway] = []
     public internal(set) var structures: [StructureFacts] = []
     public internal(set) var creatures: [Creature] = []
     public internal(set) var pointsOfInterest: [PointOfInterest] = []
@@ -115,6 +119,7 @@ public struct RegionFacts: Sendable, Codable {
                                  structurePieceIDs: archive.structurePieceIDs.map { Set($0) },
                                  biomeSampleY: archive.biomeSampleY, height: archive.height))
         containers = archive.containers; signs = archive.signs; spawners = archive.spawners
+        endPortalFrames = archive.endPortalFrames; endPortalBlocks = archive.endPortalBlocks; endGateways = archive.endGateways
         structures = archive.structures.map(\.value); creatures = archive.creatures
         pointsOfInterest = archive.pointsOfInterest; chunks = archive.chunks.map(\.value)
         paletteBlockIDs = Set(archive.paletteBlockIDs)
@@ -135,6 +140,9 @@ private struct Archive: Codable {
     var containers: [ItemContainer]
     var signs: [Sign]
     var spawners: [Spawner]
+    var endPortalFrames: [EndPortalFrame]
+    var endPortalBlocks: [BlockPosition]
+    var endGateways: [EndGateway]
     var structures: [StructureRecord]
     var creatures: [Creature]
     var pointsOfInterest: [PointOfInterest]
@@ -148,6 +156,7 @@ private struct Archive: Codable {
         biomeSampleY = value.options.biomeSampleY; height = value.options.height
         biomeIDs = value.options.biomeIDs?.sorted(); structurePieceIDs = value.options.structurePieceIDs?.sorted()
         containers = value.containers; signs = value.signs; spawners = value.spawners
+        endPortalFrames = value.endPortalFrames; endPortalBlocks = value.endPortalBlocks; endGateways = value.endGateways
         structures = value.structures.map(StructureRecord.init); creatures = value.creatures
         pointsOfInterest = value.pointsOfInterest; chunks = value.chunks.map(ChunkRecord.init)
         paletteBlockIDs = value.paletteBlockIDs.sorted()

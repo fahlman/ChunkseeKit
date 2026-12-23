@@ -56,6 +56,9 @@ import Testing
         let regionFacts37 = InterpretationVersion(domain: "regionFacts", revision: 37,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts38 = InterpretationVersion(domain: "regionFacts", revision: 38,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
+            dependencies: [terrain4])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
         return [
@@ -120,6 +123,7 @@ import Testing
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "d01e8e8163a2c6253d8e29371a090acfdf76d17d815ca75e5d72f542044d2035",
             ],
             // Region facts revision 37 adds a mob's sound type, baby state and anger
             // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
@@ -127,6 +131,9 @@ import Testing
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
             ],
+            // Region facts revision 38 adds End portal frames, portal blocks and gateways
+            // (fahlman/Chunksee#32). Block counts read none of them.
+            regionFacts38: ["d01e8e8163a2c6253d8e29371a090acfdf76d17d815ca75e5d72f542044d2035"],
         ]
     }
 

@@ -56,17 +56,8 @@ public struct MapItem: Sendable, Hashable, Encodable {
         isLocked = data["locked"]?.bool ?? false
         banners = (data["banners"]?.list ?? []).compactMap { banner in
             let pos = banner["pos"] ?? banner["Pos"]
-            let x: Int, y: Int, z: Int
-            if case .intArray? = pos {
-                guard let position = pos?.blockPosition else { return nil }
-                (x, y, z) = (position.x, position.y, position.z)
-            } else {
-                guard let oldX = pos?["X"]?.int ?? pos?["x"]?.int,
-                      let oldY = pos?["Y"]?.int ?? pos?["y"]?.int,
-                      let oldZ = pos?["Z"]?.int ?? pos?["z"]?.int else { return nil }
-                (x, y, z) = (oldX, oldY, oldZ)
-            }
-            return Banner(x: x, y: y, z: z, color: (banner["color"] ?? banner["Color"])?.string,
+            guard let position = pos?.blockPosition ?? pos?.olderBlockPosition ?? pos?.blockEntityPosition else { return nil }
+            return Banner(x: position.x, y: position.y, z: position.z, color: (banner["color"] ?? banner["Color"])?.string,
                           name: text.mapBannerName(banner).flatMap(TextComponent.plainText))
         }
     }
