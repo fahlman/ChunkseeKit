@@ -370,6 +370,8 @@ It accepts Int32 chunk coordinates and an Int64 seed; seed mixing and the 48-bit
 draw preserve the game's overflow/rejection semantics. Verified against the official 26.3
 client, including an explicitly constructed rejection case. Spawn conditions remain separate.
 The app uses World.seed() and this public rule, available starting in v0.29.0.
+World.seed() reads world_gen_settings.dat, then level.dat's WorldGenSettings, then RandomSeed, where
+worlds from before 1.16 keep it. WorldGenSettingsFix moves that value unchanged on upgrade (checked in 26.4).
 
 Modern world spawn and player death/respawn share `SavedBlockLocation`'s paired string-dimension
 and integer-array position reader. World-spawn fields become available together; a partial modern
