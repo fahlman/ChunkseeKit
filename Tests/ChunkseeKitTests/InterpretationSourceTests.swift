@@ -107,6 +107,8 @@ import Testing
             // also had to pass its caller's check.
             // World.seed() also reads RandomSeed, where worlds from before 1.16 keep it. No regional reader uses the
             // seed, so neither revision moves.
+            // World.gameRules() also reads game_rules in level.dat, where 1.21.11 keeps them. No regional reader uses game
+            // rules, so neither revision moves.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
@@ -116,6 +118,7 @@ import Testing
                 "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
                 "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
                 "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
@@ -126,6 +129,7 @@ import Testing
                 "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
                 "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
                 "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
             ],
         ]
     }
