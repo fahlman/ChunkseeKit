@@ -33,6 +33,31 @@ biome names are unchanged. Terrain revision 3 records the changed `hasPerBlockBi
 region facts, block counts and light inherit the new terrain identity without their own
 revision. Every skip profile keeps the root status.
 
+Finished chunks awaiting per-block biomes: MoveNoiseBiomesFix only moves the old cells to
+`noise_biomes`. It sets `status` back to `minecraft:noise_biomes`, records the status the chunk
+had already reached as `retrogen.target_status`, and leaves the per-block biomes to the `biomes`
+generation step when the game next loads the chunk. A world upgraded without visiting every area
+keeps most of its chunks in this state. `SavedGeneration` owns what the root keys mean, for all
+readers. A chunk is finished when either status is `full`, as in the game's
+`ChunkAccess.getHighestGeneratedStatus`, which takes the later of the two. While `status` is before
+`biomes` (`empty`, `structure_starts`, `structure_references` or `noise_biomes`, the fix's
+STATUSES_WITHOUT_BIOMES in the generated facts), a section's biomes are its `noise_biomes`, always
+4×4×4 cells; a `biomes` saved beside them holds only the default biome, so it is never read then. From the
+`biomes` step on, `biomes` is read and leftover `noise_biomes` are ignored. `Chunk.status` stays
+the saved value. Terrain revision 5 records both answers; region facts, block counts and light
+inherit it. Upgraded chunks can have no heightmaps, which the column surface reader already handles.
+
+Finished Overworld chunks from before 1.18: ChunkHeightAndBiomeFix (data version 2832) sets the
+status of a chunk with bedrock in its lowest layer back to `empty`, so that the game adds the part
+below Y 0 when it next loads the chunk. It records the old status in
+`below_zero_retrogen.target_status`, but writes `heightmaps` for `full`; RemapChunkStatusFix (3450)
+renames that to `minecraft:spawn`. MoveNoiseBiomesFix renames the record to `retrogen` and marks it
+`has_below_zero_retrogen`. Optimize World saves every such chunk in this form. `SavedGeneration`
+counts these targets as finished only in a record for the part below Y 0. A chunk that had really
+stopped at that step looks the same; its terrain and features were complete too. The game's own upgrade
+supplies both status lists (`GeneratedLegacyChunkFacts`) and a finished and an unfinished chunk in
+all three forms (`GeneratedLegacyChunkProofs.unloaded`). Terrain revision 5 covers this too.
+
 Minecraft 26.4 reading rules (#217): `NamespacedSchema.ensureNamespaced` became textual, so
 SaveDataUpgrade's one `ensureNamespaced` adds `minecraft:` to any string without a colon (and
 `minecraft` before a leading colon), whether or not the result is a valid identifier. Renames,

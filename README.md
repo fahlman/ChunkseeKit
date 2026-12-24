@@ -400,8 +400,8 @@ package dependency or stored-format change is introduced.
 section heights. Retain it when neighboring terrain needs these values after the full
 chunk is released. Its `biome(x:y:z:)` has the same coordinate and missing-data rules as
 `Chunk.biome`; `hasPerBlockBiomes(atBlockY:)` reports the decoded section's layout, or nil when
-its biome palette is absent. Uniform palettes preserve the existing reader's cell layout because
-no packed data distinguishes their resolution. Full chunks and snapshots share their lookup
+its biome palette is absent. A one-name palette has no packed data, so it follows the format its
+chunk was saved in. Full chunks and snapshots share their lookup
 and palette-addressing code. The snapshot performs no I/O or cell selection, retains no blocks,
 light or raw NBT, and adds no serialized format.
 
@@ -826,7 +826,10 @@ try overworld.forEachChunk(regionX: -1, regionZ: 0, skipping: Chunk.keysNotNeede
 
 Invalid or empty starts and temples/huts explicitly marked as unplaced are excluded. Minecraft
 doesn't record a universal placement flag for every structure type; unknown placement is retained.
-For a map of explored terrain, also check `Chunk.isFullyGenerated`.
+For a map of explored terrain, also check `Chunk.isFullyGenerated`. Don't compare `Chunk.status`
+with `full` yourself: after an upgrade, Minecraft can save finished chunks from older versions with
+an earlier status until it next loads them. An Overworld chunk from before 1.18 has nothing below
+Y 0 until then.
 
 ```swift
 // Structures are recorded in the chunk they start in; skip block data for a fast scan.
@@ -2065,10 +2068,12 @@ For example:
 | Version | Data version | Change | Handling |
 |---|---|---|---|
 | 1.18 | 2844 | Chunk fields moved to the root; `block_states` and `biomes` became paletted containers | Older named palettes, numeric biomes and embedded entities are normalized through the shared upgrade reader; numeric block storage remains unsupported |
+| 1.18 | 2832 | A finished Overworld chunk from an older version that the game upgraded but hasn't loaded since is saved with `Status` back at `empty` and its real progress in `below_zero_retrogen.target_status`, as `heightmaps` or (since 1.20) `spawn`. 26.4 moves this to `retrogen`, marked `has_below_zero_retrogen` | `Chunk.isFullyGenerated` counts it as finished; the part below Y 0 doesn't exist yet |
 | 1.20.5 | | LZ4 chunk compression (lz4-java block framing) | Supported; checksums are not verified |
 | 26.1 | | Vanilla dimensions moved to `dimensions/minecraft/*`, player files to `players/`, world settings to `data/minecraft/` | Both the new and old layouts are read |
 | 26.3 | 5009 | Block palettes use `id`/`properties`, may be lists of strings, and omit default properties | All forms are accepted |
 | 26.4 | 5116 | Biomes stored per block (4096 per section); `Status` renamed to `status` in the same upgrade | Detected from the data length; a one-name palette, which has no data, follows the `status`/`Status` spelling; both names are read |
+| 26.4 | 5116 | A finished older chunk that the game upgraded but hasn't loaded since is saved with `status` back at `noise_biomes`, its real progress in `retrogen.target_status` and its 4×4×4 biome cells in `noise_biomes` | `Chunk.isFullyGenerated` takes the later of the two; until the biome step has run, biomes are read from `noise_biomes` as cells |
 
 Chunks upgraded from pre-1.18 worlds can keep a leftover `Level: {Structures}` compound. These chunks are parsed normally.
 
@@ -2093,8 +2098,9 @@ terrain payload; a world's current version does not establish the format of each
 Callers that already have complete terrain should reuse `entities(in: Chunk)`.
 
 The adapter does not supply Minecraft's loader-only `__context` or simulate future terrain
-generation below the original build range. Its proofs compare the game's no-context upgrade;
-dimension/generator-dependent regeneration metadata and numeric block storage remain on #255.
+generation below the original build range. Its proofs compare the game's no-context upgrade, and
+separately the Overworld chunks that a newer game upgraded with that context, saved and never
+loaded. Numeric block storage remains on #255.
 This is format interpretation, not a save converter.
 
 Older numeric item IDs use Minecraft's generated ItemIdFix table before the existing named-item
