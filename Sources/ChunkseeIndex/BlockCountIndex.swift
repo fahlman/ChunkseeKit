@@ -124,38 +124,75 @@ public struct BlockCountIndex: Sendable {
                           checkingCancellation checkCancellation: () throws -> Void) rethrows -> DepositMatches {
         try checkCancellation()
         guard !groups.isEmpty else { return DepositMatches(totalCount: 0, nearest: []) }
-        var found: [ChunkDeposit] = []
+        var grouping = NotableBlock.DepositGrouping(catalog: catalog, requested: groups)
+        var nearest = NearestRows(limit: max(limit, 0)), totalCount = 0
         for entry in regions.values {
             try checkCancellation()
             guard let counts = entry.counts else { continue }
             for (chunk, values) in counts.chunks {
                 try checkCancellation()
-                for deposit in NotableBlock.Deposit.grouped(values, using: catalog) where groups.contains(deposit.block) {
-                    found.append(.init(chunk: chunk, deposit: deposit))
+                grouping.combine(values)
+                totalCount += grouping.rows.count
+                guard limit > 0, !grouping.rows.isEmpty else { continue }
+                let distance = origin.distance(to: chunk)
+                for row in grouping.rows {
+                    try nearest.insert(.init(distance: distance, rank: row.rank,
+                                             value: .init(chunk: chunk, deposit: row.deposit)),
+                                       checkingCancellation: checkCancellation)
                 }
             }
         }
-        return try DepositMatches(totalCount: found.count,
-                                  nearest: Self.nearest(found, from: origin, limit: limit,
-                                                        checkingCancellation: checkCancellation))
+        return DepositMatches(totalCount: totalCount,
+                              nearest: try nearest.ranked(checkingCancellation: checkCancellation))
     }
 
-    private static func nearest(_ values: [ChunkDeposit], from origin: BlockSearchOrigin, limit: Int,
-                                checkingCancellation checkCancellation: () throws -> Void) rethrows -> [ChunkDeposit] {
-        try checkCancellation()
-        guard limit > 0 else { return [] }
-        let ranked = try values.map {
-            try checkCancellation()
-            return (value: $0, distance: origin.distance(to: $0.chunk))
-        }.sorted {
-            try checkCancellation()
-            if $0.distance != $1.distance { return $0.distance < $1.distance }
-            return ($0.value.chunk.x, $0.value.chunk.z, $0.value.deposit.block.id)
-                < ($1.value.chunk.x, $1.value.chunk.z, $1.value.deposit.block.id)
+    /// The first `limit` rows of the complete ranking, without holding or sorting every match.
+    /// Once `limit` rows are known, a row ranked after all of them can't be in the result.
+    private struct NearestRows {
+        struct Row {
+            let distance: Double
+            /// Catalog ranks follow group identity, the last tie break.
+            let rank: Int
+            let value: ChunkDeposit
+
+            func precedes(_ other: Self) -> Bool {
+                if distance != other.distance { return distance < other.distance }
+                return (value.chunk.x, value.chunk.z, rank) < (other.value.chunk.x, other.value.chunk.z, other.rank)
+            }
         }
-        return try ranked.prefix(limit).map {
+
+        let limit: Int
+        private var rows: [Row] = []
+        /// The last row that can still be in the result, once there are `limit` of them.
+        private var cutoff: Row?
+
+        init(limit: Int) { self.limit = limit }
+
+        mutating func insert(_ row: Row, checkingCancellation checkCancellation: () throws -> Void) rethrows {
+            if let cutoff, cutoff.precedes(row) { return }
+            rows.append(row)
+            // Sorting only when the surplus reaches the limit spreads each sort over that many rows.
+            if rows.count - limit >= limit { try keepNearest(checkingCancellation: checkCancellation) }
+        }
+
+        mutating func ranked(checkingCancellation checkCancellation: () throws -> Void) rethrows -> [ChunkDeposit] {
+            try keepNearest(checkingCancellation: checkCancellation)
+            // A large limit can keep every match, so copying them must stop on cancellation too.
+            return try rows.map {
+                try checkCancellation()
+                return $0.value
+            }
+        }
+
+        private mutating func keepNearest(checkingCancellation checkCancellation: () throws -> Void) rethrows {
             try checkCancellation()
-            return $0.value
+            try rows.sort {
+                try checkCancellation()
+                return $0.precedes($1)
+            }
+            guard rows.count >= limit else { return }
+            rows.removeSubrange(limit...)
+            cutoff = rows.last
         }
     }
 }
