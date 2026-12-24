@@ -97,13 +97,17 @@ import Testing
             // namespace rule in save upgrades. Both cached readers inherit it.
             // The macOS 27.3 minimum (#383) changes only Package.swift's platforms; neither cached
             // reader's output or meaning changes.
+            // Older tag folder names (#371) only change which tag files are found. Neither cached reader
+            // reads tags.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
             ],
         ]
     }

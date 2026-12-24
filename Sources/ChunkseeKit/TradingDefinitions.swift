@@ -6,11 +6,11 @@ import Foundation
 public struct TradingDefinitions: Sendable, Equatable {
     let tradeSets: [String: Bool]
 
-    fileprivate static func read(in packs: [WorldResourcePack]) throws -> Self {
-        let sets = try WorldResourcePack.Registry(directory: "trade_set", in: packs)
-        let trades = try WorldResourcePack.Registry(directory: "villager_trade", in: packs)
-        let amounts = try WorldResourcePack.Registry(directory: "context_int_provider", in: packs)
-        var tags = try ResourceTagReader(registry: "villager_trade", packs: packs)
+    fileprivate static func read(in stack: WorldResourceStack) throws -> Self {
+        let sets = try WorldResourcePack.Registry(directory: "trade_set", in: stack)
+        let trades = try WorldResourcePack.Registry(directory: "villager_trade", in: stack)
+        let amounts = try WorldResourcePack.Registry(directory: "context_int_provider", in: stack)
+        var tags = try ResourceTagReader(registry: "villager_trade", stack: stack)
         var budget = ResourceReadBudget(), answers: [String: Bool] = [:]
         let identifiers = Set(GeneratedTradingFacts.professions.values.flatMap(\.values))
         guard identifiers.count <= 4096 else { return Self(tradeSets: [:]) }
@@ -104,7 +104,7 @@ public struct TradingDefinitions: Sendable, Equatable {
 extension GameAssets {
     /// Reads potential trade definitions from this jar without a game-version check.
     public func tradingDefinitions() throws -> TradingDefinitions {
-        try TradingDefinitions.read(in: [.zip(resources)])
+        try TradingDefinitions.read(in: .init(game: self))
     }
 }
 
@@ -114,7 +114,7 @@ extension World {
     /// sets/members, 64 tag/reference levels, 16 MiB/file, 64 MiB total and 65,536 lookup/member steps.
     /// Retain this snapshot for Villager.supportsTrading(using:); saved offers stay independent.
     public func tradingDefinitions(assets: GameAssets?) throws -> TradingDefinitions {
-        guard let packs = try resourcePacks(assets: assets) else { return TradingDefinitions(tradeSets: [:]) }
-        return try TradingDefinitions.read(in: packs)
+        guard let stack = try resourcePacks(assets: assets) else { return TradingDefinitions(tradeSets: [:]) }
+        return try TradingDefinitions.read(in: stack)
     }
 }

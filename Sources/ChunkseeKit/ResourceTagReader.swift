@@ -60,8 +60,8 @@ struct ResourceTagReader {
     private var tags: [String: ResourceRead<GameTag>] = [:]
     private var visiting: Set<String> = []
 
-    init(registry: String, packs: [WorldResourcePack]) throws {
-        resources = try WorldResourcePack.Registry(directory: "tags/" + registry, in: packs)
+    init(registry: String, stack: WorldResourceStack) throws {
+        resources = try WorldResourcePack.Registry(tagsFor: registry, in: stack)
     }
 
     mutating func read(_ id: String, budget: inout ResourceReadBudget,

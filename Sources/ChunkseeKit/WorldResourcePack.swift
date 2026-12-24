@@ -6,14 +6,74 @@ extension World {
 
     /// One caller-selected game jar and saved enabled-pack policy for file-backed world resources.
     /// Nil rejects the whole over-budget query instead of silently truncating its packs.
-    func resourcePacks(assets: GameAssets?) throws -> [WorldResourcePack]? {
+    func resourcePacks(assets: GameAssets?) throws -> WorldResourceStack? {
         try Task.checkCancellation()
         guard allowsResourceQuery else { return nil }
         // Minecraft uses the running game's resources even for newer saves. The caller selects
         // the game; resource presence and parsing establish what is available from that choice.
         let vanilla = assets.map { WorldResourcePack.zip($0.resources) } ?? .unavailable
-        return try WorldResourcePack.load(enabled: level.enabledDataPacks, in: url, vanilla: vanilla)
+        return WorldResourceStack(
+            packs: try WorldResourcePack.load(enabled: level.enabledDataPacks, in: url, vanilla: vanilla),
+            folders: assets?.folders ?? .current)
     }
+}
+
+/// Enabled packs, highest priority first, together with the folder names of the game that loads them.
+struct WorldResourceStack {
+    static let empty = Self(packs: [], folders: .current)
+    static let unavailable = Self(packs: [.unavailable], folders: .current)
+
+    let packs: [WorldResourcePack]
+    let folders: GameFolderNames
+
+    /// A jar read by itself is both the only pack and the game.
+    init(game: GameAssets) { self.init(packs: [.zip(game.resources)], folders: game.folders) }
+
+    fileprivate init(packs: [WorldResourcePack], folders: GameFolderNames) {
+        self.packs = packs; self.folders = folders
+    }
+}
+
+/// The names one game uses for data folders that were later renamed. The game picks them for every
+/// pack, even a pack that also holds files under another game's names. They are read once, from the
+/// jar's list of files when it is opened, so a jar that changes afterward isn't taken for a current game.
+struct GameFolderNames: Sendable {
+    /// Without a jar nothing shows that an older game is loading the packs, and a current game
+    /// ignores the older folders.
+    static let current = Self(paths: [])
+
+    /// Current directory to this game's own name for it, only where they differ.
+    private let olderNames: [String: String]
+
+    /// Files, not a version number, show which names a game uses. It renamed these folders together,
+    /// so any of them speaks for a registry whose tags the jar doesn't have. Only a file that the
+    /// registry listing accepts is evidence; its contents aren't read.
+    init(paths: [String]) {
+        var folders = Set<String>()
+        for path in paths {
+            let parts = path.split(separator: "/", maxSplits: 4)
+            guard parts.count == 5, parts[2] == "tags" else { continue }
+            let folder = "tags/" + parts[3]
+            if !folders.contains(folder), WorldResourcePack.identifier(for: path, in: folder) != nil {
+                folders.insert(folder)
+            }
+        }
+        let usesOlderNames = folders.isDisjoint(with: Self.tagFolders.keys)
+            && !folders.isDisjoint(with: Self.tagFolders.values)
+        olderNames = usesOlderNames ? Self.tagFolders : [:]
+    }
+
+    /// The folder holding a registry's tags: its ID's path, except where the game uses an older name.
+    func tagDirectory(for registry: String) -> String {
+        let directory = "tags/" + registry
+        return olderNames[directory] ?? directory
+    }
+
+    /// Every exception in 1.18.2's TagManager to a registry's path naming its tag folder.
+    private static let tagFolders = [
+        "tags/block": "tags/blocks", "tags/entity_type": "tags/entity_types", "tags/fluid": "tags/fluids",
+        "tags/game_event": "tags/game_events", "tags/item": "tags/items",
+    ]
 }
 
 /// One enabled data-pack order and safe-path policy for dimension, biome and lighting resources.
@@ -80,10 +140,14 @@ enum WorldResourcePack {
         private let sources: [WorldResourcePack]
         private let identifiers: Set<String>
 
-        init(directory: String, in packs: [WorldResourcePack]) throws {
+        init(tagsFor registry: String, in stack: WorldResourceStack) throws {
+            try self.init(directory: stack.folders.tagDirectory(for: registry), in: stack)
+        }
+
+        init(directory: String, in stack: WorldResourceStack) throws {
             self.directory = directory
             var ids = Set<String>(), sources: [WorldResourcePack] = []
-            for pack in packs {
+            for pack in stack.packs {
                 try Task.checkCancellation()
                 guard let found = try pack.identifiers(in: directory) else {
                     sources.append(.unavailable)
@@ -195,7 +259,7 @@ enum WorldResourcePack {
         }
     }
 
-    private static func identifier(for path: String, in directory: String) -> String? {
+    fileprivate static func identifier(for path: String, in directory: String) -> String? {
         guard validPath(path), path.hasSuffix(".json") else { return nil }
         let parts = path.split(separator: "/"), category = directory.split(separator: "/")
         guard parts.count > category.count + 2, parts[0] == "data",

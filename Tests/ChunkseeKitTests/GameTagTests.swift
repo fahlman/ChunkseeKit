@@ -95,6 +95,120 @@ import ChunkseeKitTestSupport
         }
     }
 
+    /// Values from the 1.18.2 client jar, whose block tags are all in tags/blocks.
+    private func olderLogTags() throws -> [TestZIP.Entry] {
+        try [
+            tag("blocks", "logs", ["#logs_that_burn", "#crimson_stems", "#warped_stems"]),
+            tag("blocks", "logs_that_burn", ["#oak_logs"]),
+            tag("blocks", "oak_logs", ["oak_log", "oak_wood", "stripped_oak_log", "stripped_oak_wood"]),
+            tag("blocks", "crimson_stems", ["crimson_stem"]),
+            tag("blocks", "warped_stems", ["warped_stem"]),
+            tag("blocks", "diamond_ores", ["diamond_ore", "deepslate_diamond_ore"]),
+        ]
+    }
+
+    @Test func olderGameReadsItsOwnTagFoldersThroughEveryPackAndReference() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let jar = try assets(olderLogTags())
+        let logs = ["oak_log", "oak_wood", "stripped_oak_log", "stripped_oak_wood", "crimson_stem", "warped_stem"]
+            .map { "minecraft:" + $0 }
+        #expect(try jar.tag("logs", in: "block")?.members.map(\.id) == logs)
+        #expect(try jar.tag("diamond_ores", in: "minecraft:block")?.members.count == 2)
+        // That release declares no ores tag; its ore groups must not suggest one.
+        #expect(try jar.tag("ores", in: "block") == nil)
+
+        try folder("low", root: root, entries: [tag("blocks", "oak_logs", ["test:log"]), tag("blocks", "test:empty", []),
+                                                tag("blocks", "test:broken", ["#test:absent"])])
+        try zip("high.zip", root: root, entries: [tag("blocks", "crimson_stems", ["test:stem"], replace: true)])
+        let tags = try world(root, packs: ["vanilla", "file/low", "file/high.zip"])
+            .tags(for: ["logs", "test:empty", "test:broken", "test:absent"], in: "block", assets: jar)
+        #expect(tags["minecraft:logs"]?.members.map(\.id) == Array(logs.prefix(4)) + ["test:log", "test:stem", "minecraft:warped_stem"])
+        #expect(tags["test:empty"]?.members == [])
+        #expect(tags["test:broken"] == nil && tags["test:absent"] == nil)
+    }
+
+    @Test func theGameChoosesOneSpellingForAPackHoldingBoth() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        for (current, older) in [("block", "blocks"), ("entity_type", "entity_types"), ("fluid", "fluids"),
+                                 ("game_event", "game_events"), ("item", "items")] {
+            try folder("both", root: root, entries: [tag(current, "test:tag", ["test:current"], replace: true),
+                                                     tag(older, "test:tag", ["test:older"], replace: true),
+                                                     tag(older, "test:older_only", ["test:older"], replace: true)])
+            // The jar's own packs needn't be enabled, or tag this registry, to show its spelling.
+            for packs in [["vanilla", "file/both"], ["file/both"]] {
+                let world = try world(root, packs: packs)
+                func read(_ jar: GameAssets?) throws -> [String: [String]] {
+                    try world.tags(for: ["test:tag", "test:older_only"], in: current, assets: jar)
+                        .mapValues { $0.members.map(\.id) }
+                }
+                for folder in ["blocks", "items"] {
+                    #expect(try read(assets([tag(folder, "test:game", [])]))
+                            == ["test:tag": ["test:older"], "test:older_only": ["test:older"]])
+                }
+                // A current game, a jar without evidence and no jar all keep the current names.
+                for jar in [try assets([tag("block", "test:game", [])]), try assets([]), nil] {
+                    #expect(try read(jar) == ["test:tag": ["test:current"]])
+                }
+            }
+        }
+    }
+
+    @Test func onlyFilesThatCanBeTagsShowAGamesFolderNames() throws {
+        // Neither a file that isn't JSON nor a name Minecraft can't use is a tag.
+        let strays = { (folder: String) in
+            ["README.txt", "Not A Tag.json", ".json"].map {
+                TestZIP.Entry(path: "data/minecraft/tags/\(folder)/\($0)", text: "{}")
+            }
+        }
+        let older = try assets(olderLogTags() + strays("item") + strays("block"))
+        #expect(try older.tag("crimson_stems", in: "block")?.members.map(\.id) == ["minecraft:crimson_stem"])
+
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try folder("both", root: root, entries: [tag("item", "test:tag", ["test:current"], replace: true),
+                                                 tag("items", "test:tag", ["test:older"], replace: true)])
+        let world = try world(root, packs: ["file/both"])
+        #expect(try world.tags(for: ["test:tag"], in: "item", assets: assets(strays("blocks")))["test:tag"]?.members.map(\.id)
+                == ["test:current"])
+        // A tag file that can't be read still shows the name of its folder.
+        let unreadable = try assets(olderLogTags() + [.init(path: "data/minecraft/tags/block/broken.json", text: "{")])
+        #expect(try world.tags(for: ["test:tag"], in: "item", assets: unreadable)["test:tag"]?.members.map(\.id)
+                == ["test:current"])
+    }
+
+    @Test func aJarThatChangesAfterOpeningKeepsItsFolderNames() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try folder("both", root: root, entries: [tag("block", "test:tag", ["test:current"], replace: true),
+                                                 tag("blocks", "test:tag", ["test:older"], replace: true),
+                                                 tag("blocks", "test:added", ["test:older"])])
+        let file = root.appendingPathComponent("game.jar")
+        let entries = try [TestZIP.Entry(path: "version.json", text: #"{"id":"fixture","world_version":1}"#)] + olderLogTags()
+        try Data(TestZIP.zip(entries)).write(to: file)
+        let jar = try #require(try GameAssets(contentsOf: file))
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data([0]))
+        try handle.close()
+        #expect(!jar.isUnchanged)
+        for packs in [["vanilla", "file/both"], ["file/both"]] {
+            let tags = try world(root, packs: packs).tags(for: ["test:tag", "test:added"], in: "block", assets: jar)
+            #expect(tags["test:tag"]?.members.map(\.id) == ["test:older"])
+            // Without a replacing layer, the changed jar's own files are still needed.
+            #expect((tags["test:added"] == nil) == packs.contains("vanilla"))
+        }
+        #expect(try jar.tag("logs", in: "block") == nil)
+    }
+
+    @Test func registriesNeverRenamedKeepTheirFolderUnderAnOlderGame() throws {
+        let jar = try assets(olderLogTags() + [tag("worldgen/biome", "is_forest", ["forest"]),
+                                               tag("point_of_interest_type", "village", ["meeting"])])
+        #expect(try jar.tag("is_forest", in: "worldgen/biome")?.members.map(\.id) == ["minecraft:forest"])
+        #expect(try jar.tag("village", in: "point_of_interest_type")?.members.map(\.id) == ["minecraft:meeting"])
+    }
+
     @Test func optionalMissingTagsAreSkippedButMalformedOrCyclicTagsStayUnknown() throws {
         let jar = try assets([
             tag("block", "test:optional", [["id": "#test:absent", "required": false], "test:real"]),
