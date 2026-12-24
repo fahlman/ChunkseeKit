@@ -50,11 +50,19 @@ import Testing
         let terrain4 = InterpretationVersion(domain: "terrain", revision: 4,
             generatedFacts: "bf59cfb13ab554267afaad8c5a58fc79e18cb599c52460e71bcfb50c7687eb62",
             dependencies: [])
+        let terrain5 = InterpretationVersion(domain: "terrain", revision: 5,
+            generatedFacts: "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d",
+            dependencies: [])
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts36Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 36,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
+        let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain5])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -97,20 +105,37 @@ import Testing
             // namespace rule in save upgrades. Both cached readers inherit it.
             // The macOS 27.3 minimum (#383) changes only Package.swift's platforms; neither cached
             // reader's output or meaning changes.
-            // Older tag folder names (#371) only change which tag files are found. Neither cached reader
-            // reads tags.
-            // Older advancement folders (#386) use the same owner; neither cached reader reads advancements.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
+                "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
+                "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
+            ],
+            // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
+            // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
+            // keep only finished chunks, so they inherit it.
+            // Older tag folder names (#371) only change which tag files are found. Neither cached reader
+            // reads tags.
+            // Older advancement folders (#386) use the same owner; neither cached reader reads advancements.
+            regionFacts36Terrain5: [
+                "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
+                "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
+                "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
+            ],
+            blockCounts1Terrain5: [
+                "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
+                "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
+                "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
             ],
         ]
     }

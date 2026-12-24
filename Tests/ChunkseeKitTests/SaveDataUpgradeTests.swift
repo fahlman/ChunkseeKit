@@ -415,7 +415,8 @@ import ChunkseeKitTestSupport
             #expect(ids(actual.enderChest) == ids(expected.enderChest))
         case "chunk":
             let actual = try Chunk(nbt: input)
-            var fields = try #require(retainedTerrain(output, "chunk, saved \(record.version)").compound)
+            try expectPendingBlockBiomes(output, "chunk, saved \(record.version)")
+            var fields = try #require(output.compound)
             fields["DataVersion"] = .int(Int32.max)
             let expected = try Chunk(nbt: .compound(fields))
             #expect(actual.block(x: 0, y: 64, z: 0) == expected.block(x: 0, y: 64, z: 0))
