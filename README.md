@@ -863,6 +863,18 @@ for (x, z, _) in overworld.regionFiles() {
 let pockets = player.inventory + player.enderChest   // PlayerInfo
 ```
 
+`containers`, `contents` and `creatures` read a region's terrain file and its entity file, and throw if
+either can't be opened. To keep what the other one holds, open each listed file yourself:
+
+```swift
+for folder in [Dimension.Folder.terrain, .entities] {
+    for (_, _, url) in overworld.regionFiles(folder) {
+        guard let file = try? RegionFile(contentsOf: url) else { print("can't read", url.path); continue }
+        for container in try file.containers(from: folder) { print(container.kind) }
+    }
+}
+```
+
 `GameAssets.Version.isStable` and `buildTime` preserve the jar's own release flag and ISO-8601
 build instant from `version.json`. Missing or malformed optional metadata stays unknown without
 discarding other readable resources. Clients choose installed game files using these runtime

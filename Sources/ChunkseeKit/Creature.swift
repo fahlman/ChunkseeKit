@@ -289,13 +289,26 @@ extension Dimension {
 
     /// Living mobs in one region's older embedded records and separate entity file.
     public func creatures(regionX: Int, regionZ: Int) throws -> [Creature] {
-        var result: [Creature] = []
-        try forEachChunk(.terrain, regionX: regionX, regionZ: regionZ,
-                         skipping: Chunk.keysNotNeededForEmbeddedEntities) { _, _, nbt in
-            result += Creature.creatures(in: ChunkRecords(nbt, needs: .creatures).entities)
+        try [Folder.terrain, .entities].flatMap { folder in
+            try region(folder, x: regionX, z: regionZ)?.creatures(from: folder) ?? []
         }
-        try forEachChunk(.entities, regionX: regionX, regionZ: regionZ) { _, _, nbt in
-            result += Creature.creatures(inEntityChunk: nbt)
+    }
+}
+
+extension RegionFile {
+    /// Living mobs in this one file, read the way `folder` saves them: older worlds keep mobs in
+    /// terrain files, newer ones in entity files. A caller that reads the two files separately keeps
+    /// what one holds when the other can't be opened.
+    public func creatures(from folder: Dimension.Folder) throws -> [Creature] {
+        var result: [Creature] = []
+        switch folder {
+        case .terrain:
+            try forEachChunk(skipping: Chunk.keysNotNeededForEmbeddedEntities) { _, _, nbt in
+                result += Creature.creatures(in: ChunkRecords(nbt, needs: .creatures).entities)
+            }
+        case .entities:
+            try forEachChunk { _, _, nbt in result += Creature.creatures(inEntityChunk: nbt) }
+        case .pointsOfInterest: break
         }
         return result
     }

@@ -78,21 +78,7 @@ public struct Dimension: Sendable {
     /// Opening errors and errors thrown by `body` (including cancellation) propagate immediately.
     public func forEachChunk(_ folder: Folder = .terrain, regionX: Int, regionZ: Int,
                              skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
-        guard let region = try region(folder, x: regionX, z: regionZ) else { return }
-        for (x, z) in region.chunkCoordinates {
-            guard let nbt = try? region.chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
-            try body(x, z, nbt)
-        }
-    }
-
-    /// Every readable chunk of one region file in a folder, with the entries in `skipping` left
-    /// out. Chunks that can't be read are skipped, so one damaged chunk doesn't hide the rest.
-    func chunks(_ folder: Folder, regionX: Int, regionZ: Int, skipping: Set<String> = []) throws -> [(localX: Int, localZ: Int, nbt: NBT)] {
-        var chunks: [(localX: Int, localZ: Int, nbt: NBT)] = []
-        try forEachChunk(folder, regionX: regionX, regionZ: regionZ, skipping: skipping) { x, z, nbt in
-            chunks.append((x, z, nbt))
-        }
-        return chunks
+        try region(folder, x: regionX, z: regionZ)?.forEachChunk(skipping: skipping, body)
     }
 
     /// The chunk at absolute chunk coordinates, or `nil` if it hasn't been generated.
