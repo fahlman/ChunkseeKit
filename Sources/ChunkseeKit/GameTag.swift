@@ -30,13 +30,14 @@ public struct GameTag: Sendable, Equatable {
 
 extension GameAssets {
     /// Reads a tag from this jar for any registry ID, such as block, entity_type or
-    /// worldgen/biome. Minecraft uses the registry ID's path as its resource directory.
+    /// worldgen/biome. Minecraft uses the registry ID's path as its resource directory; a jar from
+    /// before some folders were renamed is read under its own names.
     /// Nested tags, replace and optional tag references use the shared reader.
     /// Missing, malformed, cyclic or over-budget tags return nil; a valid empty tag is retained.
     /// No game-version gate or built-in membership list is applied.
     public func tag(_ identifier: String, in registry: String) throws -> GameTag? {
         guard let id = Self.resourceID(identifier) else { return nil }
-        return try GameTag.read([id.description], registry: registry, packs: [.zip(resources)])[id.description]
+        return try GameTag.read([id.description], registry: registry, stack: .init(game: self))[id.description]
     }
 }
 
@@ -53,17 +54,17 @@ extension World {
     /// JSON and 65,536 reference/member steps. No world writes or persistent cache are made.
     public func tags(for identifiers: Set<String>, in registry: String, assets: GameAssets?) throws -> [String: GameTag] {
         try Task.checkCancellation()
-        guard identifiers.count <= 4096, let packs = try resourcePacks(assets: assets) else { return [:] }
-        return try GameTag.read(identifiers, registry: registry, packs: packs)
+        guard identifiers.count <= 4096, let stack = try resourcePacks(assets: assets) else { return [:] }
+        return try GameTag.read(identifiers, registry: registry, stack: stack)
     }
 }
 
 extension GameTag {
-    fileprivate static func read(_ identifiers: Set<String>, registry: String, packs: [WorldResourcePack]) throws -> [String: GameTag] {
+    fileprivate static func read(_ identifiers: Set<String>, registry: String, stack: WorldResourceStack) throws -> [String: GameTag] {
         try Task.checkCancellation()
         guard let directory = GameAssets.resourceID(registry) else { return [:] }
         let ids = Set(identifiers.compactMap { GameAssets.resourceID($0)?.description })
-        var reader = try ResourceTagReader(registry: directory.path, packs: packs)
+        var reader = try ResourceTagReader(registry: directory.path, stack: stack)
         var budget = ResourceReadBudget(), result: [String: GameTag] = [:]
         for id in ids.sorted() {
             if case .value(let tag) = try reader.read(id, budget: &budget, element: { _, _ in .value(()) }) {

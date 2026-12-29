@@ -112,6 +112,12 @@ def legacy_chunk_source(facts, notice):
         result += f"    static let {name} = {int(facts['boundaries'][source])}\n"
     result += "    // Repeated ChunkDeleteLightFix instances; any later reset invalidates saved light.\n"
     result += f"    static let lightResetBoundary = {max(map(int, facts['lightResets']))}\n"
+    for name, comment in [("finishedBelowZeroTargets", "How ChunkHeightAndBiomeFix and RemapChunkStatusFix record that an Overworld chunk was full."),
+                          ("statusesWithoutBlockBiomes", "MoveNoiseBiomesFix.STATUSES_WITHOUT_BIOMES.")]:
+        if not facts[name] or any(not re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", value) for value in facts[name]):
+            raise ValueError("Invalid chunk status")
+        result += f"    // {comment}\n"
+        result += f"    static let {name}: Set<String> = [" + ", ".join(map(quoted, facts[name])) + "]\n"
     for name, source in {"oldSectionCount": "OLD_SECTION_COUNT", "newSectionCount": "NEW_SECTION_COUNT",
                          "newMinSectionY": "NEW_MIN_SECTION_Y", "heightmapBits": "HEIGHTMAP_BITS",
                          "biomeContainerSize": "BIOME_CONTAINER_SIZE"}.items():
@@ -143,12 +149,16 @@ def legacy_chunk_proofs(facts, notice):
     result = notice + "// Whole synthetic chunks passed through Minecraft's complete CHUNK fix chain.\n"
     result += "enum GeneratedLegacyChunkProofs {\n"
     result += "    struct Record: Sendable { let name: String; let version: Int; let input: String; let output: String }\n"
-    result += "    static let records: [Record] = [\n"
-    for row in facts["records"]:
-        source = quoted(json.dumps(row["input"], separators=(",", ":"), sort_keys=True))
-        output = quoted(json.dumps(row["output"], separators=(",", ":"), sort_keys=True))
-        result += f"        .init(name: {quoted(row['name'])}, version: {row['version']}, input: {source}, output: {output}),\n"
-    return result + "    ]\n}\n"
+    for name, rows in [("records", facts["records"]), ("unloaded", facts["unloadedRecords"])]:
+        if name == "unloaded":
+            result += "    // Overworld chunks upgraded without being loaded; each output's DataVersion is the version that wrote it.\n"
+        result += f"    static let {name}: [Record] = [\n"
+        for row in rows:
+            source = quoted(json.dumps(row["input"], separators=(",", ":"), sort_keys=True))
+            output = quoted(json.dumps(row["output"], separators=(",", ":"), sort_keys=True))
+            result += f"        .init(name: {quoted(row['name'])}, version: {row['version']}, input: {source}, output: {output}),\n"
+        result += "    ]\n"
+    return result + "}\n"
 
 
 def saved_text_sources(facts, notice):

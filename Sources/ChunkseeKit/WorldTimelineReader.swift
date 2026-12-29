@@ -8,12 +8,12 @@ struct WorldTimelineReader<Projection: WorldTimelineProjection> {
     private var budget = ResourceReadBudget()
 
     init(world: World, assets: GameAssets?) throws {
-        try self.init(packs: world.resourcePacks(assets: assets) ?? [.unavailable])
+        try self.init(stack: world.resourcePacks(assets: assets) ?? .unavailable)
     }
 
-    private init(packs: [WorldResourcePack]) throws {
-        timelineResources = try WorldResourcePack.Registry(directory: "timeline", in: packs)
-        tagReader = try ResourceTagReader(registry: "timeline", packs: packs)
+    private init(stack: WorldResourceStack) throws {
+        timelineResources = try WorldResourcePack.Registry(directory: "timeline", in: stack)
+        tagReader = try ResourceTagReader(registry: "timeline", stack: stack)
     }
 
     mutating func read(_ references: DimensionTime.Timelines) throws -> [Projection]? {
