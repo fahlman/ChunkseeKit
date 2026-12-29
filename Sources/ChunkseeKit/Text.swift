@@ -146,21 +146,39 @@ extension Dimension {
     /// entity containers from `region/`, then container entities from `entities/`.
     /// Unreadable chunks are skipped; file-opening errors propagate.
     public func contents(regionX: Int, regionZ: Int) throws -> RegionContents {
-        try readContents(regionX: regionX, regionZ: regionZ, includingSigns: true)
+        var found = RegionContents(containers: [], signs: [])
+        for folder in [Folder.terrain, .entities] {
+            guard let contents = try region(folder, x: regionX, z: regionZ)?.contents(from: folder) else { continue }
+            found.containers += contents.containers
+            found.signs += contents.signs
+        }
+        return found
+    }
+}
+
+extension RegionFile {
+    /// Every container and sign with text in this one file, read the way `folder` saves them. A
+    /// caller that reads the terrain and entity files separately keeps what one holds when the other
+    /// can't be opened.
+    public func contents(from folder: Dimension.Folder) throws -> RegionContents {
+        try readContents(from: folder, includingSigns: true)
     }
 
-    func readContents(regionX: Int, regionZ: Int, includingSigns: Bool) throws -> RegionContents {
+    func readContents(from folder: Dimension.Folder, includingSigns: Bool) throws -> RegionContents {
         var found = RegionContents(containers: [], signs: [])
-        let needs: ChunkRecords.Needs = includingSigns ? [.containers, .signs] : .containers
-        try forEachChunk(.terrain, regionX: regionX, regionZ: regionZ,
-                         skipping: Chunk.keysNotNeededForContainers) { _, _, nbt in
-            let records = ChunkRecords(nbt, needs: needs)
-            found.containers += ItemContainer.containers(in: records)
-            if includingSigns { found.signs += Sign.signs(in: records) }
-        }
-        try forEachChunk(.entities, regionX: regionX, regionZ: regionZ) { _, _, nbt in
-            let entities = NormalizedEntities(nbt)
-            found.containers += ItemContainer.containers(in: entities)
+        switch folder {
+        case .terrain:
+            let needs: ChunkRecords.Needs = includingSigns ? [.containers, .signs] : .containers
+            try forEachChunk(skipping: Chunk.keysNotNeededForContainers) { _, _, nbt in
+                let records = ChunkRecords(nbt, needs: needs)
+                found.containers += ItemContainer.containers(in: records)
+                if includingSigns { found.signs += Sign.signs(in: records) }
+            }
+        case .entities:
+            try forEachChunk { _, _, nbt in
+                found.containers += ItemContainer.containers(in: NormalizedEntities(nbt))
+            }
+        case .pointsOfInterest: break
         }
         return found
     }

@@ -242,6 +242,15 @@ extension Chunk {
 extension Dimension {
     /// Every container in one region, without constructing unrelated signs or creature facts.
     public func containers(regionX: Int, regionZ: Int) throws -> [ItemContainer] {
-        try readContents(regionX: regionX, regionZ: regionZ, includingSigns: false).containers
+        try [Folder.terrain, .entities].flatMap { folder in
+            try region(folder, x: regionX, z: regionZ)?.containers(from: folder) ?? []
+        }
+    }
+}
+
+extension RegionFile {
+    /// Every container in this one file, without constructing its signs. See `contents(from:)`.
+    public func containers(from folder: Dimension.Folder) throws -> [ItemContainer] {
+        try readContents(from: folder, includingSigns: false).containers
     }
 }

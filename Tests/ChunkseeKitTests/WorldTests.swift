@@ -148,6 +148,20 @@ import Testing
         #expect(found.isComplete)
         #expect(found.files.map { [$0.x, $0.z] } == [[-1, -2], [-1, 3], [4, -2]])
         #expect(found.files.map(\.url) == dimension.regionFiles(folder).map(\.url))
+        #expect(found.externalChunkFiles.isEmpty)
+        // Chunks too large for their region files, one of them in a region that has no other file. Names that no region file
+        // would look for are left out.
+        for name in ["c.-1.-33.mcc", "c.-32.-34.mcc", "c.-33.0.mcc", "c.31.5.mcc", "c.031.5.mcc", "c.0.0.mca", "r.0.0.mcc"] {
+            try Fixtures.write([0], to: directory.appendingPathComponent(name))
+        }
+        let external = dimension.readRegionFiles(folder)
+        #expect(external.files.map(\.url) == found.files.map(\.url))
+        #expect(external.externalChunkFiles.mapValues { $0.map(\.lastPathComponent) } == [
+            RegionPosition(x: -1, z: -2): ["c.-32.-34.mcc", "c.-1.-33.mcc"],
+            RegionPosition(x: -2, z: 0): ["c.-33.0.mcc"],
+            RegionPosition(x: 0, z: 0): ["c.31.5.mcc"],
+        ])
+        #expect(external.externalChunkFiles.values.joined().allSatisfy { $0.deletingLastPathComponent().path == directory.path })
         try FileManager.default.removeItem(at: directory)
         try Fixtures.write([0], to: directory)
         let failed = dimension.readRegionFiles(folder)
