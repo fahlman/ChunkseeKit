@@ -43,16 +43,22 @@ public struct RegionFile: Sendable {
         guard bytes.isEmpty || bytes.count >= 2 * Self.sectorSize else { throw RegionError.truncatedHeader }
     }
 
-    /// Parses `r.<x>.<z>.mca` into region coordinates.
+    /// Parses `r.<x>.<z>.mca` into region coordinates. Other spellings of the numbers count too, such as
+    /// `r.01.0.mca`, so that a listing can show such a file; Minecraft itself opens only `r.1.0.mca`.
     public static func parseCoordinates(_ name: String) -> (x: Int, z: Int)? {
         coordinates(in: name, first: "r", last: "mca")
     }
 
     /// The region a saved file belongs to: `r.<x>.<z>.mca` itself, or `c.<x>.<z>.mcc`, which holds one of its
-    /// chunks that is too large for it. Any other name gives nil.
+    /// chunks that is too large for it. Any other name gives nil, even one that spells the numbers another way.
     public static func region(ofFileNamed name: String) -> RegionPosition? {
-        parseCoordinates(name).map { RegionPosition(x: $0.x, z: $0.z) } ?? externalChunk(ofFileNamed: name)?.region
+        guard let (x, z) = parseCoordinates(name) else { return externalChunk(ofFileNamed: name)?.region }
+        let region = RegionPosition(x: x, z: z)
+        return name == fileName(of: region) ? region : nil
     }
+
+    /// The name Minecraft gives a region's file.
+    static func fileName(of region: RegionPosition) -> String { "r.\(region.x).\(region.z).mca" }
 
     /// The chunk an external file holds. Only names that a region file would look for count.
     static func externalChunk(ofFileNamed name: String) -> ChunkPosition? {

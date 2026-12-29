@@ -71,7 +71,7 @@ public struct Dimension: Sendable {
     }
 
     public func regionURL(_ folder: Folder = .terrain, at position: RegionPosition) -> URL {
-        directory(folder).appendingPathComponent("r.\(position.x).\(position.z).mca")
+        directory(folder).appendingPathComponent(RegionFile.fileName(of: position))
     }
 
     /// The region file at region coordinates in a folder, if it exists.

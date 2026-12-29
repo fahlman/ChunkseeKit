@@ -61,8 +61,14 @@ import Testing
             #expect(RegionFile.region(ofFileNamed: name) == RegionPosition(x: x, z: z), "\(name)")
         }
         for name in ["", "level.dat", "r.0.0.mcc", "c.0.0.mca", "c.0.mcc", "c.0.0.0.mcc", "c.+1.0.mcc", "c.01.0.mcc", "c..0.0.mcc",
-                     "c.9223372036854775808.0.mcc", "tmp1.mcc", "r.x.0.mca"] {
+                     "c.9223372036854775808.0.mcc", "tmp1.mcc", "r.x.0.mca", "r..1.0.mca", "r.1.0.mca.", "r.01.0.mca", "r.+1.0.mca",
+                     "r.-0.0.mca", "r.9223372036854775808.0.mca"] {
             #expect(RegionFile.region(ofFileNamed: name) == nil, "\(name)")
+        }
+        // Other spellings still parse, so that a listing can show such a file.
+        for name in ["r..1.0.mca", "r.1.0.mca.", "r.01.0.mca"] {
+            let position = RegionFile.parseCoordinates(name)
+            #expect(position?.x == 1 && position?.z == 0, "\(name)")
         }
         // The name a region file looks for is the one that leads back to it.
         let dir = try Fixtures.tempDirectory()
