@@ -1270,7 +1270,8 @@ invented for absent or unreadable fields. Even a horse with an unknown coat can 
 known markings. Clients choose labels, ordering and how to present these partial records.
 
 Three more facts are read from any mob that saves them, and stay nil otherwise. `soundVariant` is the
-saved sound type, such as `minecraft:grumpy`. `isBaby` comes from the saved age or baby flag. `anger`
+saved sound type, such as `minecraft:grumpy`. `isBaby` comes from the saved age or baby flag, and is nil
+for a mob that never is a baby, such as a tadpole. `anger`
 holds how long a grudge lasts and its `target`'s UUID. The target can outlast the anger, so ask
 `anger.isAngry(atGameTime:)` with the world's `level.time` before showing it.
 

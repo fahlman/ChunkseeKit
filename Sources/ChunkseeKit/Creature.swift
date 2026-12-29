@@ -31,7 +31,7 @@ public struct Creature: Sendable, Equatable, Codable {
     public var uuid: UUID?
     /// The kind of sounds it makes, e.g. `minecraft:grumpy`, for mobs that save one.
     public var soundVariant: String?
-    /// Whether it's a baby; nil for a mob that saves no age.
+    /// Whether it's a baby; nil for a mob that never is one, or doesn't save it.
     public var isBaby: Bool?
     /// Saved anger, for mobs such as wolves and bees that keep a grudge; nil for others.
     public var anger: CreatureAnger?
@@ -87,8 +87,9 @@ public struct Creature: Sendable, Equatable, Codable {
         let isTamed: Bool? = owner != nil ? true : (nbt["Owner"] == nil && nbt["OwnerUUID"] == nil ? false : nil)
         uuid = nbt.uuid
         soundVariant = nbt["sound_variant"]?.string.flatMap(Identifier.init)?.description
-        // AgeableMob counts up from a negative age; zombies, piglins and zoglins save a flag.
-        isBaby = nbt["Age"]?.compoundInt.map { $0 < 0 } ?? nbt["IsBaby"]?.compoundBoolean
+        // AgeableMob counts up from a negative Age and saves ForcedAge beside it. An Age alone is another count,
+        // such as a tadpole's, which runs from 0 until it's a frog. Zombies, piglins and zoglins save a flag.
+        isBaby = nbt["ForcedAge"] == nil ? nbt["IsBaby"]?.compoundBoolean : nbt["Age"]?.compoundInt.map { $0 < 0 }
         anger = CreatureAnger(nbt)
         if owner != nil { sittingOrder = CreatureData.sittingOrder(nbt, species: id) }
         appearance = CreatureData.appearance(nbt, species: id, villager: villager)

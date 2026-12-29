@@ -120,12 +120,14 @@ import Testing
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "40a3b9d714fa20f7a402ed62e702eca98098d2c38f74b39b561e33ba3670e3b5",
             ],
             // Region facts revision 37 adds a mob's sound type, baby state and anger
             // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
             regionFacts37: [
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "40a3b9d714fa20f7a402ed62e702eca98098d2c38f74b39b561e33ba3670e3b5",
             ],
         ]
     }

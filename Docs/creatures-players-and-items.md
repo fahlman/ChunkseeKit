@@ -398,6 +398,8 @@ from carried items. RegionFacts interpretation 19 invalidates previous equipment
 No public signature or serialized shape changes; older standalone Creature records still decode.
 RegionFacts interpretation 37 adds three saved facts to Creature (fahlman/Chunksee#16), read from
 any mob that has them: `sound_variant`, a baby state from `Age` or `IsBaby`, and NeutralMob's anger.
+`Age` counts only beside `ForcedAge`, which AgeableMob saves with it; a tadpole's own `Age` runs from 0
+until it becomes a frog.
 CreatureAnger owns the game's isAngry rule and takes the world's game time, so an expired grudge
 never reads as angry. `AngerTime`, which older games saved as remaining ticks, keeps that meaning.
 
