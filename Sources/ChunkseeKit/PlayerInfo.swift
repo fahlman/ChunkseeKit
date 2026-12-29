@@ -84,15 +84,13 @@ public struct PlayerInfo: Sendable {
 }
 
 extension World {
-    /// Every player with saved data, most recently saved first. Files that can't be read are
-    /// skipped. Older singleplayer worlds without a player file contribute the player embedded in
-    /// `level.dat`.
+    /// Every player with saved data, most recently saved first. A damaged file is read from the game's
+    /// previous save of it, and skipped only when that can't be read either. Older singleplayer
+    /// worlds without a player file contribute the player embedded in `level.dat`.
     public func players() -> [PlayerInfo] {
         var players = playerUUIDs().compactMap { uuid -> PlayerInfo? in
-            let file = playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")
-            guard let nbt = try? NBT.read(contentsOf: file) else { return nil }
-            let saved = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
-            return PlayerInfo(uuid: uuid, nbt: nbt, lastSaved: saved)
+            guard let file = try? playerFile(uuid) else { return nil }
+            return PlayerInfo(uuid: uuid, nbt: file.contents, lastSaved: file.lastSaved)
         }
         if let embedded = level.nbt["Player"], embedded.compound != nil,
            let uuid = embedded.uuid ?? level.singleplayerUUID,

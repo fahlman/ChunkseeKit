@@ -158,12 +158,13 @@ public struct ChunkSection: Sendable {
     let hasBlockLightTag: Bool
 
     /// True when biomes are stored per block (26.4+) rather than per 4×4×4 cell. A one-name
-    /// palette follows the format its chunk was saved in.
+    /// palette follows the format its chunk was saved in, and a chunk whose per-block biomes
+    /// Minecraft hasn't made yet has cells.
     public var hasPerBlockBiomes: Bool { biomes?.hasPerBlockBiomes == true }
 
-    /// Minecraft omits packed biome data from a one-name palette in both layouts, so only the
-    /// owning chunk can say which one it wrote. Without that, such a palette keeps 4×4×4 cells.
-    init(_ nbt: NBT, uniformBiomesPerBlock: Bool = false) throws {
+    /// The owning chunk's generation says where its biomes are. Minecraft also omits packed biome
+    /// data from a one-name palette in both layouts, so only the chunk can say which one it wrote.
+    init(_ nbt: NBT, generation: SavedGeneration) throws {
         guard let y = nbt["Y"]?.compoundByte else { throw ChunkError.missingField("sections[].Y") }
         self.y = Int(y)
 
@@ -174,7 +175,8 @@ public struct ChunkSection: Sendable {
             blockStates = nil
         }
 
-        if let biomeNBT = nbt["biomes"], let palette = biomeNBT["palette"]?.list {
+        if let biomeNBT = nbt[generation.awaitsBlockBiomes ? "noise_biomes" : "biomes"],
+           let palette = biomeNBT["palette"]?.list {
             let names = try palette.map { entry -> String in
                 guard let name = entry.string ?? (entry["id"] ?? entry["Name"])?.string else {
                     throw ChunkError.invalidPalette("biome entry is \(entry.tagType)")
@@ -185,7 +187,8 @@ public struct ChunkSection: Sendable {
             // 64 cell entries pack into at most 32 longs (at 32 bits each); 4096 per-block entries
             // need at least 64, so packed data alone decides the layout.
             let packedCount = data?.count ?? 0
-            let perBlock = packedCount == 0 ? uniformBiomesPerBlock : packedCount >= 64
+            let perBlock = !generation.awaitsBlockBiomes
+                && (packedCount == 0 ? generation.uniformBiomesPerBlock : packedCount >= 64)
             biomes = try PalettedContainer(palette: names, data: data, entryCount: perBlock ? 4096 : 64, minimumBits: 1)
         } else {
             biomes = nil
@@ -235,12 +238,58 @@ public struct BlockEntity: Sendable, Equatable {
     }
 }
 
+/// How far Minecraft had taken a chunk when it was saved, from the chunk's root keys.
+///
+/// The game upgrades some older chunks in two parts. Its data fixer sets the status back to an
+/// earlier step and records how far the chunk had already got; the later steps run again when the
+/// game next loads the chunk. A world upgraded without visiting every area keeps the first part on
+/// disk. Two fixes do this:
+/// - ChunkHeightAndBiomeFix (data version 2832) sets an Overworld chunk from before 1.18 back to
+///   `empty`, so that the game adds the part below Y 0. `below_zero_retrogen` records the rest.
+/// - MoveNoiseBiomesFix (5116) sets any older chunk back to `noise_biomes` and moves its 4×4×4
+///   biome cells there, so that the game makes per-block biomes. It renames `Status` to `status`
+///   and `below_zero_retrogen` to `retrogen`, which it also uses for its own record.
+struct SavedGeneration: Sendable {
+    let status: String?
+    /// Minecraft takes the later of the saved status and the recorded target as how far a chunk
+    /// got (ChunkAccess.getHighestGeneratedStatus), so either one can say that it is finished.
+    /// ChunkHeightAndBiomeFix never records `full`, only the last step before it. A chunk that had
+    /// really stopped there looks the same, but its terrain and features were complete too.
+    let isFull: Bool
+    /// The step that makes per-block biomes hasn't run. The chunk's own biomes, if it has any yet,
+    /// are in each section's `noise_biomes`; its `biomes` hold only the game's default biome.
+    let awaitsBlockBiomes: Bool
+    /// MoveNoiseBiomesFix renames `Status` to `status` in the same upgrade that starts storing
+    /// section biomes per block, so the saved spelling names a one-name palette's layout.
+    let uniformBiomesPerBlock: Bool
+
+    init(_ nbt: NBT) {
+        let current = nbt["status"]
+        // As for the layout, the lowercase key wins when both are present.
+        status = (current ?? nbt["Status"])?.string
+        let step = status.flatMap(Identifier.init)
+        let retrogen = nbt[current == nil ? "below_zero_retrogen" : "retrogen"]
+        let target = retrogen?["target_status"]?.string.flatMap(Identifier.init)
+        let addsBelowZero = current == nil || retrogen?["has_below_zero_retrogen"]?.compoundBoolean == true
+        isFull = step == Self.full || target == Self.full
+            || addsBelowZero && target.map(Self.finishedBelowZeroTargets.contains) == true
+        awaitsBlockBiomes = current != nil && step.map(Self.stepsBeforeBlockBiomes.contains) == true
+        uniformBiomesPerBlock = current != nil
+    }
+
+    private static let full = Identifier("full")
+    private static let finishedBelowZeroTargets = Set(
+        GeneratedLegacyChunkFacts.finishedBelowZeroTargets.compactMap(Identifier.init))
+    private static let stepsBeforeBlockBiomes = Set(
+        GeneratedLegacyChunkFacts.statusesWithoutBlockBiomes.compactMap(Identifier.init))
+}
+
 /// A decoded terrain chunk, including older Level-wrapped named palettes.
 public struct Chunk: Sendable {
     /// Cache contract for terrain, biomes, heightmaps, saved-light fields and surface traversal. Bump the
     /// revision when these readers or their shared format/upgrade rules change meaning.
     public static let interpretationVersion = InterpretationVersion(
-        domain: "terrain", revision: 4, generatedFacts: GeneratedInterpretationDigests.terrain,
+        domain: "terrain", revision: 5, generatedFacts: GeneratedInterpretationDigests.terrain,
         dependencies: [])
 
     /// Saved metadata, when present; structural decoding does not require a version label.
@@ -250,8 +299,13 @@ public struct Chunk: Sendable {
     public let z: Int
     /// Lowest section Y (e.g. -4 for a default Overworld).
     public let minSectionY: Int
-    /// Generation status, e.g. `minecraft:full`. Read from `status` (26.4+) or `Status`.
+    /// Saved generation status, e.g. `minecraft:full`. Read from `status` (26.4+) or `Status`. A
+    /// finished chunk can have an earlier one, so ask `isFullyGenerated` whether it is finished.
     public let status: String?
+    /// Whether the chunk's terrain is finished: saved as `full`, or finished before Minecraft
+    /// upgraded it and not loaded since. Such a chunk is still waiting for its per-block biomes,
+    /// or, in an Overworld from before 1.18, for the part below Y 0, which it doesn't have yet.
+    public let isFullyGenerated: Bool
     public let lastUpdate: Int?
     public let inhabitedTime: Int?
     /// Whether the save marks its light data as valid. Missing or skipped flags are false;
@@ -286,11 +340,10 @@ public struct Chunk: Sendable {
     /// Opt-in biome read omitting block palettes and heightmaps as well as terrain's unused
     /// entries. Construct a Chunk from the result and retain its biomeSnapshot. Skipped block
     /// data is not validated; biome palettes, section heights and chunk identity still are.
-    /// The root status is kept: its spelling names the layout of one-name biome palettes.
+    /// The root status and its retrogen record are kept: they say whether the chunk is finished,
+    /// which saved biomes are real and how one-name palettes are laid out.
     public static let keysNotNeededForBiomes: Set<String> = keysNotNeededForTerrain
         .union(["block_states", "Heightmaps"])
-
-    public var isFullyGenerated: Bool { status == "minecraft:full" || status == "full" }
 
     /// Saved block light at chunk-local X/Z and absolute Y, only when marked valid. Missing
     /// sections/arrays stay unknown; no light propagation or inference from neighboring data.
@@ -336,15 +389,13 @@ public struct Chunk: Sendable {
         self.dataVersion = dataVersion
         self.x = Int(x)
         self.z = Int(z)
-        self.status = (nbt["status"] ?? nbt["Status"])?.string
+        let generation = SavedGeneration(nbt)
+        self.status = generation.status
+        self.isFullyGenerated = generation.isFull
         self.lastUpdate = (nbt["LastUpdate"]?.compoundLong).map(Int.init)
         self.inhabitedTime = input.inhabitedTime
-        // Minecraft's MoveNoiseBiomesFix renames Status to status in the same upgrade that starts
-        // storing section biomes per block, so the saved spelling names the layout. As for status,
-        // the lowercase key wins when both are present.
-        let uniformBiomesPerBlock = nbt["status"] != nil
         self.sections = try (nbt["sections"]?.list ?? [])
-            .map { try ChunkSection($0, uniformBiomesPerBlock: uniformBiomesPerBlock) }
+            .map { try ChunkSection($0, generation: generation) }
             .sorted { $0.y < $1.y }
         self.minSectionY = nbt["yPos"]?.int ?? sections.first?.y ?? 0
         self.nbt = nbt
