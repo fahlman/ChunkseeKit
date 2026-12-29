@@ -60,7 +60,8 @@ extension Dimension {
         guard let origin = position.chunkOrigin else { throw RegionScanError.invalidRegion(position) }
         var chunks: [ChunkPosition: [BlockDeposit]] = [:]
         if !blockIDs.isEmpty {
-            let omitted = Chunk.keysNotNeededForTerrain.union(["Structures", "Heightmaps", "biomes", "Biomes"])
+            let omitted = Chunk.keysNotNeededForTerrain
+                .union(["Structures", "Heightmaps", "biomes", "Biomes", "noise_biomes"])
             try visitRegionChunks(.terrain, at: position, skipping: omitted) { x, z, nbt in
                 guard case .readable(let chunk) = try RegionTerrainChunk(TerrainChunkInput(nbt)),
                       chunk.isFullyGenerated else { return }

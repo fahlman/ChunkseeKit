@@ -6,6 +6,11 @@ import Testing
 @Suite struct ChunkTests {
     let air = NBT.string("minecraft:air")
 
+    /// A section on its own, as a chunk without a status holds it.
+    private func decoded(_ section: NBT) throws -> ChunkSection {
+        try ChunkSection(section, generation: SavedGeneration(.compound([:])))
+    }
+
     @Test func stringPalette() throws {
         // 26.3+: a list of strings when every entry is a default state.
         let palette: [NBT] = [.string("minecraft:air"), .string("minecraft:stone")]
@@ -34,7 +39,7 @@ import Testing
         // 17 entries → 5 bits → 12 per long with 4 padding bits.
         let palette = (0..<17).map { NBT.string("minecraft:block_\($0)") }
         let indices = (0..<4096).map { ($0 * 7) % 17 }
-        let section = try ChunkSection(Fixtures.section(y: 2, palette: palette, indices: indices, bits: 5))
+        let section = try decoded(Fixtures.section(y: 2, palette: palette, indices: indices, bits: 5))
         #expect(section.blockStates?.bitsPerEntry == 5)
         #expect(section.blockStates?.allPaletteIndices() == indices)
         for (x, y, z) in [(0, 0, 0), (11, 0, 0), (12, 0, 0), (15, 15, 15), (3, 9, 7)] {
@@ -47,11 +52,11 @@ import Testing
         // 17 entries → 5 bits, so the last long is partly padding; the counts must stop at 4096.
         let palette = (0..<17).map { NBT.string("minecraft:block_\($0)") }
         let indices = (0..<4096).map { ($0 * 7 + $0 / 100) % 17 }
-        let section = try ChunkSection(Fixtures.section(y: 2, palette: palette, indices: indices, bits: 5))
+        let section = try decoded(Fixtures.section(y: 2, palette: palette, indices: indices, bits: 5))
         let expected = (0..<17).map { index in indices.filter { $0 == index }.count }
         #expect(section.blockStates?.paletteCounts() == expected)
         #expect(section.blockStates?.paletteCounts().reduce(0, +) == 4096)
-        let uniform = try ChunkSection(Fixtures.section(y: -4, palette: [.string("minecraft:bedrock")]))
+        let uniform = try decoded(Fixtures.section(y: -4, palette: [.string("minecraft:bedrock")]))
         #expect(uniform.blockStates?.paletteCounts() == [4096])
     }
 
@@ -61,7 +66,7 @@ import Testing
         stored[4095] = 2
         let raw = Fixtures.section(y: -4, palette: [air, .string("minecraft:gold_block"), .string("minecraft:stone")],
                                    indices: stored)
-        let section = try ChunkSection(raw)
+        let section = try decoded(raw)
         let states = try #require(section.blockStates)
         let decoded = states.allPaletteIndices()
         for (x, y, z, expected) in [(4, 3, 2, "minecraft:gold_block"),
@@ -77,7 +82,7 @@ import Testing
 
     @Test func minimumBlockBitsIsFour() throws {
         let indices = (0..<4096).map { $0 % 2 }
-        let section = try ChunkSection(Fixtures.section(y: 0, palette: [air, .string("minecraft:dirt")], indices: indices, bits: 4))
+        let section = try decoded(Fixtures.section(y: 0, palette: [air, .string("minecraft:dirt")], indices: indices, bits: 4))
         #expect(section.blockStates?.bitsPerEntry == 4)
         #expect(section.block(x: 1, y: 0, z: 0)?.id == "minecraft:dirt")
     }
@@ -92,7 +97,7 @@ import Testing
         // Pre-26.4: 64 entries, one per 4×4×4 cell.
         let biomes = ["minecraft:plains", "minecraft:desert"]
         let cells = (0..<64).map { $0 == 21 ? 1 : 0 }  // cell (x1, y1, z1)
-        let section = try ChunkSection(Fixtures.section(y: 0, palette: [air], biomes: biomes, biomeIndices: cells, biomeBits: 1))
+        let section = try decoded(Fixtures.section(y: 0, palette: [air], biomes: biomes, biomeIndices: cells, biomeBits: 1))
         #expect(!section.hasPerBlockBiomes)
         #expect(section.biome(x: 4, y: 4, z: 4) == "minecraft:desert")
         #expect(section.biome(x: 7, y: 7, z: 7) == "minecraft:desert")
@@ -103,7 +108,7 @@ import Testing
         // 26.4+: 4096 entries in YZX order, like blocks.
         let biomes = ["minecraft:plains", "minecraft:sulfur_caves", "minecraft:river"]
         let perBlock = (0..<4096).map { $0 % 3 }
-        let section = try ChunkSection(Fixtures.section(y: 0, palette: [air], biomes: biomes, biomeIndices: perBlock, biomeBits: 2))
+        let section = try decoded(Fixtures.section(y: 0, palette: [air], biomes: biomes, biomeIndices: perBlock, biomeBits: 2))
         #expect(section.hasPerBlockBiomes)
         #expect(section.biome(x: 1, y: 0, z: 0) == "minecraft:sulfur_caves")
         #expect(section.biome(x: 2, y: 0, z: 0) == "minecraft:river")

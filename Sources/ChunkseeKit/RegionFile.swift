@@ -94,10 +94,35 @@ public struct RegionFile: Sendable {
         }
     }
 
-    /// Parses `r.<x>.<z>.mca` into region coordinates.
+    /// Parses `r.<x>.<z>.mca` into region coordinates. Other spellings of the numbers count too, such as
+    /// `r.01.0.mca`, so that a listing can show such a file; Minecraft itself opens only `r.1.0.mca`.
     public static func parseCoordinates(_ name: String) -> (x: Int, z: Int)? {
+        coordinates(in: name, first: "r", last: "mca")
+    }
+
+    /// The region a saved file belongs to: `r.<x>.<z>.mca` itself, or `c.<x>.<z>.mcc`, which holds one of its
+    /// chunks that is too large for it. Any other name gives nil, even one that spells the numbers another way.
+    public static func region(ofFileNamed name: String) -> RegionPosition? {
+        guard let (x, z) = parseCoordinates(name) else { return externalChunk(ofFileNamed: name)?.region }
+        let region = RegionPosition(x: x, z: z)
+        return name == fileName(of: region) ? region : nil
+    }
+
+    /// The name Minecraft gives a region's file.
+    static func fileName(of region: RegionPosition) -> String { "r.\(region.x).\(region.z).mca" }
+
+    /// The chunk an external file holds. Only names that a region file would look for count.
+    static func externalChunk(ofFileNamed name: String) -> ChunkPosition? {
+        guard let (x, z) = coordinates(in: name, first: "c", last: "mcc") else { return nil }
+        let chunk = ChunkPosition(x: x, z: z)
+        return name == externalFileName(of: chunk) ? chunk : nil
+    }
+
+    private static func externalFileName(of chunk: ChunkPosition) -> String { "c.\(chunk.x).\(chunk.z).mcc" }
+
+    private static func coordinates(in name: String, first: String, last: String) -> (x: Int, z: Int)? {
         let parts = name.split(separator: ".")
-        guard parts.count == 4, parts[0] == "r", parts[3] == "mca",
+        guard parts.count == 4, parts[0] == first, parts[3] == last,
               let x = Int(parts[1]), let z = Int(parts[2]) else { return nil }
         return (x, z)
     }
@@ -198,7 +223,7 @@ public struct RegionFile: Sendable {
         guard let origin = RegionPosition(x: x, z: z).chunkOrigin else {
             throw RegionError.invalidFileName(url.lastPathComponent)
         }
-        let name = "c.\(origin.x + localX).\(origin.z + localZ).mcc"
+        let name = Self.externalFileName(of: ChunkPosition(x: origin.x + localX, z: origin.z + localZ))
         let contents = try? Data(contentsOf: url.deletingLastPathComponent().appendingPathComponent(name))
         // That file belongs to the region at this path now, which may not be the one still open. The game
         // replaces it just after the region's header, so this chunk's previous save can still be read.
@@ -207,5 +232,17 @@ public struct RegionFile: Sendable {
         }
         guard let contents else { throw RegionError.missingExternalChunk(name) }
         return (typeByte, [UInt8](contents))
+    }
+}
+
+extension RegionFile {
+    /// Visits one decoded chunk at a time, with region-local X/Z and raw NBT. Entries named in
+    /// `skipping` are omitted, and unreadable individual chunks are skipped. Errors thrown by `body`
+    /// propagate immediately.
+    public func forEachChunk(skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
+        for (x, z) in chunkCoordinates {
+            guard let nbt = try? chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
+            try body(x, z, nbt)
+        }
     }
 }

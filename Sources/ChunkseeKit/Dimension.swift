@@ -31,6 +31,10 @@ public struct Dimension: Sendable {
     /// Discovery status belongs to one folder, independently of the dimension's other folders.
     public struct RegionFileListing: Sendable {
         public let files: [(x: Int, z: Int, url: URL)]
+        /// The `c.<x>.<z>.mcc` files beside them, by the region that holds each chunk and sorted by coordinates. The game
+        /// saves a chunk there when it is too large for its region file, so a cache of a region depends on them too.
+        /// A region without such a file has no entry. A file left behind by an earlier save is listed like any other.
+        public let externalChunkFiles: [RegionPosition: [URL]]
         /// A missing folder is a complete empty listing. Other failures cannot establish removal.
         public let isComplete: Bool
     }
@@ -48,12 +52,16 @@ public struct Dimension: Sendable {
         do { names = try FileManager.default.contentsOfDirectory(atPath: directory.path) }
         catch {
             let code = (error as? CocoaError)?.code
-            return RegionFileListing(files: [], isComplete: code == .fileReadNoSuchFile || code == .fileNoSuchFile)
+            return RegionFileListing(files: [], externalChunkFiles: [:], isComplete: code == .fileReadNoSuchFile || code == .fileNoSuchFile)
         }
         let files: [(x: Int, z: Int, url: URL)] = names.compactMap { name in
             RegionFile.parseCoordinates(name).map { ($0.x, $0.z, directory.appendingPathComponent(name)) }
         }.sorted { ($0.x, $0.z) < ($1.x, $1.z) }
-        return RegionFileListing(files: files, isComplete: true)
+        let external = names.compactMap { name in
+            RegionFile.externalChunk(ofFileNamed: name).map { (chunk: $0, url: directory.appendingPathComponent(name)) }
+        }.sorted { ($0.chunk.x, $0.chunk.z) < ($1.chunk.x, $1.chunk.z) }
+        return RegionFileListing(files: files, externalChunkFiles: Dictionary(grouping: external, by: \.chunk.region).mapValues { $0.map(\.url) },
+                                 isComplete: true)
     }
 
     /// URL of a region file at region coordinates (not chunk or block coordinates).
@@ -63,7 +71,7 @@ public struct Dimension: Sendable {
     }
 
     public func regionURL(_ folder: Folder = .terrain, at position: RegionPosition) -> URL {
-        directory(folder).appendingPathComponent("r.\(position.x).\(position.z).mca")
+        directory(folder).appendingPathComponent(RegionFile.fileName(of: position))
     }
 
     /// The region file at region coordinates in a folder, if it exists.
@@ -83,21 +91,7 @@ public struct Dimension: Sendable {
     /// Opening errors and errors thrown by `body` (including cancellation) propagate immediately.
     public func forEachChunk(_ folder: Folder = .terrain, regionX: Int, regionZ: Int,
                              skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
-        guard let region = try region(folder, x: regionX, z: regionZ) else { return }
-        for (x, z) in region.chunkCoordinates {
-            guard let nbt = try? region.chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
-            try body(x, z, nbt)
-        }
-    }
-
-    /// Every readable chunk of one region file in a folder, with the entries in `skipping` left
-    /// out. Chunks that can't be read are skipped, so one damaged chunk doesn't hide the rest.
-    func chunks(_ folder: Folder, regionX: Int, regionZ: Int, skipping: Set<String> = []) throws -> [(localX: Int, localZ: Int, nbt: NBT)] {
-        var chunks: [(localX: Int, localZ: Int, nbt: NBT)] = []
-        try forEachChunk(folder, regionX: regionX, regionZ: regionZ, skipping: skipping) { x, z, nbt in
-            chunks.append((x, z, nbt))
-        }
-        return chunks
+        try region(folder, x: regionX, z: regionZ)?.forEachChunk(skipping: skipping, body)
     }
 
     /// The chunk at absolute chunk coordinates, or `nil` if it hasn't been generated.

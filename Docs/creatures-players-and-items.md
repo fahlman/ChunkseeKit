@@ -8,8 +8,8 @@ with the player's DataVersion. It retains every readable saved mob type, without
 filter, even without a usable player location. Their
 serialized coordinates predate mounting; consumers locate them through the player, including
 its dimension and coordinate availability. 26.3 ServerPlayer saves these compounds and places a
-released bird at the player, while ShoulderRidingEntity saves then discards the world entity. The app
-adoption is tracked separately in #74; this API is in v0.30.0 and entity-region reads remain region-only.
+released bird at the player, while ShoulderRidingEntity saves then discards the world
+entity. This API is available since v0.30.0, and entity-region reads remain region-only.
 The CLI `creatures` command combines shoulder pets with region records in the selected dimension.
 It prints the carrier's checked position and UUID separately from the saved owner, never the stale
 mounting position. Player locations use vanilla dimension and coordinate rules without a separate
@@ -26,8 +26,8 @@ Each mob keeps its own saved position; PlayerInfo.dimension supplies the dimensi
 of player coordinates. RootVehicle.Attach is the immediate vehicle's UUID, not an owner/player.
 Unreadable attachment metadata does not discard readable saved mobs. Official 26.3 Entity,
 EntityType and ServerPlayer save/load code verifies these rules, including the exclusion of
-single-player-carrying root vehicles from entity storage. The CLI combines these facts with
-region creatures and shoulder pets; app adoption follows a published library release.
+single-player-carrying root vehicles from entity storage. The CLI combines these facts with region
+creatures and shoulder pets.
 
 `Creature.health` and `maximumHealth(enchantments:)` use half-hearts. Maximum-health inputs read saved attributes and
 permanent modifiers, with omitted bases supplied by the generated DefaultAttributes registry
@@ -39,7 +39,7 @@ integer follows Java narrowing/overflow, then the game's size clamp. Unknown def
 unavailable without a saved base; no health fact decides creature membership. The release tool
 executes the actual isolated wolf/cube health methods, maps their owning classes through registry
 ancestry, and supplies independent AttributeMap outputs. RegionFacts interpretation 29 invalidates
-earlier cached health omissions; adopting apps must invalidate derived tile/projection caches.
+earlier cached health omissions; apps must invalidate derived tile/projection caches.
 `Dimension.creatures(chunkX:chunkZ:)` retains the entity chunk's saved version, as the existing
 per-region creature read does; raw `entities` remains unchanged.
 Health Boost is included once through the permanent saved attribute modifiers. `EntityEquipment`
@@ -51,7 +51,7 @@ book enchantments separate from equipped effects. EnchantmentDefinition reads he
 effects and optional `maximumLevel` from GameAssets and the world's enabled packs; no
 enchantment-ID list remains. Maximum level follows the definition codec's integer 1...255 range;
 missing or invalid values do not discard the other readable facts or restrict saved item levels.
-This additive API is tracked on #289 for the app's data-derived level suffixes. Old definition Codable
+See #289 for the app's data-derived level suffixes. Old definition Codable
 snapshots decode with nil maximum level. Direct
 and conditional attribute effects are interpreted through generated codec/class associations.
 Unknown formats/functions and missing definitions leave the maximum unavailable; known wrong-slot
@@ -60,7 +60,7 @@ resolve their typed MaximumHealthInputs through one operation with an explicit d
 Shoulder/root-vehicle mobs and regional scans retain those same inputs without definitions.
 The #357 API removes stored Creature.maxHealth and defaulted definition arguments from
 all saved-data readers. RegionScanOptions and its archive no longer contain enchantments.
-Region-facts revision 35 rejects old regional archives, so adoption performs one rescan; later
+Region-facts revision 35 rejects old regional archives, so one rescan is needed; later
 definition changes resolve health without another region read. Unknown saved inputs stay separate
 from missing/health-affecting definitions, which can change on a later resolution. A non-compound
 current equipment field uses the game's empty-equipment health fallback from
@@ -69,7 +69,6 @@ Unreadable older equipment fields remain unknown because their upgrade behavior 
 The base and permanent/equipped modifiers preserve generated defaults, load order, identity replacement and
 rounding; malformed saved modifiers can still be replaced before validation. No raw entity NBT,
 computed maximum or definition dictionary is retained in MaximumHealthInputs.
-This breaking API change needs a minor release before separate app adoption on #357.
 Clients explicitly passing an empty snapshot still get nil for active enchantments, including
 familiar IDs. Queries use existing pack priority and
 invalid-override handling, with 4,096 definitions/64 MiB total/16 MiB per-file bounds. Effect
@@ -88,8 +87,7 @@ and health facts remain readable. Content and its typed arguments are Codable sn
 from Minecraft JSON interpretation. Old definition archives decode with nil descriptions.
 Definition snapshots retain descriptions in their own identities. They are no longer archived in
 RegionScanOptions, so description-only changes do not invalidate saved region facts. No region/chunk traversal,
-component interpretation or interpretation-version counter changes here. This additive API
-requires a minor release before fahlman/Chunksee#438 can adopt it; no release is claimed yet.
+component interpretation or interpretation-version counter changes here. See fahlman/Chunksee#438.
 Non-finite description arguments retain stable, distinct definition identities through
 InterpretationKey. Tests cover the real registry reader, changed argument kinds and resolving
 the same RegionFacts archive with each definition snapshot.
@@ -98,11 +96,10 @@ the same RegionFacts archive with each definition snapshot.
 `PlayerInfo.shortIdentifier(for:)` owns the eight-character lowercase UUID display fallback
 shared by clients. It accepts a UUID without requiring a saved player record; full UUIDs remain
 the identity for lookup and storage. The CLI's item and book searches use it, preserving their
-output; other commands retain full UUIDs. This additive API is for
-fahlman/Chunksee#438 (Claude-F450). No reader or cache interpretation changes.
-PlayerInfo, LevelInfo and Chunk keep their full saved NBT internal; typed accessors own its keys.
-ItemStack likewise keeps its components internal, preserving typed accessors, raw-input initializers
-and the existing Codable representation.
+output; other commands retain full UUIDs. This API is for fahlman/Chunksee#438 (Claude-F450). No
+reader or cache interpretation changes. PlayerInfo, LevelInfo and Chunk keep their full saved NBT
+internal; typed accessors own its keys. ItemStack likewise keeps its components internal,
+preserving typed accessors, raw-input initializers and the existing Codable representation.
 `ItemStack.itemModelID` owns saved item-model reference selection. The explicit component uses
 Identifier's codec; removal or malformed input stays unavailable. Without an override it uses the
 item ID, matching the standard 26.3 Item.Properties prototype default. Registry/data-pack prototype
@@ -118,8 +115,9 @@ remain unavailable. This reads the selection-driving identity, not the full trim
 and normalized trim keys. TrimMaterialProperty/ArmorTrim and the item componentization fixer
 establish the behavior. Trim keys are interpreted independently of jar version labels; missing keys
 keep the generic fallback, preserving untrimmed armor. Other live properties
-keep their static choices, and defaultItemModel retains its existing behavior. These additive APIs
-are for fahlman/Chunksee#390; client adoption and generated-palette images are separate. No serialized field, cache version, artwork or app presentation is added.
+keep their static choices, and defaultItemModel retains its existing behavior. These
+APIs are for fahlman/Chunksee#390; generated-palette images are separate. No serialized
+field, cache version, artwork or app presentation is added.
 The #229 follow-up evaluates saved block-state properties, component presence/removal,
 the next-damage break threshold and charged-projectile contents. SavedItemModelProperties owns
 these immutable key projections; AssetItemReader uses its existing condition/case traversal.
@@ -132,11 +130,11 @@ registry lookup. Charge's rocket identity and enum strings are generated too. No
 inventory, runtime Java dependency or new version gate is introduced. Relevant unknown prototype
 facts remain unavailable; arbitrary prototype-component value equality for ignore_default is
 not inferred from mere presence. The shared durability owner normalizes item identifiers.
-Clients must include ItemModelSelection.savedPropertyStorageCost in their existing key budget
-when adopting this additive minor-release API, tracked on fahlman/Chunksee#447. No retained-save
-format or RegionFacts interpretation change is needed; ItemStack already preserves these fields.
-The #183 extension exposes `ItemStack.customModelData`: typed floats, flags, strings and
-RGB colors. Missing/removed data is known empty; malformed data stays unavailable. Current values
+Clients must include ItemModelSelection.savedPropertyStorageCost in their existing key
+budget (fahlman/Chunksee#447). No retained-save format or RegionFacts interpretation
+change is needed; ItemStack already preserves these fields. The #183 extension exposes
+`ItemStack.customModelData`: typed floats, flags, strings and RGB colors.
+Missing/removed data is known empty; malformed data stays unavailable. Current values
 and removal suppress legacy CustomModelData; older numbers migrate to one Float. The four lists
 share a 4,096-value bound and strings a 16 MiB bound. NBTNumber owns direct Java Float conversion,
 including the NBT tag factories' zero normalization; the existing color reader owns RGB vectors
@@ -148,8 +146,8 @@ Case lookup is shared with GUI/trim; range lookup matches the game's stable Floa
 versus binary search at 16 entries. Missing/out-of-range values use the game's per-property
 defaults; unsupported selected branches stay unavailable. Default-only illustrations retain their
 existing static policy. Selection runs outside the recursive visitor's stack frame, preserving the
-64-node bound even in Debug. No app decoder, schema/cache change or live-state simulation is added;
-client adoption follows release on fahlman/Chunksee#390. Actual official-class comparisons and
+64-node bound even in Debug. No app decoder, schema/cache change or live-state
+simulation is added. See fahlman/Chunksee#390. Actual official-class comparisons and
 public-path tests cover numeric precision, missing/removal, malformed/bounded values, mixed and
 array lists, Unicode cases, signed zero/NaN, duplicate thresholds, tint defaults and cached stacks.
 The #189 prerequisite exposes `ItemStack.bannerDesign`, a typed optional base dye
@@ -162,8 +160,8 @@ over-budget input stay unavailable. Bounds are 4,096 layers and 16 MiB of patter
 render-layer limit or invented white base is applied. DyeColor owns the saved names and checked
 legacy-ID ordering shared with the mob collar reader. Existing retained components
 already contain these facts, so neither ItemStack Codable nor RegionFacts interpretation changes.
-The model extension below owns supplied-jar resolution and picture selection. Sprite composition
-and app cache adoption remain on fahlman/Chunksee#390. No artwork, image decoder, UI, mutable cache
+The model extension below owns supplied-jar resolution and picture selection. Sprite composition and
+app caching are client work; see fahlman/Chunksee#390. No artwork, image decoder, UI, mutable cache
 or world write is added.
 
 The #191 extension includes bannerDesign in the shared ItemModelSelection identity.
@@ -176,8 +174,8 @@ Pattern JSON and overlays consume the common item budget. Plain/default shields 
 materials have no overlays; transforms retain the whole material. Missing/unsafe/malformed
 selected definitions stay unavailable. Material adds Hashable for client texture identity,
 without a mutable cache or new public enum case. No persisted facts or cache schema changes.
-App adoption on fahlman/Chunksee#390 must composite these textures before projecting geometry
-and account for retained design/overlay data in its existing caches. Resource-pack layering
+The app must composite these textures before projecting geometry and account for retained
+design/overlay data in its existing caches (fahlman/Chunksee#390). Resource-pack layering
 and world registry overrides remain outside this supplied-jar API. Official BannerRenderer,
 ShieldSpecialRenderer, Sheets and DyeColor establish the recipe; no artwork or UI is added.
 
@@ -191,7 +189,7 @@ rejects transforms that would shear it. The node's translation/scale and inherit
 remain separate. All materials share existing pattern/path/JSON budgets, without version gating.
 No new public enum case, item catalog, image decoder, cache, app renderer or saved-fact change is
 introduced. Official baked model and submitted-pattern comparisons accompany synthetic public
-API tests; app pictures and published adoption remain separate on fahlman/Chunksee#390.
+API tests; app pictures are separate (fahlman/Chunksee#390).
 
 Its computed `dyedColor` and `customPotionColor` expose explicit saved RGB overrides, including
 legacy tags and the older dye wrapper. Removed/malformed-present components suppress legacy
@@ -199,9 +197,9 @@ fallback. Dye vectors support finite 0...1 channels with the game's Float/floor 
 vectors stay unavailable. The current codecs, legacy data fixers and item tint sources were checked
 in the official 26.3 jar. Core NBTNumber owns Java numeric-to-int narrowing, shared by these color
 readers and the existing effect-amplifier reader without changing the latter's behavior. No serialized
-field or RegionFacts version changes: retained components already contain these facts. These APIs
-are tracked on #145 for fahlman/Chunksee#390; normal potion-effect colors and app tinting remain
-separate work. Missing explicit colors never become invented defaults.
+field or RegionFacts version changes: retained components already contain these facts. See #145 and
+fahlman/Chunksee#390; normal potion-effect colors and app tinting are separate. Missing explicit
+colors never become invented defaults.
 
 `ItemStack.potionColor(gameDataVersion:defaultColor:)` owns the effect-based potion tint, using
 that same explicit override reader and shared StatusEffect ID/amplifier interpretation. Visible
@@ -225,16 +223,15 @@ breaking boundary changes are available in v0.37.0, with the README migration no
 (fahlman/Chunksee#214). Saved-data interpretation and cache versions are unchanged.
 `PlayerInfo.equippedItems` owns equipment-plus-selected-main-hand composition, preserving the
 explicit saved main hand's precedence and excluding unselected inventory. Player health consumes
-that same collection. This additive API is available in v0.32.0; app adoption remains on #51.
-`PlayerInventorySection` owns hotbar/storage/ender-chest slot ranges. `PlayerInfo.inventorySlots(in:)`
-returns ordered optional items, retaining empty positions and the original saved item slot numbers.
+that same collection. Available since v0.32.0. `PlayerInventorySection` owns
+hotbar/storage/ender-chest slot ranges. `PlayerInfo.inventorySlots(in:)` returns ordered
+optional items, retaining empty positions and the original saved item slot numbers.
 The existing inventory filter and selected-hand reader use that owner too. Layout ignores
 missing/out-of-section slot numbers and keeps the last readable item at a repeated slot, matching
 the app's existing layout and the game's loaded inventory. The selected hand now uses that same
 hotbar, correcting its first-item choice for duplicate slots; explicit saved main-hand equipment
-still wins. Raw inventories remain unchanged. This additive
-API is available in v0.32.0; Chunksee's numeric section layout adoption remains on #51.
-Shared health arithmetic lives in `EntityHealth`; player maximum health includes applicable saved
+still wins. Raw inventories remain unchanged. Available since v0.32.0. Shared health
+arithmetic lives in `EntityHealth`; player maximum health includes applicable saved
 equipment modifiers and Health Boost. Item durability defaults are owned by `VanillaItemDurability`,
 checked against 26.3, with explicit overrides and unbreakable/removed components respected.
 `Creature.uuid` is optional for cache/source compatibility and preserves individual identity.
@@ -259,10 +256,10 @@ values and discards saved provenance, keeping one owner. Legacy standalone Codab
 retain known fields without invented defaults. New records encode only the saved input plus
 the independent offers/trades. The computed `isUnemployed` uses the interpreted profession;
 nitwits and custom professions remain distinct. It does not establish work/trade capability.
-This #332 additive API and behavior correction requires a minor release and app adoption.
-RegionFacts interpretation 34 rejects earlier cached creatures, and the release tool updates
-the generated region-fact and asset digests. Public-path regressions cover both reader families,
-partial numeric results, raw values, custom IDs, old/new archives, explicit edits and region scans.
+See #332. RegionFacts interpretation 34 rejects earlier cached creatures, and the release tool
+updates the generated region-fact and asset digests. Public-path regressions cover both reader
+families, partial numeric results, raw values, custom IDs, old/new archives, explicit edits and
+region scans.
 
 `Villager.supportsTrading(using:)` combines saved offers with an immutable `TradingDefinitions`
 snapshot from `World.tradingDefinitions(assets:)` or `GameAssets.tradingDefinitions()`. Saved
@@ -275,16 +272,16 @@ selection or a level with no code link establishes false. Missing code, level or
 dynamic selection amounts stay unknown. Offers are not rolled and merchant conditions, age,
 sleep and sold-out status are not evaluated. Enabled folder/ZIP overrides use shared resource priority;
 a malformed override never reveals the lower definition. There is no version gate.
-This intentionally replaces the old no-argument property, requiring a minor release. The app must
-retain the world's resource snapshot and pass it when adopting the release.
-`Villager.offerState` owns initialized-offer state and recipe readability. AbstractVillager stores
-every initialized offer list; MerchantOffers.CODEC omits Recipes when empty. Saved empty Offers
-therefore returns false without consulting resources. TagValueInput.read keeps codec partial
-values: non-compound Offers is uninitialized, while non-list Recipes is initialized empty. Only
+This intentionally replaces the old no-argument property. The app must retain the
+world's resource snapshot and pass it. `Villager.offerState` owns initialized-offer
+state and recipe readability. AbstractVillager stores every initialized offer list;
+MerchantOffers.CODEC omits Recipes when empty. Saved empty Offers therefore returns
+false without consulting resources. TagValueInput.read keeps codec partial values:
+non-compound Offers is uninitialized, while non-list Recipes is initialized empty. Only
 uninitialized offers use current-level definitions. Incomplete lists retain their readable recipes and otherwise stay unknown, including
 Offers-only records without VillagerData. The optional Codable state leaves older standalone
 records' presence unknown without discarding trades. RegionFacts interpretation 20 invalidates
-the former absence/empty/unreadable conflation. This additive API is the #228 follow-up to #267;
+the former absence/empty/unreadable conflation. This API is the #228 follow-up to #267;
 trade-price and sold-out numeric defaults remain a separate #222 code-fact finding.
 
 `MapItem` owns banner positions: complete three-int arrays (verified in 26.3) and the existing
@@ -304,9 +301,9 @@ is readable, and a failed higher-priority listing leaves lower-priority values u
 Refresh clients can retain their prior values for those IDs and avoid removing absent IDs after
 incomplete discovery. Only the game's canonical decimal filename is accepted in either layout;
 leading zeros and a leading plus sign cannot substitute for the file the game reads. A bad
-lower-priority copy does not invalidate a readable preferred map. This additive #324 API supports the app's approved
-saved-map snapshot work in fahlman/Chunksee#469, requires a minor release before app adoption,
-and changes no map decoding, pixels, region/chunk reads or cache interpretation.
+lower-priority copy does not invalidate a readable preferred map. This #324 API supports the app's
+approved saved-map snapshot work in fahlman/Chunksee#469 and changes no map decoding, pixels,
+region/chunk reads or cache interpretation.
 
 `MapItem.rgb(forColor:)` owns saved-map byte interpretation. The single GameFacts release tool
 extracts MapColor's base palette and Brightness multipliers, including transparent/unused
@@ -327,8 +324,8 @@ Stats.CUSTOM formatter associations and checks every ID through public Stat.form
 Generated units apply across saved version labels; historical names use the existing generated
 statistic rename chain without changing saved counts or keys. Unknown or unscaled values remain raw. The existing
 distances projection uses this owner instead of guessing from an arbitrary ID's suffix.
-This additive API is available in v0.38.0; app names, locale, rounding and presentation stay in Chunksee,
-with adoption on fahlman/Chunksee#298. No region-cache interpretation changes.
+Available since v0.38.0; app names, locale, rounding and presentation stay in Chunksee. No
+region-cache interpretation changes.
 
 Creature owns mob interpretation through the saved Mob format: CanPickUpLoot,
 PersistenceRequired and LeftHanded are all unconditionally written as booleans by Minecraft's
@@ -376,7 +373,7 @@ floor conversion, and missing or nonnumeric flags add no chest. Explicit saved s
 wins and unfamiliar type IDs stay readable. The #316 correction advances RegionFacts to 32
 for changed descriptive equipment; terrain, light, asset and generated identities stay intact.
 
-The #278 additive `CreatureAppearance.colorSource(for:)` supplies a renderer RGB multiplier or
+The #278 `CreatureAppearance.colorSource(for:)` query supplies a renderer RGB multiplier or
 adult texture ID for a known saved variant. The single release tool extracts the sheep wool
 multiplier and axolotl texture choices from their actual renderer code, with method-output proofs;
 there is no hand-kept presentation palette or version gate. Unknown species/variants retain their
@@ -401,9 +398,8 @@ The remaining #235 formats add rabbit codes, tropical-fish packed pattern/size/c
 mooshroom Type strings, saved panda genes and the shared Villager.type projection. String values
 are retained as-is. Numeric codes, body shapes and gene recessiveness are generated from the
 official game. A panda's look follows Gene.getVariantFromGenes; independently readable genes,
-colors and horse markings survive an unknown variant. CreatureAppearance.variant is now optional,
-an intentional breaking API requiring a minor release; traits is an optional dictionary of
-engine keys, leaving labels/order to clients. RegionFacts interpretation 18 invalidates prior
-cached omissions and health assumptions. No new version gate or value inventory is added. Kit/Index/CLI uses were audited;
-the app's PetDetailText.appearance must unwrap variant and render other known facts when it
-adopts the release, tracked on fahlman/Chunksee#432/#438. The held app checkout is not changed here.
+colors and horse markings survive an unknown variant. CreatureAppearance.variant is now
+optional; traits is an optional dictionary of engine keys, leaving labels/order to clients.
+RegionFacts interpretation 18 invalidates prior cached omissions and health assumptions. No
+new version gate or value inventory is added. Kit/Index/CLI uses were audited; clients must unwrap
+variant and render other known facts (fahlman/Chunksee#432/#438).
