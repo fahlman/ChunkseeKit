@@ -443,7 +443,12 @@ game's `NbtIo.read` requires too, and a world must also have a `Data` compound. 
 `Data` for an empty one and never tries the backup; Kit reports such a world as damaged, so it tries the backup
 first. With no usable player file, `players()`, `readPlayers()` and `playerData(_:)` use the player that
 an older singleplayer world embeds in `level.dat`. A player read from the backup reports that copy's
-date in `lastSaved`. `World.readPlayers` says which players had no usable copy, and whether their folder
-could be listed; `FolderListing` owns the rule that only a missing folder is an empty one, for regions,
-maps and players. Kit repairs nothing; the game renames the damaged file itself. No regional fact or
-cached output changes.
+date in `lastSaved`. `World.readPlayers` says which players had no usable copy, which folder was listed
+and whether it could be; `FolderListing` owns the rule that only a missing folder is an empty one, for
+regions, maps and players. `URL.isMissing` owns what missing means: a file in a folder's place, a link
+whose target is gone and a path that may not be searched aren't. So the folders that older games used
+(`playerdata`, `region`, `DIM-1`, `DIM1`) are read only when the current one is really missing, never
+when it's blocked. A player is read by the name in the listing, since a rebuilt lowercase name can miss
+a file on a volume that tells upper and lower case apart. A listed player whose file isn't found stays
+unresolved. Kit repairs nothing; the game renames the damaged file itself. No regional fact or cached
+output changes.

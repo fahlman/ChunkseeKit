@@ -1415,7 +1415,7 @@ let worlds = World.saved(under: minecraft).compactMap { try? World(contentsOf: $
 
 // An app that refreshes keeps its last good value for a player whose file can't be read, and doesn't take a
 // folder that can't be listed for a world without players. readMapItems() reports maps the same way.
-let read = world.readPlayers()                          // players, unresolvedIDs, isListingComplete
+let read = world.readPlayers()                          // players, unresolvedIDs, isListingComplete, directory
 
 let enchantments = try world.enchantmentDefinitions(assets: assets)
 for player in world.players() {                         // most recently saved first

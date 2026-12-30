@@ -94,6 +94,17 @@ import Testing
         }
     }
 
+    /// The file is there, but its contents aren't, so the world isn't one without a `level.dat`.
+    @Test func aLinkWhoseTargetIsGoneIsNotAMissingLevelFile() throws {
+        try withWorld { world in
+            try FileManager.default.createSymbolicLink(at: world.appendingPathComponent("level.dat"),
+                                                       withDestinationURL: world.appendingPathComponent("gone"))
+            #expect(throws: CocoaError.self) { try World(contentsOf: world) }
+            try Fixtures.writeGzippedNBT(level("Previous"), to: world.appendingPathComponent("level.dat_old"))
+            #expect(try World(contentsOf: world).level.name == "Previous")
+        }
+    }
+
     @Test(arguments: Damage.players)
     func aPlayerIsReadFromTheirPreviousSaveWithItsDate(_ damage: Damage) throws {
         try withWorld { url in

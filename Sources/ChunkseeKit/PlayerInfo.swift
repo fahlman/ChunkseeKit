@@ -87,11 +87,14 @@ public struct PlayerInfo: Sendable {
 public struct PlayerRead: Sendable {
     /// The players that could be read, most recently saved first.
     public let players: [PlayerInfo]
-    /// Players whose own file could not be read or ruled out. The copy embedded in `level.dat` may still
-    /// appear in `players`; a refreshing client can retain its previous value for these players instead.
+    /// Players whose own file could not be read or ruled out, including one that was listed but not found
+    /// afterwards. The copy embedded in `level.dat` may still appear in `players`; a refreshing client can
+    /// retain its previous value for these players instead.
     public let unresolvedIDs: Set<UUID>
-    /// False when the folder of player files could not be listed. Absent players then do not establish
-    /// removal. A missing folder is a successful empty listing, not a failure.
+    /// The folder of player files that was listed, or couldn't be.
+    public let directory: URL
+    /// False when that folder could not be listed. Absent players then do not establish removal. A missing
+    /// folder is a successful empty listing, not a failure.
     public let isListingComplete: Bool
 }
 
@@ -109,11 +112,10 @@ extension World {
         let listing = readPlayerUUIDs()
         var players: [PlayerInfo] = [], unresolved: Set<UUID> = []
         for uuid in listing.uuids {
-            do {
-                // No file means that it was removed after the listing.
-                guard let file = try playerFile(uuid) else { continue }
+            // A file that was listed and is gone now may be back in a moment, so only the next listing can settle it.
+            if let file = try? Self.readPlayer(from: listing.files[uuid] ?? []) {
                 players.append(PlayerInfo(uuid: uuid, nbt: file.contents, lastSaved: file.lastSaved))
-            } catch {
+            } else {
                 unresolved.insert(uuid)
             }
         }
@@ -124,7 +126,7 @@ extension World {
             if !listing.isComplete { unresolved.insert(uuid) }
         }
         return PlayerRead(players: players.sorted { ($0.lastSaved ?? .distantPast) > ($1.lastSaved ?? .distantPast) },
-                          unresolvedIDs: unresolved, isListingComplete: listing.isComplete)
+                          unresolvedIDs: unresolved, directory: listing.directory, isListingComplete: listing.isComplete)
     }
 }
 

@@ -68,7 +68,7 @@ struct Discovery {
 
     mutating func players(in world: World) -> [PlayerInfo] {
         let read = world.readPlayers()
-        if !read.isListingComplete { addUnlistedPlayers(of: world) }
+        if !read.isListingComplete { addUnlistedPlayers(read.directory) }
         // A player from level.dat is only in doubt because of the folder, which is already reported.
         let unread = read.unresolvedIDs.subtracting(read.isListingComplete ? [] : read.players.map(\.uuid))
         problems += unread.map { "could not read player \($0.uuidString.lowercased())" }.sorted()
@@ -78,7 +78,7 @@ struct Discovery {
     /// How many players have a file, or nil when their folder can't be listed.
     mutating func playerFileCount(in world: World) -> Int? {
         let listing = world.readPlayerUUIDs()
-        if !listing.isComplete { addUnlistedPlayers(of: world) }
+        if !listing.isComplete { addUnlistedPlayers(listing.directory) }
         return listing.isComplete ? listing.uuids.count : nil
     }
 
@@ -94,8 +94,8 @@ struct Discovery {
         if !problems.isEmpty { throw Failure(problems: problems) }
     }
 
-    private mutating func addUnlistedPlayers(of world: World) {
-        problems.append("could not list player folder: \(world.playerDataDirectory.path)")
+    private mutating func addUnlistedPlayers(_ folder: URL) {
+        problems.append("could not list player folder: \(folder.path)")
     }
 
     private mutating func addUnlisted(_ folder: URL) {

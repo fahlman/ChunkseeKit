@@ -223,8 +223,8 @@ import Testing
         #expect(result.output.contains("ERROR ×1: position mismatch") == (command == "scan"))
     }
 
-    @Test(arguments: ["players", "creatures", "find", "text"])
-    func anUnreadablePlayerIsReportedAfterTheReadableOnes(_ command: String) throws {
+    @Test(arguments: ["players", "creatures", "find", "text"], [false, true])
+    func anUnreadablePlayerIsReportedAfterTheReadableOnes(_ command: String, _ isNotFound: Bool) throws {
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }
         let folder = root.appendingPathComponent("players/data")
@@ -232,7 +232,13 @@ import Testing
             "Pos": .list([.double(1), .double(64), .double(1)]), "ShoulderEntityLeft": Fixtures.mob([
                 "id": .string("minecraft:parrot"), "Pos": .list([.double(0), .double(64), .double(0)])])]),
             to: folder.appendingPathComponent("01234567-89ab-cdef-0123-456789abcdef.dat"))
-        try Fixtures.write([1, 2, 3], to: folder.appendingPathComponent("11234567-89ab-cdef-0123-456789abcdef.dat"))
+        // A damaged file, or a listed one that isn't found when it's opened. Its name isn't spelled as the game would.
+        let unread = folder.appendingPathComponent("11234567-89AB-CDEF-0123-456789ABCDEF.dat")
+        if isNotFound {
+            try FileManager.default.createSymbolicLink(at: unread, withDestinationURL: folder.appendingPathComponent("gone"))
+        } else {
+            try Fixtures.write([1, 2, 3], to: unread)
+        }
 
         let result = try run(root, command: command)
         #expect(result.status == 1)
@@ -240,17 +246,37 @@ import Testing
         #expect(result.standardError == "error: could not read player 11234567-89ab-cdef-0123-456789abcdef\n")
     }
 
-    @Test(arguments: ["", "players", "creatures", "find", "text"])
-    func aPlayerFolderThatCannotBeListedIsReportedOnce(_ command: String) throws {
+    @Test(arguments: ["", "players", "creatures", "find", "text"], ["players/data", "playerdata"])
+    func aPlayerFolderThatCannotBeListedIsReportedOnce(_ command: String, _ path: String) throws {
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }
-        let folder = root.appendingPathComponent("players/data")
+        let folder = root.appendingPathComponent(path)
         try Fixtures.write([1], to: folder)
+        // The folder that older games used can't stand in for the current one: what it has is older.
+        if path == "players/data" {
+            try Fixtures.writeGzippedNBT(.compound(["Inventory": .list([book]), "Dimension": .string("minecraft:overworld"),
+                "Pos": .list([.double(1), .double(64), .double(1)])]),
+                to: root.appendingPathComponent("playerdata/01234567-89ab-cdef-0123-456789abcdef.dat"))
+        }
 
         let result = try run(root, command: command)
         #expect(result.status == 1)
         #expect(result.standardError == "error: could not list player folder: \(folder.path)\n")
+        #expect(!result.output.contains("01234567"))
         if command.isEmpty { #expect(result.output.contains("Players with data: ?")) }
+    }
+
+    @Test(arguments: ["", "players", "creatures", "find", "text"], ["", "players/data", "playerdata"])
+    func aWorldWithoutPlayersIsNoError(_ command: String, _ emptyFolder: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        if !emptyFolder.isEmpty {
+            try FileManager.default.createDirectory(at: root.appendingPathComponent(emptyFolder), withIntermediateDirectories: true)
+        }
+
+        let result = try run(root, command: command)
+        #expect(result.status == 0 && result.standardError.isEmpty)
+        if command.isEmpty { #expect(result.output.contains("Players with data: 0")) }
     }
 
     @Test func anUnreadableMapIsReportedAfterTheReadableOnes() throws {
@@ -266,6 +292,23 @@ import Testing
         #expect(result.status == 1)
         #expect(result.output.contains("map 1: minecraft:overworld centered 64"))
         #expect(result.standardError == "error: could not read map 9\ncould not read map 10\n")
+    }
+
+    /// The older copy is shown, but the current one is in doubt.
+    @Test(arguments: [false, true])
+    func anOlderMapDoesNotHideAFailureInTheCurrentFolder(_ isFolder: Bool) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Fixtures.writeGzippedNBT(.compound(["data": .compound(["dimension": .string("minecraft:overworld"),
+            "xCenter": .int(64), "colors": .byteArray([Int8](repeating: 4, count: MapItem.size * MapItem.size))])]),
+            to: root.appendingPathComponent("data/map_1.dat"))
+        let maps = root.appendingPathComponent("data/minecraft/maps")
+        try Fixtures.write([1, 2, 3], to: isFolder ? maps : maps.appendingPathComponent("1.dat"))
+
+        let result = try run(root, command: "maps")
+        #expect(result.status == 1)
+        #expect(result.output.contains("map 1: minecraft:overworld centered 64"))
+        #expect(result.standardError == "error: could not " + (isFolder ? "list every map folder of \(root.path)\n" : "read map 1\n"))
     }
 
     @Test func timeListsChunksWithTheSameTimeByPosition() throws {
