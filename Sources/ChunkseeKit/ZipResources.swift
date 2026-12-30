@@ -5,7 +5,7 @@ import Foundation
 /// features stay unavailable: absence permits fallback only after validating the whole directory.
 /// Layout: PKWARE APPNOTE 6.3.10, sections 4.3 and 4.4.
 struct ZipResources: Sendable {
-    private let source: ZipBytes
+    private let source: SourceBytes
     private let entries: [Data: Entry]
     static let maximumResourceSize = 16 * 1024 * 1024
     static let maximumCompressedResourceSize = 2 * maximumResourceSize
@@ -22,14 +22,14 @@ struct ZipResources: Sendable {
     }
 
     init?(data: Data) {
-        let source = ZipBytes(data: data)
+        let source = SourceBytes(data: data)
         guard let entries = try? Directory(bytes: ZipDirectoryBytes(source)).read() else { return nil }
         self.source = source
         self.entries = entries
     }
 
     init?(contentsOf url: URL) throws {
-        let source = try ZipBytes(contentsOf: url)
+        let source = try SourceBytes(contentsOf: url)
         guard let entries = try Directory(bytes: ZipDirectoryBytes(source)).read(),
               source.isUnchanged else { return nil }
         self.source = source

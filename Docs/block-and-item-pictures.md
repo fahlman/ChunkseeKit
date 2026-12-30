@@ -69,7 +69,7 @@ share the existing independent TestZIP writer; no game artwork is checked in. Th
 are tracked on #143. Chunksee chooses the installed jar, caches decoded images/colors, and owns
 projection, compositing and display policy for fahlman/Chunksee#390 and #363.
 
-The #156 change uses ZipBytes for both in-memory archives and file-backed game jars
+The #156 change uses SourceBytes for both in-memory archives and file-backed game jars
 or data packs. The existing directory/header parser is shared. Two temporary bounded byte windows
 serve metadata validation and are discarded before the immutable reader is published; only copied
 entry names/ranges and the source remain. Requested payloads are bounded to 32 MiB compressed and

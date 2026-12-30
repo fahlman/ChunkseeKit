@@ -184,8 +184,8 @@ private struct GameLanguageReader {
         return data
     }
 
-    private static func localFile(_ path: String, under root: URL) -> ZipBytes? {
+    private static func localFile(_ path: String, under root: URL) -> SourceBytes? {
         guard root.isFileURL, let url = WorldResourcePack.file(path, under: root) else { return nil }
-        return try? ZipBytes(contentsOf: url)
+        return try? SourceBytes(contentsOf: url)
     }
 }
