@@ -51,10 +51,18 @@ import Testing
         #expect(creatures[1].anger?.isAngry(atGameTime: -100) == false)
     }
 
+    /// What AgeableMob.addAdditionalSaveData writes.
+    private func aged(_ age: Int32) -> [String: NBT] {
+        ["Age": .int(age), "ForcedAge": .int(0), "AgeLocked": .byte(0)]
+    }
+
     @Test func ageOrBabyFlagDecidesWithoutASpeciesList() throws {
         let samples: [([String: NBT], Bool?)] = [
-            (["Age": .int(-24000)], true), (["Age": .int(-1)], true), (["Age": .int(0)], false), (["Age": .int(6000)], false),
-            (["IsBaby": .byte(1)], true), (["IsBaby": .byte(0)], false), ([:], nil), (["Age": .string("young")], nil),
+            (aged(-24000), true), (aged(-1), true), (aged(0), false), (aged(6000), false),
+            (["IsBaby": .byte(1)], true), (["IsBaby": .byte(0)], false), ([:], nil),
+            (["Age": .string("young"), "ForcedAge": .int(0)], nil),
+            // A tadpole's own count, as Tadpole.addAdditionalSaveData writes it: it's no baby frog or grown tadpole.
+            (["Age": .int(0), "AgeLocked": .byte(0)], nil), (["Age": .int(23999), "AgeLocked": .byte(1)], nil),
         ]
         #expect(try read(samples.map(\.0)).map(\.isBaby) == samples.map(\.1))
     }
@@ -62,7 +70,7 @@ import Testing
     /// Region facts are what an app keeps between launches.
     @Test func babyStateAndAngerSurviveAScanAndReopening() throws {
         let samples: [(fields: [String: NBT], isBaby: Bool, anger: CreatureAnger)] = [
-            (["Age": .int(-1), "anger_end_time": .long(1000), "angry_at": Fixtures.uuidInts(target)], true,
+            (aged(-1).merging(["anger_end_time": .long(1000), "angry_at": Fixtures.uuidInts(target)]) { $1 }, true,
              CreatureAnger(duration: .until(gameTime: 1000), target: target)),
             (["IsBaby": .byte(0), "AngerTime": .int(300), "AngryAt": Fixtures.uuidInts(target)], false,
              CreatureAnger(duration: .remaining(ticks: 300), target: target)),

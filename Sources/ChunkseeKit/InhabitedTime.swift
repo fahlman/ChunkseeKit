@@ -17,8 +17,15 @@ extension Dimension {
     /// regional difficulty): 1,024 values, index `localZ * 32 + localX`, 0 where a chunk is
     /// missing or unreadable.
     public func inhabitedTimes(regionX: Int, regionZ: Int) throws -> [Int] {
+        try region(x: regionX, z: regionZ)?.inhabitedTimes() ?? [Int](repeating: 0, count: 1024)
+    }
+}
+
+extension RegionFile {
+    /// The same for this one terrain file.
+    public func inhabitedTimes() throws -> [Int] {
         var times = [Int](repeating: 0, count: 1024)
-        try forEachChunk(regionX: regionX, regionZ: regionZ, skipping: Chunk.keysNotNeededForInhabitedTime) { x, z, nbt in
+        try forEachChunk(skipping: Chunk.keysNotNeededForInhabitedTime) { x, z, nbt in
             times[z * 32 + x] = Chunk.inhabitedTime(in: nbt) ?? 0
         }
         return times

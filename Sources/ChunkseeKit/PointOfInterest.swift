@@ -38,6 +38,15 @@ extension Dimension {
     /// Points of interest in one region (see `regionFiles(.pointsOfInterest)`), or none if the
     /// dimension has no `poi` file for it. Chunks that can't be read are skipped.
     public func pointsOfInterest(regionX: Int, regionZ: Int) throws -> [PointOfInterest] {
-        try chunks(.pointsOfInterest, regionX: regionX, regionZ: regionZ).flatMap { PointOfInterest.records(inChunk: $0.nbt) }
+        try region(.pointsOfInterest, x: regionX, z: regionZ)?.pointsOfInterest() ?? []
+    }
+}
+
+extension RegionFile {
+    /// The same for this one `poi` file.
+    public func pointsOfInterest() throws -> [PointOfInterest] {
+        var points: [PointOfInterest] = []
+        try forEachChunk { _, _, nbt in points += PointOfInterest.records(inChunk: nbt) }
+        return points
     }
 }

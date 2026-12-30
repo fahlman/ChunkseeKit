@@ -50,17 +50,31 @@ import Testing
         let terrain4 = InterpretationVersion(domain: "terrain", revision: 4,
             generatedFacts: "bf59cfb13ab554267afaad8c5a58fc79e18cb599c52460e71bcfb50c7687eb62",
             dependencies: [])
+        let terrain5 = InterpretationVersion(domain: "terrain", revision: 5,
+            generatedFacts: "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d",
+            dependencies: [])
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts36Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 36,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let regionFacts37 = InterpretationVersion(domain: "regionFacts", revision: 37,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts37Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 37,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let regionFacts38 = InterpretationVersion(domain: "regionFacts", revision: 38,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
+        let regionFacts38Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 38,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
+        let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain5])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -103,37 +117,104 @@ import Testing
             // namespace rule in save upgrades. Both cached readers inherit it.
             // The macOS 27.3 minimum (#383) changes only Package.swift's platforms; neither cached
             // reader's output or meaning changes.
-            // Older tag folder names (#371) only change which tag files are found. Neither cached reader
-            // reads tags.
-            // Older advancement folders (#386) use the same owner; neither cached reader reads advancements.
-            // Region files opened for a few chunks (fahlman/Chunksee#28) share one reader; the scans still
-            // copy whole files, and every chunk decodes to the same NBT.
             regionFacts36Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
+                "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
+                "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
+                "8010241249e524e93a9e4a78c178588dd94eb8b580a1b47bd43b56e1865fddb5",
+                "ad759f1071a4965d22b735eff4610e392fc9e25eeb2dc89276e061b0b3b7c145",
+                "91cee82c98fa0797db81ab5f6f1d4b81dc828da7b49c2f7cd48c8bcce06bb66b",
+                "e58a087b3a232b515f86f558d5e78b603ec9a972744a236faec05e086e34ef2b",
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
+                "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
+                "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
+                "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
                 "0094583679866c426b704325a62f1c501adc245f62ac2c5bac80efd68aa7ea4f",
+                "db28fd9b7eb18d8a488243be3926363e8f557002fa8f7221cc917ef603f6d3f7",
                 "204bc4b25bd5097cafb1963f6fa1f5aa45440968e6dc9bd27bc703a1543b3a2f",
+                "c53352c1e84c899190ac68ac80a6125841ae30e6787c1f78ff9c309aa0aaaa66",
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
+                "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
+                "8010241249e524e93a9e4a78c178588dd94eb8b580a1b47bd43b56e1865fddb5",
+                "ad759f1071a4965d22b735eff4610e392fc9e25eeb2dc89276e061b0b3b7c145",
+                "91cee82c98fa0797db81ab5f6f1d4b81dc828da7b49c2f7cd48c8bcce06bb66b",
+                "e58a087b3a232b515f86f558d5e78b603ec9a972744a236faec05e086e34ef2b",
                 "82f311e31d769f49c8e4ba301ea05bcbf9dbd36d4b1642f6b6941f6143da06bb",
+                "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
+                "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
+                "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "40a3b9d714fa20f7a402ed62e702eca98098d2c38f74b39b561e33ba3670e3b5",
                 "d01e8e8163a2c6253d8e29371a090acfdf76d17d815ca75e5d72f542044d2035",
             ],
-            // Region facts revision 37 adds a mob's sound type, baby state and anger
-            // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
+            // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
+            // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
+            // keep only finished chunks, so they inherit it.
+            // Older tag folder names (#371) only change which tag files are found. Neither cached reader
+            // reads tags.
+            // Older advancement folders (#386) use the same owner; neither cached reader reads advancements.
+            // Readers of one opened region file (#399) moved the same loops out of the readers that take coordinates.
+            // Neither cached reader uses them, and `visitRegionChunks`, which both use, is unchanged.
+            // A region number too large to name an external chunk's file is now an error, not a trap. Both cached
+            // readers refuse such a region before reading it.
+            // A folder listing also names external chunk files, and one rule makes and reads those names. Both cached readers
+            // build the same name for the same chunk as before.
+            // Region files opened for a few chunks (fahlman/Chunksee#28) share one reader; the scans still
+            // copy whole files, and every chunk decodes to the same NBT.
+            // level.dat and player files fall back to the game's previous save (BackedUpFile). No regional reader
+            // or its output changes, so neither revision moves.
+            // World.seed() also reads RandomSeed, where worlds from before 1.16 keep it. No regional reader uses the
+            // seed, so neither revision moves.
+            // World.gameRules() also reads game_rules in level.dat, where 1.21.11 keeps them. No regional reader uses game
+            // rules, so neither revision moves.
+            regionFacts36Terrain5: [
+                "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
+                "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
+                "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
+                "6b1752a8d6eccd1b98b49873e3ee56bf147c87decae6f1352d03e6ce895a72bd",
+                "388e7af22ce4f738043f53704006362607829a45498444111fd00ffb524dad88",
+                "661ae0cf5c6eea72de5f9a6ff21fdc35eb7b6ab93389c48e1f842a95d74a34d9",
+                "4dc9c569339eae3eddd317dc6d476f5535192c95a0ccf069440ab61893bbf8c7",
+                "a14cfea8de9f51a97d7cb39333fd1877260d4a98586f2ffd6bf6b254ac1f9570",
+                "163c3df97b635dde0663c52aef3e2d997b5339a93a4d83b46c33d7457ca2fd03",
+            ],
+            blockCounts1Terrain5: [
+                "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
+                "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
+                "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
+                "6b1752a8d6eccd1b98b49873e3ee56bf147c87decae6f1352d03e6ce895a72bd",
+                "388e7af22ce4f738043f53704006362607829a45498444111fd00ffb524dad88",
+                "661ae0cf5c6eea72de5f9a6ff21fdc35eb7b6ab93389c48e1f842a95d74a34d9",
+                "4dc9c569339eae3eddd317dc6d476f5535192c95a0ccf069440ab61893bbf8c7",
+                "a14cfea8de9f51a97d7cb39333fd1877260d4a98586f2ffd6bf6b254ac1f9570",
+                "163c3df97b635dde0663c52aef3e2d997b5339a93a4d83b46c33d7457ca2fd03",
+                "e65dca2a6c6d2d3354289dca09e872c7ac1e3322fa97d67e6ebdc6e52a1730e6",
+                "4b6d038caba015d35c4c84616cc86b19967ca0b132a2a68488a15545f804397a",
+            ],
             regionFacts37: [
                 "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
                 "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "40a3b9d714fa20f7a402ed62e702eca98098d2c38f74b39b561e33ba3670e3b5",
+            ],
+            // Region facts revision 37 adds a mob's sound type, baby state and anger
+            // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
+            regionFacts37Terrain5: ["e65dca2a6c6d2d3354289dca09e872c7ac1e3322fa97d67e6ebdc6e52a1730e6"],
+            regionFacts38: [
+                "d01e8e8163a2c6253d8e29371a090acfdf76d17d815ca75e5d72f542044d2035",
             ],
             // Region facts revision 38 adds End portal frames, portal blocks and gateways
             // (fahlman/Chunksee#32). Block counts read none of them.
-            regionFacts38: ["d01e8e8163a2c6253d8e29371a090acfdf76d17d815ca75e5d72f542044d2035"],
+            regionFacts38Terrain5: ["4b6d038caba015d35c4c84616cc86b19967ca0b132a2a68488a15545f804397a"],
         ]
     }
 
