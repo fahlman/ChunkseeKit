@@ -114,6 +114,8 @@ import Testing
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
                 "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
                 "8010241249e524e93a9e4a78c178588dd94eb8b580a1b47bd43b56e1865fddb5",
+                "ad759f1071a4965d22b735eff4610e392fc9e25eeb2dc89276e061b0b3b7c145",
+                "91cee82c98fa0797db81ab5f6f1d4b81dc828da7b49c2f7cd48c8bcce06bb66b",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
@@ -124,6 +126,8 @@ import Testing
                 "7e1ac346a53fc7a9009d78242d3fc34ac65768f29d4917d009617fab8f897814",
                 "03e9eac79df8b21286632baf2c358f9a7cf13d9a928cbca983235bf93873a649",
                 "8010241249e524e93a9e4a78c178588dd94eb8b580a1b47bd43b56e1865fddb5",
+                "ad759f1071a4965d22b735eff4610e392fc9e25eeb2dc89276e061b0b3b7c145",
+                "91cee82c98fa0797db81ab5f6f1d4b81dc828da7b49c2f7cd48c8bcce06bb66b",
             ],
             // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
             // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
@@ -135,17 +139,21 @@ import Testing
             // Neither cached reader uses them, and `visitRegionChunks`, which both use, is unchanged.
             // A region number too large to name an external chunk's file is now an error, not a trap. Both cached
             // readers refuse such a region before reading it.
+            // A folder listing also names external chunk files, and one rule makes and reads those names. Both cached readers
+            // build the same name for the same chunk as before.
             regionFacts36Terrain5: [
                 "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
                 "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
                 "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
                 "6b1752a8d6eccd1b98b49873e3ee56bf147c87decae6f1352d03e6ce895a72bd",
+                "388e7af22ce4f738043f53704006362607829a45498444111fd00ffb524dad88",
             ],
             blockCounts1Terrain5: [
                 "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
                 "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
                 "1e4d29ea7234f9ea81265201192205fbafa575b645b21d076312d8df4b5b2895",
                 "6b1752a8d6eccd1b98b49873e3ee56bf147c87decae6f1352d03e6ce895a72bd",
+                "388e7af22ce4f738043f53704006362607829a45498444111fd00ffb524dad88",
             ],
         ]
     }

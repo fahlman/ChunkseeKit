@@ -347,6 +347,14 @@ cannot establish deletion. The existing `regionFiles` convenience API returns th
 without status. Refreshing clients retain previous contributions when discovery is incomplete.
 This #363 API changes no saved facts or cache interpretation.
 
+The same listing has `externalChunkFiles`: the `c.<x>.<z>.mcc` files in that folder, by region. The game puts
+a chunk there when it is too large for its region file. It then writes the region file first and moves the
+external file into place second, and a restored backup may replace only one of them. A cache of a
+region therefore depends on both, and `RegionFile.region(ofFileNamed:)` gives the region for either
+name, for clients that watch a folder. Only the exact names Minecraft uses count there; `parseCoordinates`
+and the folder listing also take other spellings of the numbers, such as `r.01.0.mca`. A file that
+no chunk uses any more is still listed, which can cost a cache one needless refresh.
+
 `Dimension.forEachChunk` exposes a synchronous, throwing visit without retaining a decoded NBT
 array. Missing regions are empty, damaged chunks are skipped, and opening/callback errors
 propagate. `Chunk.inhabitedTime(in:)` owns the current root/legacy `Level` metadata fallback,
