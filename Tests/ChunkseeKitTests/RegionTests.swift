@@ -55,6 +55,24 @@ import Testing
         }
     }
 
+    @Test func externalChunksOfFarRegions() throws {
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let nbt = NBT.compound(["text": .string("far")])
+        let file = try Fixtures.region([.init(localX: 1, localZ: 2, nbt: nbt, compression: 0x82)])
+        try Fixtures.write(try Compression.deflate(nbt.serialized()), to: dir.appendingPathComponent("c.-63.-30.mcc"))
+        for name in ["r.\(Int.max).0.mca", "r.0.\(Int.min).mca"] {
+            let url = dir.appendingPathComponent(name)
+            try Fixtures.write(file, to: url)
+            #expect(throws: RegionError.invalidFileName(name)) { try RegionFile(contentsOf: url).chunkNBT(localX: 1, localZ: 2) }
+            #expect(throws: RegionError.invalidFileName(name)) { try RegionFile.chunkNBT(contentsOf: url, localX: 1, localZ: 2) }
+        }
+        let url = dir.appendingPathComponent("r.-2.-1.mca")
+        try Fixtures.write(file, to: url)
+        #expect(try RegionFile(contentsOf: url).chunkNBT(localX: 1, localZ: 2) == nbt)
+        #expect(try RegionFile.chunkNBT(contentsOf: url, localX: 1, localZ: 2) == nbt)
+    }
+
     @Test func emptyRegionFile() throws {
         let dir = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

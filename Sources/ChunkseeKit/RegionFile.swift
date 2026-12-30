@@ -157,7 +157,8 @@ public struct RegionFile: Sendable {
         // A set high bit means the chunk was too large (>1020 KiB) and lives in c.<x>.<z>.mcc.
         let data: [UInt8]
         if typeByte & 0x80 != 0 {
-            let name = "c.\(region.x * 32 + localX).\(region.z * 32 + localZ).mcc"
+            guard let origin = region.chunkOrigin else { throw RegionError.invalidFileName(url.lastPathComponent) }
+            let name = "c.\(origin.x + localX).\(origin.z + localZ).mcc"
             let external = url.deletingLastPathComponent().appendingPathComponent(name)
             guard let contents = try? Data(contentsOf: external) else { throw RegionError.missingExternalChunk(name) }
             data = [UInt8](contents)
@@ -180,6 +181,18 @@ public struct RegionFile: Sendable {
                 if data.count >= 2 + n { name = String(decoding: data[2..<2 + n], as: UTF8.self) }
             }
             throw RegionError.unsupportedCustomCompression(name)
+        }
+    }
+}
+
+extension RegionFile {
+    /// Visits one decoded chunk at a time, with region-local X/Z and raw NBT. Entries named in
+    /// `skipping` are omitted, and unreadable individual chunks are skipped. Errors thrown by `body`
+    /// propagate immediately.
+    public func forEachChunk(skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
+        for (x, z) in chunkCoordinates {
+            guard let nbt = try? chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
+            try body(x, z, nbt)
         }
     }
 }
