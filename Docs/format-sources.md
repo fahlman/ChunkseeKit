@@ -65,7 +65,9 @@ Single-chunk queries open their region with RegionFile.Reading.neededChunks, whi
 and then only the payloads asked for, rather than the entire region per chunk. A save can move a
 chunk or give its sectors to another one, so every payload read checks the open file's identity
 afterwards and throws RegionError.changedSinceOpened if it moved on; a single-chunk query opens the
-region once more. An external chunk also needs the region at its path to be the open one. Minecraft's
+region once more. forEachChunk skips a damaged chunk but passes this error on, because the rest of the
+region is then unknown; it never restarts, so its caller sees no chunk twice. An external chunk also
+needs the region at its path to be the open one. Minecraft's
 RegionFile.write replaces that file after the header, so a read between the two can return the same
 chunk's previous save, in either mode. Bulk readers keep the default whole-file snapshot. Both share
 one reader for payload bounds, external files and compression; neither introduces a cache or assumes
