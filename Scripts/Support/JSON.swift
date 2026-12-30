@@ -274,13 +274,38 @@ private struct Parser {
         }
     }
 
+    /// Swift's own conversions also take +1, 01 and 1e999, which JSON doesn't have or a game value can't be.
     private mutating func number() throws -> JSON {
         let start = index
-        while index < bytes.count, "+-.0123456789Ee".utf8.contains(bytes[index]) { index += 1 }
+        if isNext("-") { index += 1 }
+        let startsWithZero = isNext("0"), whole = index
+        try digits()
+        guard !startsWithZero || index == whole + 1 else { throw failure("a number that starts with 0") }
+        var isWhole = true
+        if isNext(".") {
+            index += 1
+            try digits()
+            isWhole = false
+        }
+        if isNext("eE") {
+            index += 1
+            if isNext("+-") { index += 1 }
+            try digits()
+            isWhole = false
+        }
         let text = String(decoding: bytes[start..<index], as: UTF8.self)
-        if let value = Int(text) { return .int(value) }
-        if text.contains(where: { ".eE".contains($0) }), let value = Double(text) { return .decimal(value) }
-        throw failure("something that isn't a value")
+        if isWhole, let value = Int(text) { return .int(value) }
+        if !isWhole, let value = Double(text), value.isFinite { return .decimal(value) }
+        throw failure("a number that is too large")
+    }
+
+    private mutating func digits() throws {
+        guard isNext("0123456789") else { throw failure("something that isn't a value") }
+        while isNext("0123456789") { index += 1 }
+    }
+
+    private func isNext(_ characters: String) -> Bool {
+        index < bytes.count && characters.utf8.contains(bytes[index])
     }
 
     private mutating func string() throws -> String {
@@ -324,7 +349,8 @@ private struct Parser {
 
     private mutating func codeUnit() throws -> UInt16 {
         let digits = bytes[index...].prefix(4)
-        guard digits.count == 4, let unit = UInt16(String(decoding: digits, as: UTF8.self), radix: 16) else {
+        guard digits.count == 4, digits.allSatisfy({ "0123456789abcdefABCDEF".utf8.contains($0) }),
+              let unit = UInt16(String(decoding: digits, as: UTF8.self), radix: 16) else {
             throw failure("an incomplete escape")
         }
         index += 4

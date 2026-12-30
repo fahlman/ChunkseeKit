@@ -228,6 +228,8 @@ import Testing
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
+                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
+                "dedebbe2b9ea9625461fcbe90284f7bf3ccea6ba652dbc9c4ccb05ba7ea8d862",
             ],
             // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
             // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
@@ -265,11 +267,20 @@ import Testing
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
+                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
+                "dedebbe2b9ea9625461fcbe90284f7bf3ccea6ba652dbc9c4ccb05ba7ea8d862",
             ],
             // Generated files name the tool's folder instead of the removed Python script (#377). Only their first line
             // changes, so neither cached reader's output does.
-            regionFacts40Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
-            blockCounts1Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
+            // World-border units (#222); neither cached reader reads the border.
+            regionFacts40Terrain5b: [
+                "7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad",
+                "899432807628383c83255eec68f10bbe61c8583e9ba683e00a6bdf67995a08b6",
+            ],
+            blockCounts1Terrain5b: [
+                "7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad",
+                "899432807628383c83255eec68f10bbe61c8583e9ba683e00a6bdf67995a08b6",
+            ],
         ]
     }
 

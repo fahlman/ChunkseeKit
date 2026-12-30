@@ -4,10 +4,13 @@ import ToolSupport
 package struct Extraction: Sendable {
     let facts: JSON
     let entities: JSON.Object
+    /// What `askedFacts` gives.
+    let asked: JSON
 
-    package init(facts: JSON, entities: JSON) throws {
+    package init(facts: JSON, entities: JSON, asked: JSON) throws {
         self.facts = facts
         self.entities = try entities.object
+        self.asked = asked
     }
 }
 
