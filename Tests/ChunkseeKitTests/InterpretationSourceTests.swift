@@ -59,6 +59,15 @@ import Testing
         let regionFacts36Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
             dependencies: [terrain5])
+        let regionFacts37 = InterpretationVersion(domain: "regionFacts", revision: 37,
+            generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
+            dependencies: [terrain4])
+        let regionFacts37Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 37,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
+        let regionFacts39Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 39,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
+            dependencies: [terrain5])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
         let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
@@ -140,6 +149,9 @@ import Testing
                 "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
                 "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
                 "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
+                "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
+                "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+                "40a3b9d714fa20f7a402ed62e702eca98098d2c38f74b39b561e33ba3670e3b5",
             ],
             // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
             // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
@@ -190,7 +202,23 @@ import Testing
                 "94ea70f9c8b7d75622409dd02dd7237e5c63db95631211a1134daab6b68169f9",
                 "163c3df97b635dde0663c52aef3e2d997b5339a93a4d83b46c33d7457ca2fd03",
                 "55bab3cc9911b6f9522136b9ae348aad9e29ad6308b281ecee64934e5bed9f2d",
+                "e65dca2a6c6d2d3354289dca09e872c7ac1e3322fa97d67e6ebdc6e52a1730e6",
+                "b3cd0cdde587d1f09a5fb4ae1f41bbc88f186bc14f7bec529675d60dbe525662",
             ],
+            // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
+            // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
+            // was once listed as their equal, but it wasn't: it gave a tadpole nil. It stays here as history only.
+            regionFacts37: [
+                "cf9deae414d049257c8ffc739a81788f7d4e3a64a8c448ca5c2ad4b6dc768979",
+                "46b3c3ca1140a841bddf66d99b9750ffc18b0365f47b6035c1a6f7c647a75ae7",
+            ],
+            // Here a tadpole gives nil, but so does a mob whose baby flag stands beside ForcedAge without an age.
+            regionFacts37Terrain5: [
+                "e65dca2a6c6d2d3354289dca09e872c7ac1e3322fa97d67e6ebdc6e52a1730e6",
+            ],
+            // Region facts revision 39 adds a mob's sound type, baby state and anger
+            // (fahlman/Chunksee#16). Block counts read no mobs and keep their revision.
+            regionFacts39Terrain5: ["b3cd0cdde587d1f09a5fb4ae1f41bbc88f186bc14f7bec529675d60dbe525662"],
         ]
     }
 

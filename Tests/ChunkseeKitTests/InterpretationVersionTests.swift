@@ -179,7 +179,11 @@ import Testing
         #expect(!dependencies.isEmpty)
         dependencies[0]["revision"] = Chunk.interpretationVersion.revision + 1
         changedDependency["dependencies"] = dependencies
-        for stale in [changedRevision, changedFacts, changedDependency] {
+        // Including the revisions that a pull request used up while it was in review.
+        let earlierRevisions = (1..<RegionFacts.interpretationVersion.revision).map { revision in
+            current.merging(["revision": revision]) { $1 }
+        }
+        for stale in [changedRevision, changedFacts, changedDependency] + earlierRevisions {
             var archive = original
             archive["version"] = stale
             let data = try JSONSerialization.data(withJSONObject: archive)
