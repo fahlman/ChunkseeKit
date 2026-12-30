@@ -52,8 +52,10 @@ import Testing
     }
 
     /// What AgeableMob.addAdditionalSaveData writes.
-    private func aged(_ age: Int32) -> [String: NBT] {
-        ["Age": .int(age), "ForcedAge": .int(0), "AgeLocked": .byte(0)]
+    private func aged(_ age: Int32, babyFlag: Int8? = nil) -> [String: NBT] {
+        var fields: [String: NBT] = ["Age": .int(age), "ForcedAge": .int(0), "AgeLocked": .byte(0)]
+        fields["IsBaby"] = babyFlag.map(NBT.byte)
+        return fields
     }
 
     @Test func ageOrBabyFlagDecidesWithoutASpeciesList() throws {
@@ -61,6 +63,11 @@ import Testing
             (aged(-24000), true), (aged(-1), true), (aged(0), false), (aged(6000), false),
             (["IsBaby": .byte(1)], true), (["IsBaby": .byte(0)], false), ([:], nil),
             (["Age": .string("young"), "ForcedAge": .int(0)], nil),
+            // An age that counts decides. Without one, or with one that can't be read, the flag does.
+            (aged(-1, babyFlag: 0), true), (aged(0, babyFlag: 1), false),
+            (["ForcedAge": .int(0), "IsBaby": .byte(1)], true), (["ForcedAge": .int(0), "IsBaby": .byte(0)], false),
+            (["Age": .string("young"), "ForcedAge": .int(0), "IsBaby": .byte(1)], true),
+            (["Age": .int(0), "IsBaby": .byte(1)], true), (["ForcedAge": .int(0)], nil),
             // A tadpole's own count, as Tadpole.addAdditionalSaveData writes it: it's no baby frog or grown tadpole.
             (["Age": .int(0), "AgeLocked": .byte(0)], nil), (["Age": .int(23999), "AgeLocked": .byte(1)], nil),
         ]
@@ -69,11 +76,13 @@ import Testing
 
     /// Region facts are what an app keeps between launches.
     @Test func babyStateAndAngerSurviveAScanAndReopening() throws {
-        let samples: [(fields: [String: NBT], isBaby: Bool, anger: CreatureAnger)] = [
+        let samples: [(fields: [String: NBT], isBaby: Bool?, anger: CreatureAnger?)] = [
             (aged(-1).merging(["anger_end_time": .long(1000), "angry_at": Fixtures.uuidInts(target)]) { $1 }, true,
              CreatureAnger(duration: .until(gameTime: 1000), target: target)),
             (["IsBaby": .byte(0), "AngerTime": .int(300), "AngryAt": Fixtures.uuidInts(target)], false,
              CreatureAnger(duration: .remaining(ticks: 300), target: target)),
+            (["ForcedAge": .int(0), "IsBaby": .byte(1)], true, nil), (["ForcedAge": .int(0), "IsBaby": .byte(0)], false, nil),
+            (["Age": .int(0), "AgeLocked": .byte(0)], nil, nil), // A tadpole.
         ]
         let scanned = try withSavedMobs(samples.map(\.fields)) { try $0.scan(region: RegionPosition(x: 0, z: 0)) }
         let reopened = try PropertyListDecoder().decode(RegionFacts.self, from: PropertyListEncoder().encode(scanned))
