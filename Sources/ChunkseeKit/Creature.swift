@@ -74,7 +74,7 @@ public struct Creature: Sendable, Equatable, Codable {
               let pos = nbt["Pos"]?.list?.compactMap(\.double), pos.count == 3 else { return nil }
         // Mob.addAdditionalSaveData always writes these three booleans, even when false.
         // Unlike Health or Owner, they identify the mob record written by the game. Reading
-        // that format admits new IDs without maintaining a creature list. See Tools/EntityTypes.
+        // that format admits new IDs without maintaining a creature list. See Scripts/EntityTypes.
         guard ["CanPickUpLoot", "PersistenceRequired", "LeftHanded"].allSatisfy({
             nbt[$0]?.compoundBoolean != nil
         }) else { return nil }

@@ -86,7 +86,7 @@ This avoids a hand-maintained list without pretending an item illustration defin
 The one-off comparison scripts were removed after the decision to avoid maintaining copied
 app rendering code. Their exact sources and reproduction instructions remain in
 [commit 5300e2c](https://github.com/fahlman/ChunkseeKit/tree/5300e2cb75c0c7b13a2edcced652a243552f0a05/Tools/BlockItemInvestigation)
-and the raw evidence below. Product extraction belongs in `Tools/GameFacts`.
+and the raw evidence below. Product extraction belongs in `Scripts/GameFacts`.
 
 - Kit comparison tools/source: `5300e2cb75c0c7b13a2edcced652a243552f0a05` on base
   `41b20fed4131ec9bf3db94c9d845eba3dc1cda5f`; no product source changed.

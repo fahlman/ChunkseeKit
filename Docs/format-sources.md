@@ -4,7 +4,7 @@ Older-save upgrades, languages, text, JSON numbers and the release generator. Pa
 [repository instructions](../REPO_AGENTS.md): what is written here is still a rule.
 
 `SaveDataUpgrade` owns in-memory block, item, biome and namespaced entity/block-entity identifier renames from the ordered
-Minecraft fixers extracted by Tools/GameFacts. Chunk palettes, block/entity containers,
+Minecraft fixers extracted by Scripts/GameFacts. Chunk palettes, block/entity containers,
 creature equipment/trades and player inventories use the same owner before typed interpretation.
 Nested item contents and pot decorations retain their formats while their item names change.
 Named legacy items first use the game's saved-Damage identity conversion and original bed
@@ -226,7 +226,12 @@ calls the Foundation JSON readers for game input. RegionFacts interpretation 28 
 legacy JSON sign/book/name facts produced with first-member selection. The app must also invalidate
 tiles for changed resource definitions. Native NBT text and numeric types are unchanged.
 
-Tools/GameFacts/regenerate.py is the single release regeneration entrypoint for code-only facts.
+Scripts/Package.swift holds the release tools, apart from the library's package so that no client
+builds them. Neither tool uses the library: a damaged generated file must not stop the tool that
+would replace it from building. Scripts/Support owns what they share: checking an installed client
+against the launcher's hash, running recorded commands into a new evidence folder, and JSON that
+keeps number kinds and member order. Its regenerate-game-facts command is the single release
+regeneration entrypoint for code-only facts.
 Its current categories are dye IDs/names/texture RGB, mob appearance, enchantment effect
 format associations, item model prototype facts, block default properties, spawn-egg and block-item
 relationships, saved equipment attachment identities, statistic formatter units, potion-color and health defaults,
@@ -236,7 +241,7 @@ models, fluid identities, upper-face support, air flags, block entity renderer r
 client's download hash, records tool/output hashes and exact commands, and
 uses the official enum methods, entity-class ancestry and full CatType data-fix chain. Generated
 entries name their code sources. Registry strings are read directly from saves; no snapshot
-tables or runtime Java dependency are added. See Tools/GameFacts/README.md for commands and
+tables or runtime Java dependency are added. See Scripts/GameFacts/README.md for commands and
 the reproducibility check. EnchantmentEffectComponents' declared generic types and the registered
 effect codecs supply format associations; each entry names its class/field. Enchantment names
 and definitions are never generated. Unknown new code formats fail generation for inspection.

@@ -125,7 +125,7 @@ Exact string bytes keep Java's Unicode identity, and unreadable unrelated proper
 independent. Current fields/removals suppress legacy aliases. Component/block-property projections
 are bounded to 4,096 entries and 64 KiB each; projectile inspection is bounded to 4,096 entries.
 Item.components' code-only presence and omitted block-state/charge defaults come through the
-single Tools/GameFacts generator, after binding DataComponentInitializers against the vanilla
+single Scripts/GameFacts generator, after binding DataComponentInitializers against the vanilla
 registry lookup. Charge's rocket identity and enum strings are generated too. No hand-kept item
 inventory, runtime Java dependency or new version gate is introduced. Relevant unknown prototype
 facts remain unavailable; arbitrary prototype-component value equality for ignore_default is
@@ -206,7 +206,7 @@ that same explicit override reader and shared StatusEffect ID/amplifier interpre
 effects are weighted by level; zero duration does not remove a potion color. Removed/missing
 contents or no visible effects uses the caller's definition default. Unknown needed registry
 facts and unreadable color-driving fields remain unavailable. Sums are bounded to 4,096 saved
-effects. Tools/GameFacts extracts the code-only MobEffect colors and visible Potion ingredients
+effects. Scripts/GameFacts extracts the code-only MobEffect colors and visible Potion ingredients
 from the game's built-in registries. Independent PotionContents.getColorOr outputs cover every
 base potion, base/custom mixtures, every effect, weighted pairs and hidden particles. Generated
 defaults apply across game version labels; the gameDataVersion argument remains for existing
@@ -319,7 +319,7 @@ and wide numeric tags agree with the game. Unknown effect numbers stay unavailab
 and custom string IDs remain readable. Banner registry/texture resolution stays at runtime.
 No public API or serialized RegionFacts meaning changes; interpretation remains 29.
 
-`PlayerStatistics.unit(of:in:)` owns scaled-statistic units. Tools/GameFacts extracts the registered
+`PlayerStatistics.unit(of:in:)` owns scaled-statistic units. Scripts/GameFacts extracts the registered
 Stats.CUSTOM formatter associations and checks every ID through public Stat.format outputs.
 Generated units apply across saved version labels; historical names use the existing generated
 statistic rename chain without changing saved counts or keys. Unknown or unscaled values remain raw. The existing
@@ -331,8 +331,8 @@ Creature owns mob interpretation through the saved Mob format: CanPickUpLoot,
 PersistenceRequired and LeftHanded are all unconditionally written as booleans by Minecraft's
 Mob serializer, including false. Health, Owner and the type's name alone are insufficient.
 The same rule reads any type ID, including new/modded types, without a version catalog.
-Tools/EntityTypes collects reproducible official class/save-code evidence for caller-selected
-versions. Its ancestry output also supplies Tools/GameFacts's numeric appearance schemas; it
+Scripts/EntityTypes collects reproducible official class/save-code evidence for caller-selected
+versions. Its ancestry output also supplies Scripts/GameFacts's numeric appearance schemas; it
 does not generate a mob-membership inventory. Membership still comes from the saved format.
 Incomplete/edited records without the mob fields cannot establish membership; records given
 those fields are interpreted as mob records. Raw entity reads preserve all records. Saved facts
