@@ -82,7 +82,8 @@ extension World {
         } else {
             settings = level.nbt["WorldGenSettings"]
         }
-        guard let saved = settings?["dimensions"]?.compound else { return [:] }
+        // Packs can define dimensions for a world that has no list of its own.
+        let saved = settings?["dimensions"]?.compound ?? [:]
         let definitions = try dimensionDefinitions(saved: saved, in: stack)
         func isReference(_ value: DimensionDefinition.Value?) -> Bool {
             if case .reference = value { true } else { false }

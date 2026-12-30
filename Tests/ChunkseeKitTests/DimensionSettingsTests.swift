@@ -395,6 +395,28 @@ import Testing
         #expect(alone["map:lobby"] != nil && alone["map:lobby"]?.type == nil)
     }
 
+    /// A world may have no saved settings, or a modern record without dimensions. The settings in level.dat are out of date beside that record.
+    @Test(arguments: [false, true]) func enabledPacksDefineDimensionsWithoutASavedList(hasModernRecord: Bool) throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try pack("Map", at: root)
+        try Fixtures.write(Array(#"{"type":{"min_y":0,"height":64,"logical_height":64,"has_ceiling":false},"generator":{"type":"minecraft:noise","settings":{"noise":{"min_y":0,"height":32}}}}"#.utf8),
+                           to: root.appendingPathComponent("datapacks/Map/data/map/dimension/inline.json"))
+        var data: [String: NBT] = ["LevelName": .string("No List"), "DataVersion": .int(5023),
+                                  "DataPacks": .compound(["Enabled": .list(.string, [.string("vanilla"), .string("file/Map")])])]
+        if hasModernRecord {
+            data["WorldGenSettings"] = .compound(["dimensions": .compound(["example:stale": definition(type: type(), noise: noise())])])
+            try Fixtures.writeGzippedNBT(.compound(["DataVersion": .int(5023), "data": .compound([:])]),
+                                        to: root.appendingPathComponent("data/minecraft/world_gen_settings.dat"))
+        }
+        try Fixtures.writeGzippedNBT(.compound(["Data": .compound(data)]), to: root.appendingPathComponent("level.dat"))
+        let world = try World(contentsOf: root)
+        let settings = try world.dimensionSettings(assets: nil)
+        #expect(Array(settings.keys) == ["map:inline"])
+        #expect(settings["map:inline"]?.type?.height == 64 && settings["map:inline"]?.noiseGeneration?.range == 0..<32)
+        #expect(try world.dimensionTypes(assets: nil) == settings.compactMapValues(\.type))
+    }
+
     @Test func savedDimensionsStayReadableBelowAPackThatCannotBeRead() throws {
         let root = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
