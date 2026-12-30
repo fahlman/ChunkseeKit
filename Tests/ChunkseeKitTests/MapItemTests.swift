@@ -96,6 +96,15 @@ import Testing
         for map in maps { #expect(map.banners == expected) }
     }
 
+    /// Each axis falls back from its upper-case field to its lower-case one on its own.
+    @Test func bannerPositionsMayMixUpperAndLowerCase() throws {
+        let map = try #require(MapItem(id: 0, nbt: .compound(["colors": colors(), "banners": .list([
+            .compound(["pos": .compound(["X": .int(1), "y": .int(2), "Z": .int(3)])]),
+            .compound(["pos": .compound(["X": .int(4), "x": .int(7), "y": .int(8), "z": .int(9)])]),
+        ])])))
+        #expect(map.banners.map { [$0.x, $0.y, $0.z] } == [[1, 2, 3], [4, 8, 9]])
+    }
+
     @Test func malformedBannerPositionsDoNotInventCoordinatesOrDropValidNeighbors() throws {
         let malformed: [NBT] = [
             .intArray([]), .intArray([1]), .intArray([1, 2]), .intArray([1, 2, 3, 4]),

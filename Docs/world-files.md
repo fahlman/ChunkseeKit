@@ -425,6 +425,14 @@ modern DateFormatter as thread safe on 64-bit macOS, covering this Mac-only macO
 https://developer.apple.com/documentation/foundation/dateformatter. No custom unchecked-concurrency
 annotation or additional lock is used.
 
+RegionFacts interpretation 40 adds End portal frames, End portal blocks and End gateways
+(fahlman/Chunksee#32). Frames and portal blocks come from the saved palettes, gateways from their block
+entities, and nothing is computed from the game's placement formulas. A scan unpacks block positions only
+in chunks read after a portal block's name appears in the region's palettes. A name without a namespace is
+the game's own, as Minecraft reads it; `paletteBlockIDs` keeps the saved text. A gateway's exit is nil when
+it's missing or can't be read, so nil doesn't say whether the gateway was used. Clients group frames into
+portals, because one can cross a region's edge. EnderDragonFight.exitPortal is the location the game saved.
+
 `BackedUpFile` owns the game's own backups of `level.dat` and player files, for opening a world, listing
 worlds and reading players. The game keeps the previous save as `<name>_old` and reads it when the
 current file is missing or damaged: `LevelStorageAccess.getUnfixedDataTagWithFallback` and

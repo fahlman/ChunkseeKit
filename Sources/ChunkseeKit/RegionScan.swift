@@ -23,6 +23,7 @@ extension Dimension {
             facts.containers += ItemContainer.containers(in: input.records)
             facts.signs += Sign.signs(in: input.records)
             facts.spawners += Spawner.spawners(in: input.records)
+            facts.endGateways += EndGateway.gateways(in: input.records)
             facts.creatures += Creature.creatures(in: input.records.entities)
             facts.inhabitedTimes[z * 32 + x] = input.records.inhabitedTime ?? 0
             let chunk: Chunk
@@ -34,9 +35,19 @@ extension Dimension {
             facts.formats.readable += 1
             guard chunk.isFullyGenerated else { return }
             facts.structures += chunk.structureStarts.map { StructureFacts($0, pieceIDs: options.structurePieceIDs) }
-            let terrain = try TerrainChunkFacts(chunk, at: .init(x: origin.x + x, z: origin.z + z),
+            let position = ChunkPosition(x: origin.x + x, z: origin.z + z)
+            let terrain = try TerrainChunkFacts(chunk, at: position,
                                                options: options, paletteBlockIDs: &facts.paletteBlockIDs)
             facts.chunks.append(terrain)
+            // The palettes just collected say whether to look, so a region without portals unpacks nothing.
+            if !facts.paletteBlockIDs.isDisjoint(with: EndPortalFrame.blockIDs) {
+                facts.endPortalFrames += chunk.blocks(EndPortalFrame.blockIDs, at: position).map {
+                    EndPortalFrame(position: $0.position, hasEye: BlockProperties($0.state)["eye"] == "true")
+                }
+            }
+            if !facts.paletteBlockIDs.isDisjoint(with: Chunk.endPortalBlockIDs) {
+                facts.endPortalBlocks += chunk.blocks(Chunk.endPortalBlockIDs, at: position).map(\.position)
+            }
         }
         try visitRegionChunks(.entities, at: position) { _, _, nbt in
             let entities = NormalizedEntities(nbt)

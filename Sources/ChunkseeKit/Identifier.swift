@@ -20,6 +20,10 @@ public struct Identifier: Sendable, Hashable, Codable, CustomStringConvertible {
         self.path = path
     }
 
+    /// Each way a save can write one of the game's own IDs, so that saved text can be looked up without
+    /// parsing it.
+    static func savedSpellings(ofMinecraft path: String) -> Set<String> { ["minecraft:" + path, path, ":" + path] }
+
     private static func namespaceCharacter(_ byte: UInt8) -> Bool {
         (97...122).contains(byte) || (48...57).contains(byte) || byte == 95 || byte == 45 || byte == 46
     }
