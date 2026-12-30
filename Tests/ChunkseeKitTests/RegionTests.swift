@@ -139,6 +139,69 @@ import Testing
         #expect(try dimension.region(x: 0, z: 0, reading: .neededChunks)?.chunkNBT(localX: 0, localZ: 0)?["x"]?.int == 0)
     }
 
+    /// Skipping these chunks as damaged would make an incomplete visit look complete.
+    @Test func aVisitStopsWhenTheOpenFileChanges() throws {
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("r.0.0.mca")
+        func region(_ xs: Range<Int>) throws -> [UInt8] {
+            try Fixtures.region(xs.map { .init(localX: $0, localZ: 0, nbt: .compound(["x": .int(Int32($0))])) })
+        }
+        func change(to xs: Range<Int>) throws {
+            let game = try FileHandle(forWritingTo: url)
+            defer { try? game.close() }
+            try game.truncate(atOffset: 0)
+            try game.write(contentsOf: Data(region(xs)))
+        }
+        for saved in [0..<3, 0..<0] { // Also a region that had no chunks yet.
+            try Fixtures.write(try region(saved), to: url)
+            let copied = try RegionFile(contentsOf: url), opened = try RegionFile(contentsOf: url, reading: .neededChunks)
+            try change(to: 1..<4)
+            var visits = [Int]()
+            #expect(throws: RegionError.changedSinceOpened) { try opened.forEachChunk { x, _, _ in visits.append(x) } }
+            #expect(visits.isEmpty)
+            // Whatever is built on a visit fails with it. An empty answer would look like an empty region.
+            #expect(throws: RegionError.changedSinceOpened) { try opened.inhabitedTimes() }
+            #expect(throws: RegionError.changedSinceOpened) { try opened.pointsOfInterest() }
+            for folder in [ChunkseeKit.Dimension.Folder.terrain, .entities] {
+                #expect(throws: RegionError.changedSinceOpened) { try opened.creatures(from: folder) }
+                #expect(throws: RegionError.changedSinceOpened) { try opened.containers(from: folder) }
+                #expect(throws: RegionError.changedSinceOpened) { try opened.contents(from: folder) }
+            }
+            try copied.forEachChunk { x, _, _ in visits.append(x) }
+            #expect(visits == Array(saved))
+        }
+
+        try Fixtures.write(try region(0..<3), to: url)
+        let opened = try RegionFile(contentsOf: url, reading: .neededChunks)
+        var visits = [Int]()
+        #expect(throws: RegionError.changedSinceOpened) {
+            try opened.forEachChunk { x, _, _ in
+                visits.append(x)
+                try change(to: 0..<3) // The game saves the same chunks again after the first one was read.
+            }
+        }
+        #expect(visits == [0])
+    }
+
+    @Test func aVisitSkipsDamagedChunksAndPassesOnItsCallersErrors() throws {
+        struct Stopped: Error {}
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("r.0.0.mca")
+        var bytes = try Fixtures.region((0..<3).map { .init(localX: $0, localZ: 0, nbt: .compound([:])) })
+        bytes[Int(bytes[4 + 2]) * 4096 + 4] = 99 // The second chunk names a compression that doesn't exist.
+        try Fixtures.write(bytes, to: url)
+        for reading in [RegionFile.Reading.wholeFile, .neededChunks] {
+            let region = try RegionFile(contentsOf: url, reading: reading)
+            #expect(throws: RegionError.unknownCompression(99)) { try region.chunkNBT(localX: 1, localZ: 0) }
+            var visits = [Int]()
+            try region.forEachChunk { x, _, _ in visits.append(x) }
+            #expect(visits == [0, 2])
+            #expect(throws: Stopped.self) { try region.forEachChunk { _, _, _ in throw Stopped() } }
+        }
+    }
+
     @Test func anOpenRegionDoesNotTakeAReplacementsExternalChunk() throws {
         let root = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
