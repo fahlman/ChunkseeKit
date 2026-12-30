@@ -89,7 +89,8 @@ public struct Creature: Sendable, Equatable, Codable {
         soundVariant = nbt["sound_variant"]?.string.flatMap(Identifier.init)?.description
         // AgeableMob counts up from a negative Age and saves ForcedAge beside it. An Age alone is another count,
         // such as a tadpole's, which runs from 0 until it's a frog. Zombies, piglins and zoglins save a flag.
-        isBaby = nbt["ForcedAge"] == nil ? nbt["IsBaby"]?.compoundBoolean : nbt["Age"]?.compoundInt.map { $0 < 0 }
+        let age = nbt["ForcedAge"] == nil ? nil : nbt["Age"]?.compoundInt
+        isBaby = age.map { $0 < 0 } ?? nbt["IsBaby"]?.compoundBoolean
         anger = CreatureAnger(nbt)
         if owner != nil { sittingOrder = CreatureData.sittingOrder(nbt, species: id) }
         appearance = CreatureData.appearance(nbt, species: id, villager: villager)

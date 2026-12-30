@@ -103,12 +103,20 @@ import Testing
         .init(domain: "regionFacts", revision: 37,
             generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7", dependencies: [terrain5])
     }
+    private var regionFacts39Terrain5: InterpretationVersion {
+        .init(domain: "regionFacts", revision: 39,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7", dependencies: [terrain5])
+    }
     private var regionFacts38: InterpretationVersion {
         .init(domain: "regionFacts", revision: 38,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e", dependencies: [terrain4])
     }
     private var regionFacts38Terrain5: InterpretationVersion {
         .init(domain: "regionFacts", revision: 38,
+            generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7", dependencies: [terrain5])
+    }
+    private var regionFacts40Terrain5: InterpretationVersion {
+        .init(domain: "regionFacts", revision: 40,
             generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7", dependencies: [terrain5])
     }
 
@@ -261,8 +269,10 @@ import Testing
                                           regionFacts36Terrain5: "521bc978995528977af48440d2b44fb875558581a3a351cdd6be5e85abbefa46",
                                           regionFacts37: "b712f71c4c03d9cb42dfdee4cbef7f21203c087a955235435afbb30770885e2f",
                                           regionFacts37Terrain5: "67017e9399b31556052908550c278fec411f6f571617e52979df9597780585a8",
+                                          regionFacts39Terrain5: "f6d0923dfc73c7c61cb1eb21064252cafea8add251687706dc7dd861b76652dc",
                                           regionFacts38: "80b53ade3d0eea968d0959b18555bd3d838badee594bebe6b0ea25ab0895ec24",
-                                          regionFacts38Terrain5: "17a245c783cb976810a8155919a67ec594bf022d0a68cc5943b35f9ebb3b8bf1"])
+                                          regionFacts38Terrain5: "17a245c783cb976810a8155919a67ec594bf022d0a68cc5943b35f9ebb3b8bf1",
+                                          regionFacts40Terrain5: "a4c6864b657439cc6117024d75eb8788d366feacac7ac7f8111dbaf493f1d9c8"])
     }
 
     private struct NumericCase {
@@ -431,8 +441,10 @@ import Testing
                                           regionFacts36Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
                                           regionFacts37: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
                                           regionFacts37Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
+                                          regionFacts39Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
                                           regionFacts38: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
-                                          regionFacts38Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
+                                          regionFacts38Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6",
+                                          regionFacts40Terrain5: "cfb7a6f004823dca53db761ee7d2c3a2541f12c997377bad10ec6946387486d6"])
     }
 
     @Test func blockCountArchiveOutputMatchesItsRevision() throws {
