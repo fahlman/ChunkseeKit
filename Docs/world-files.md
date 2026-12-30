@@ -119,9 +119,10 @@ entity file, so a damaged one doesn't hide the other. ChunkseeKit's existing rea
 region formats.
 CLI folder discovery consumes `Dimension.readRegionFiles`; the library alone decides whether
 a folder listing is complete. Commands retain output from readable folders and dimensions,
-then report unavailable folders on stderr and exit nonzero. All but `portals` report a file whose
+then report unavailable folders on stderr and exit nonzero, along with player and map files that
+`World.readPlayers` and `World.readMapItems` couldn't read. All but `portals` report a region file whose
 name Minecraft wouldn't write, such as `r.01.0.mca`, the same way and don't read it. Missing or empty
-region folders remain successful. What happens to a listed file that can't be opened depends on the
+folders remain successful. What happens to a listed region file that can't be opened depends on the
 command:
 
 - `time`, `structures`, `poi`, `creatures`, `find` and `text` open the listed file itself, through
@@ -440,7 +441,14 @@ current file is missing or damaged: `LevelStorageAccess.getUnfixedDataTagWithFal
 either file. A copy counts only once its own reader accepts it: a player must be a compound, which the
 game's `NbtIo.read` requires too, and a world must also have a `Data` compound. The game takes a missing
 `Data` for an empty one and never tries the backup; Kit reports such a world as damaged, so it tries the backup
-first. With no usable player file, both `players()` and `playerData(_:)` use the player that an older
-singleplayer world embeds in `level.dat`. A player read from the backup reports that copy's date in
-`lastSaved`. Kit repairs nothing; the game renames the damaged file itself. No regional fact or
-cached output changes.
+first. With no usable player file, `players()`, `readPlayers()` and `playerData(_:)` use the player that
+an older singleplayer world embeds in `level.dat`. A player read from the backup reports that copy's
+date in `lastSaved`. `World.readPlayers` says which players had no usable copy, which folder was listed
+and whether it could be; `FolderListing` owns the rule that only a missing folder is an empty one, for
+regions, maps and players. `URL.isMissing` owns what missing means: a file in a folder's place, a link
+whose target is gone and a path that may not be searched aren't. So the folders that older games used
+(`playerdata`, `region`, `DIM-1`, `DIM1`) are read only when the current one is really missing, never
+when it's blocked. A player is read by the name in the listing, since a rebuilt lowercase name can miss
+a file on a volume that tells upper and lower case apart. A listed player whose file isn't found stays
+unresolved. Kit repairs nothing; the game renames the damaged file itself. No regional fact or cached
+output changes.

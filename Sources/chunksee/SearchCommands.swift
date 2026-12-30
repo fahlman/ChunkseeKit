@@ -15,7 +15,8 @@ func findCommand(_ world: World, _ arguments: Arguments) throws {
             }
             return totals.quantities.sorted { $0.key < $1.key }.map { "\($0.value) \($0.key)" }.joined(separator: ", ")
         }
-        for player in world.players() {
+        var discovery = Discovery()
+        for player in discovery.players(in: world) {
             for (label, items) in [("inventory", player.searchableInventory), ("ender chest", player.enderChest)] {
                 let found = summary(items)
                 if !found.isEmpty { print("player \(PlayerInfo.shortIdentifier(for: player.uuid)) \(label): \(found)") }
@@ -23,7 +24,6 @@ func findCommand(_ world: World, _ arguments: Arguments) throws {
         }
         let dims = arguments.dimensions(2, in: world)
         var total = 0
-        var discovery = RegionDiscovery()
         for dim in dims {
             for region in discovery.contentFiles(in: dim) {
                 let containers = discovery.records(in: region) { try $0.containers(from: region.folder) }
@@ -49,14 +49,14 @@ func textCommand(_ world: World, _ arguments: Arguments) throws {
                 return book.title.map { "\"\($0)\" by \(book.author ?? "?")" } ?? "book and quill"
             }
         }
-        for player in world.players() {
+        var discovery = Discovery()
+        for player in discovery.players(in: world) {
             for book in books(player.searchableInventory + player.enderChest) {
                 print("player \(PlayerInfo.shortIdentifier(for: player.uuid)): \(book)")
             }
         }
         let dims = arguments.dimensions(2, in: world)
         var total = 0
-        var discovery = RegionDiscovery()
         for dim in dims {
             for region in discovery.contentFiles(in: dim) {
                 guard let contents = discovery.records(in: region, { try $0.contents(from: region.folder) }) else { continue }

@@ -48,20 +48,15 @@ public struct Dimension: Sendable {
     /// Lists one folder without treating an unreadable folder as a successful empty result.
     public func readRegionFiles(_ folder: Folder = .terrain) -> RegionFileListing {
         let directory = directory(folder)
-        let names: [String]
-        do { names = try FileManager.default.contentsOfDirectory(atPath: directory.path) }
-        catch {
-            let code = (error as? CocoaError)?.code
-            return RegionFileListing(files: [], externalChunkFiles: [:], isComplete: code == .fileReadNoSuchFile || code == .fileNoSuchFile)
-        }
-        let files: [(x: Int, z: Int, url: URL)] = names.compactMap { name in
+        let listing = FolderListing(directory)
+        let files: [(x: Int, z: Int, url: URL)] = listing.names.compactMap { name in
             RegionFile.parseCoordinates(name).map { ($0.x, $0.z, directory.appendingPathComponent(name)) }
         }.sorted { ($0.x, $0.z) < ($1.x, $1.z) }
-        let external = names.compactMap { name in
+        let external = listing.names.compactMap { name in
             RegionFile.externalChunk(ofFileNamed: name).map { (chunk: $0, url: directory.appendingPathComponent(name)) }
         }.sorted { ($0.chunk.x, $0.chunk.z) < ($1.chunk.x, $1.chunk.z) }
         return RegionFileListing(files: files, externalChunkFiles: Dictionary(grouping: external, by: \.chunk.region).mapValues { $0.map(\.url) },
-                                 isComplete: true)
+                                 isComplete: listing.isComplete)
     }
 
     /// URL of a region file at region coordinates (not chunk or block coordinates).

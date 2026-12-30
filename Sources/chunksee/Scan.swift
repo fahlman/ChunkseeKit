@@ -73,7 +73,7 @@ func scanRegion(_ region: ListedRegion, in dimension: ChunkseeKit.Dimension) -> 
 
 func scanCommand(_ world: World, _ arguments: Arguments) async throws {
         let dims = arguments.dimensions(1, in: world)
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         for dim in dims {
             guard let regions = discovery.files(in: dim) else { continue }
             let tally = await scan(dim, regions: regions)

@@ -199,6 +199,39 @@ import Testing
         #expect(!failed.isComplete && failed.files.isEmpty)
     }
 
+    @Test func regionDiscoveryRetainsALinkWhoseTargetIsGone() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let dimension = Dimension(id: "example:link", url: root)
+        #expect(dimension.readRegionFiles().isComplete)
+        try FileManager.default.createSymbolicLink(at: dimension.regionDirectory, withDestinationURL: root.appendingPathComponent("gone"))
+        let failed = dimension.readRegionFiles()
+        #expect(!failed.isComplete && failed.files.isEmpty)
+    }
+
+    /// What an upgraded world still has in its older folders can only be older chunks.
+    @Test func aBlockedDimensionIsNotReadFromItsOlderFolder() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Fixtures.writeGzippedNBT(.compound(["Data": .compound([:])]), to: root.appendingPathComponent("level.dat"))
+        let world = try World(contentsOf: root), older = root.appendingPathComponent("region")
+        try Fixtures.write([0], to: older.appendingPathComponent("r.0.0.mca"))
+        #expect(world.dimension("overworld")?.readRegionFiles().files.count == 1)
+
+        let blocked = root.appendingPathComponent("dimensions/minecraft")
+        try Fixtures.write([0], to: blocked)
+        let failed = try #require(world.dimension("overworld")).readRegionFiles()
+        #expect(world.usesDimensionsFolderForVanilla && !failed.isComplete && failed.files.isEmpty)
+        try FileManager.default.removeItem(at: blocked)
+        #expect(world.dimension("overworld")?.readRegionFiles().files.count == 1)
+
+        // A blocked older folder isn't a missing dimension either.
+        try FileManager.default.removeItem(at: older)
+        #expect(world.dimension("overworld") == nil)
+        try Fixtures.write([0], to: older)
+        #expect(world.dimension("overworld")?.readRegionFiles().isComplete == false)
+    }
+
     @Test func missingLevelDat() throws {
         let dir = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

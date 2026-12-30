@@ -6,7 +6,7 @@ import ChunkseeIndex
 
 func poiCommand(_ world: World, _ arguments: Arguments) throws {
         let dims = arguments.dimensions(1, in: world)
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         for dim in dims {
             guard let regions = discovery.files(in: dim, folder: .pointsOfInterest) else { continue }
             var byType: [String: [PointOfInterest]] = [:]
@@ -28,7 +28,7 @@ func portalsCommand(_ world: World, _ arguments: Arguments) throws {
         guard let overworld = world.dimension("overworld"), let nether = world.dimension("the_nether") else {
             fail("this world needs both an Overworld and a Nether")
         }
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         let overworldPortals = try discovery.portals(in: overworld), netherPortals = try discovery.portals(in: nether)
         var borders: [String: WorldBorder] = [:]
         for dimension in [overworld, nether] { borders[dimension.id] = try world.worldBorder(of: dimension) }
@@ -68,7 +68,7 @@ func portalsCommand(_ world: World, _ arguments: Arguments) throws {
 
 func creaturesCommand(_ world: World, _ arguments: Arguments) throws {
         let dim = arguments.dimension(1, in: world)
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         var kinds: [String: Int] = [:]
         func show(_ creature: Creature, at block: BlockPosition?, carrier: UUID?) {
             kinds[creature.id, default: 0] += 1
@@ -86,7 +86,7 @@ func creaturesCommand(_ world: World, _ arguments: Arguments) throws {
                 show(creature, at: BlockPosition(x: creature.x, y: creature.y, z: creature.z), carrier: nil)
             }
         }
-        for player in world.players() {
+        for player in discovery.players(in: world) {
             guard player.dimension == dim.id else { continue }
             for creature in player.rootVehicleCreatures {
                 show(creature, at: BlockPosition(x: creature.x, y: creature.y, z: creature.z), carrier: nil)

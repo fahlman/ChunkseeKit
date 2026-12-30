@@ -56,12 +56,13 @@ public struct World: Sendable {
 
     /// True when the world uses the 26.1+ folder layout.
     public var usesDimensionsFolderForVanilla: Bool {
-        exists("dimensions/minecraft/overworld")
+        has("dimensions/minecraft/overworld")
     }
 
-    private func exists(_ relative: String) -> Bool {
-        var isDir: ObjCBool = false
-        return FileManager.default.fileExists(atPath: url.appendingPathComponent(relative).path, isDirectory: &isDir) && isDir.boolValue
+    /// Whether the world has something at this path, even if it can't be read. A folder of the current layout that
+    /// can't be read is still the world's: its older counterpart could only hold older saves.
+    private func has(_ relative: String) -> Bool {
+        !url.appendingPathComponent(relative).isMissing
     }
 
     /// All dimensions with a folder on disk, vanilla first.
@@ -101,46 +102,91 @@ public struct World: Sendable {
         guard !id.hasPrefix(":"), let identifier = Identifier(id), !identifier.path.isEmpty else { return nil }
         let full = identifier.description
         let modern = "dimensions/\(identifier.namespace)/\(identifier.path)"
-        if exists(modern) { return Dimension(id: full, url: url.appendingPathComponent(modern)) }
+        if has(modern) { return Dimension(id: full, url: url.appendingPathComponent(modern)) }
         // Pre-26.1 locations of the vanilla dimensions.
         switch full {
-        case "minecraft:overworld" where exists("region"): return Dimension(id: full, url: url)
-        case "minecraft:the_nether" where exists("DIM-1"): return Dimension(id: full, url: url.appendingPathComponent("DIM-1"))
-        case "minecraft:the_end" where exists("DIM1"): return Dimension(id: full, url: url.appendingPathComponent("DIM1"))
+        case "minecraft:overworld" where has("region"): return Dimension(id: full, url: url)
+        case "minecraft:the_nether" where has("DIM-1"): return Dimension(id: full, url: url.appendingPathComponent("DIM-1"))
+        case "minecraft:the_end" where has("DIM1"): return Dimension(id: full, url: url.appendingPathComponent("DIM1"))
         default: return nil
         }
     }
 
     // MARK: Players
 
-    /// Directory of `<uuid>.dat` player files: `players/data` (26.1+) or `playerdata`.
+    /// Directory of `<uuid>.dat` player files: `players/data` (26.1+), or `playerdata` when only that one is there.
     public var playerDataDirectory: URL {
-        exists("players/data") || !exists("playerdata")
-            ? url.appendingPathComponent("players/data")
-            : url.appendingPathComponent("playerdata")
+        url.appendingPathComponent(!has("players/data") && has("playerdata") ? "playerdata" : "players/data")
+    }
+
+    /// The players with a saved file, and whether the folder of player files could be listed.
+    public struct PlayerFileListing: Sendable {
+        public let uuids: [UUID]
+        /// The folder that was listed, or couldn't be.
+        public let directory: URL
+        /// A missing folder is a complete empty listing. Other failures cannot establish removal.
+        public var isComplete: Bool { failure == nil }
+        let failure: (any Error)?
+        /// Each player's file under every name it was listed by, the one the game writes first. A `.dat_old` alone
+        /// counts as the `.dat` it backs up.
+        let files: [UUID: [URL]]
     }
 
     /// UUIDs of every player with saved data, including one whose previous save is all that's left.
+    /// A folder that can't be listed gives none; `readPlayerUUIDs` says so.
     public func playerUUIDs() -> [UUID] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: playerDataDirectory.path)) ?? []
-        let uuids = names.compactMap { name -> UUID? in
-            guard let suffix = [".dat", ".dat_old"].first(where: { name.hasSuffix($0) }) else { return nil }
-            return UUID(uuidString: String(name.dropLast(suffix.count)))
-        }
-        return Set(uuids).sorted { $0.uuidString < $1.uuidString }
+        readPlayerUUIDs().uuids
     }
 
-    /// The player's own file, or the game's previous save of it when that one is missing or damaged.
-    func playerFile(_ uuid: UUID) throws -> (contents: NBT, lastSaved: Date?)? {
-        try BackedUpFile.read(playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")) { nbt in
-            // The game refuses any other root too (`NbtIo.read`).
-            guard nbt.compound != nil else { throw NBTError.invalidRootTag(NBTTagType.list.rawValue) }
-            return nbt
+    /// Lists the same players without treating an unreadable folder as a world with none.
+    public func readPlayerUUIDs() -> PlayerFileListing {
+        let directory = playerDataDirectory, listing = FolderListing(directory)
+        let files = Self.playerFiles(named: listing.names).mapValues { $0.map { directory.appendingPathComponent($0) } }
+        return PlayerFileListing(uuids: files.keys.sorted { $0.uuidString < $1.uuidString }, directory: directory,
+                                 failure: listing.failure, files: files)
+    }
+
+    /// The `.dat` names of each player in a listing. On a volume that tells upper and lower case apart, one player
+    /// can have several; the lowercase one, which the game writes, comes first.
+    static func playerFiles(named names: [String]) -> [UUID: [String]] {
+        var stems: [UUID: Set<String>] = [:]
+        for name in names {
+            guard let suffix = [".dat", ".dat_old"].first(where: { name.hasSuffix($0) }) else { continue }
+            let stem = String(name.dropLast(suffix.count))
+            if let uuid = UUID(uuidString: stem) { stems[uuid, default: []].insert(stem) }
         }
+        return stems.mapValues { stems in
+            let own = stems.filter { $0 == $0.lowercased() }
+            return (own.sorted() + stems.subtracting(own).sorted()).map { $0 + ".dat" }
+        }
+    }
+
+    /// What the first of a player's files holds, or the game's previous save of it when that one is missing or
+    /// damaged. A later file is read only when nothing is left of the ones before it.
+    static func readPlayer(from files: [URL]) throws -> (contents: NBT, lastSaved: Date?)? {
+        for file in files {
+            let saved = try BackedUpFile.read(file) { nbt in
+                // The game refuses any other root too (`NbtIo.read`).
+                guard nbt.compound != nil else { throw NBTError.invalidRootTag(NBTTagType.list.rawValue) }
+                return nbt
+            }
+            if let saved { return saved }
+        }
+        return nil
+    }
+
+    /// The same for one player, whose file is listed only when it isn't found by the name the game writes.
+    private func playerFile(_ uuid: UUID) throws -> (contents: NBT, lastSaved: Date?)? {
+        let own = playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")
+        if let saved = try Self.readPlayer(from: [own]) { return saved }
+        let listing = readPlayerUUIDs()
+        if let failure = listing.failure { throw failure }
+        return try Self.readPlayer(from: listing.files[uuid] ?? [])
     }
 
     /// A player's saved data. When an older singleplayer world has no usable file for them, falls back to
-    /// `level.dat`'s `Player`, as `players()` does; without that either, a damaged file's error is thrown.
+    /// `level.dat`'s `Player`, as `players()` does. Without that either, throws the error of a damaged file, or of a
+    /// folder that couldn't be listed.
     public func playerData(_ uuid: UUID) throws -> NBT? {
         let file = Result { try playerFile(uuid) }
         if let saved = try? file.get() { return saved.contents }

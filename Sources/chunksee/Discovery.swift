@@ -10,9 +10,9 @@ struct ListedRegion: Sendable {
     let name: String
 }
 
-/// Keeps what a command can read, while collecting the folders and region files it can't for the
-/// command's final error.
-struct RegionDiscovery {
+/// Keeps what a command can read, while collecting the folders and files it can't for the command's
+/// final error.
+struct Discovery {
     private var problems: [String] = []
 
     mutating func files(in dimension: ChunkseeKit.Dimension, folder: ChunkseeKit.Dimension.Folder = .terrain) -> [ListedRegion]? {
@@ -66,8 +66,36 @@ struct RegionDiscovery {
         }
     }
 
+    mutating func players(in world: World) -> [PlayerInfo] {
+        let read = world.readPlayers()
+        if !read.isListingComplete { addUnlistedPlayers(read.directory) }
+        // A player from level.dat is only in doubt because of the folder, which is already reported.
+        let unread = read.unresolvedIDs.subtracting(read.isListingComplete ? [] : read.players.map(\.uuid))
+        problems += unread.map { "could not read player \($0.uuidString.lowercased())" }.sorted()
+        return read.players
+    }
+
+    /// How many players have a file, or nil when their folder can't be listed.
+    mutating func playerFileCount(in world: World) -> Int? {
+        let listing = world.readPlayerUUIDs()
+        if !listing.isComplete { addUnlistedPlayers(listing.directory) }
+        return listing.isComplete ? listing.uuids.count : nil
+    }
+
+    mutating func maps(in world: World) -> [MapItem] {
+        let read = world.readMapItems()
+        if !read.isListingComplete { problems.append("could not list every map folder of \(world.url.path)") }
+        let unread = read.unresolvedIDs.subtracting(read.isListingComplete ? [] : read.maps.map(\.id))
+        problems += unread.sorted().map { "could not read map \($0)" }
+        return read.maps
+    }
+
     func finish() throws {
         if !problems.isEmpty { throw Failure(problems: problems) }
+    }
+
+    private mutating func addUnlistedPlayers(_ folder: URL) {
+        problems.append("could not list player folder: \(folder.path)")
     }
 
     private mutating func addUnlisted(_ folder: URL) {
