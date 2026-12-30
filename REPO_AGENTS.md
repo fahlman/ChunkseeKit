@@ -29,9 +29,9 @@ repository and depends on this package, the way Euchre depends on EuchreKit. Dep
 **Key documents**
 
 - [README.md](README.md): the public API, the format notes and what each release added.
-- [Tools/GameFacts](Tools/GameFacts/README.md): the generator that extracts facts from the game's
+- [Scripts/GameFacts](Scripts/GameFacts/README.md): the generator that extracts facts from the game's
   code. Read it before running or changing it.
-- [Tools/EntityTypes](Tools/EntityTypes/README.md): the evidence for which records are mobs.
+- [Scripts/EntityTypes](Scripts/EntityTypes/README.md): the evidence for which records are mobs.
 - [Docs/](Docs): the notes for each part of the library, listed under [Modules](#modules).
 
 ## Toolchain
@@ -76,7 +76,7 @@ Then run it on a world folder. It only reads:
 The README's [Command-line tool](README.md#command-line-tool) section lists its other options.
 
 To regenerate the facts extracted from the game's code, follow
-[Tools/GameFacts](Tools/GameFacts/README.md).
+[Scripts/GameFacts](Scripts/GameFacts/README.md).
 
 ## Checks
 
@@ -100,6 +100,9 @@ To regenerate the facts extracted from the game's code, follow
     its meaning changed, and keep the earlier fingerprints. Before such a change, read
     `InterpretationSourceTests` in [World files](Docs/world-files.md) and in
     [Index library](Docs/index-library.md), whichever part you are changing.
+  - **Changes under `Scripts/`** also run `swift test --package-path Scripts`, which needs neither
+    Minecraft nor Java. A change to what the fact generator reads or writes also runs it with
+    `--check` against the installed release, as [its README](Scripts/GameFacts/README.md) describes.
   - **Tags:** every tag candidate runs the required checks on its exact commit, even when the
     merges since the last tag were documentation-only, because a release ships everything since
     that tag. Passing them doesn't replace Ryan's release approval (see Releases).
@@ -151,9 +154,9 @@ says is still a rule.
 
 | Tool | Where it is | If it goes missing |
 |---|---|---|
-| Swift, `swiftc`, Git and Python 3 | In Xcode, at `/Applications/Xcode.app`. `/usr/bin` runs the ones from the selected Xcode | Install Xcode from the Mac App Store, then select it with `sudo xcode-select -s /Applications/Xcode.app` |
-| Minecraft's jars, for the tools in `Tools/` | `versions/<release>/` in `~/Library/Application Support/minecraft` | Install and start that release once in the Minecraft Launcher |
-| Java, for the tools in `Tools/` | `runtime/` in the same folder. Use the one the release's own `.json` names | The launcher downloads it with the release |
+| Swift, `swiftc` and Git | In Xcode, at `/Applications/Xcode.app`. `/usr/bin` runs the ones from the selected Xcode | Install Xcode from the Mac App Store, then select it with `sudo xcode-select -s /Applications/Xcode.app` |
+| Minecraft's jars, for the tools in `Scripts/` | `versions/<release>/` in `~/Library/Application Support/minecraft` | Install and start that release once in the Minecraft Launcher |
+| Java, for the tools in `Scripts/` | `runtime/` in the same folder. Use the one the release's own `.json` names | The launcher downloads it with the release |
 
 Building and testing need only Xcode.
 
@@ -233,7 +236,7 @@ Every game fact here is one of three kinds
 
 - **Read** from the game's own files: the selected jar, the world's data packs, or the launcher's
   assets. Names, tags, biomes, dimensions, enchantments, models and trades are read this way.
-- **Extracted** from the game's code by `Tools/GameFacts`, for facts the game doesn't ship as data.
+- **Extracted** from the game's code by `Scripts/GameFacts`, for facts the game doesn't ship as data.
   Kit may still compute from them: it mixes a potion's tint from extracted effect colors.
   [fahlman/ChunkseeKit#227](https://github.com/fahlman/ChunkseeKit/issues/227) records why default
   block properties come from the generator and not from item models.

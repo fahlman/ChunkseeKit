@@ -53,6 +53,9 @@ import Testing
         let terrain5 = InterpretationVersion(domain: "terrain", revision: 5,
             generatedFacts: "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d",
             dependencies: [])
+        let terrain5b = InterpretationVersion(domain: "terrain", revision: 5,
+            generatedFacts: "bc2f5959b7f482b516b8f2077cc3c21b4956b8e67d65c427962eae9b79e8a40b",
+            dependencies: [])
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
@@ -77,10 +80,15 @@ import Testing
         let regionFacts40Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 40,
             generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
             dependencies: [terrain5])
+        let regionFacts40Terrain5b = InterpretationVersion(domain: "regionFacts", revision: 40,
+            generatedFacts: "0b2db5954a90d6542fe5cdfb51b0b1cd22e6b6f9b27a206e0f123eb715f6e9d7",
+            dependencies: [terrain5b])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
         let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain5])
+        let blockCounts1Terrain5b = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain5b])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -220,8 +228,6 @@ import Testing
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
-                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
-                "dedebbe2b9ea9625461fcbe90284f7bf3ccea6ba652dbc9c4ccb05ba7ea8d862",
             ],
             // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
             // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
@@ -253,16 +259,17 @@ import Testing
             // Dimensions that enabled packs define change neither cached reader, which take no dimension
             // settings; a client's chosen height is part of the stored options.
             // Packs can define dimensions for a world without a saved list too; neither cached reader takes them.
-            // World-border units (#222); neither cached reader reads the border.
             regionFacts40Terrain5: [
                 "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
                 "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
-                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
-                "dedebbe2b9ea9625461fcbe90284f7bf3ccea6ba652dbc9c4ccb05ba7ea8d862",
             ],
+            // Generated files name the tool's folder instead of the removed Python script (#377). Only their first line
+            // changes, so neither cached reader's output does.
+            regionFacts40Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
+            blockCounts1Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
         ]
     }
 

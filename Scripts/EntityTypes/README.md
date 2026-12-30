@@ -14,12 +14,13 @@ window, resolves each registered `EntityType<T>` declaration and records its act
 ancestry. It fails on unaccounted entries, unresolved declarations or aliases. These facts
 serve as an independent check of the real-world reader; they are never shipped as a catalog.
 
-`verify.py` checks the installed client jar's download SHA-1, collects that class evidence,
-and saves `javap` output for Mob. Specify whichever installed versions are being checked;
-there is no built-in version inventory. For example:
+`collect-entity-types` checks the installed client jar's download SHA-1, collects that class
+evidence, and saves `javap` output for Mob. Run it from the repository's top folder. Specify
+whichever installed versions are being checked; there is no built-in version inventory. For
+example:
 
 ```sh
-python3 Tools/EntityTypes/verify.py "$MINECRAFT_DIR" "$MINECRAFT_JAVA_HOME" \
+swift run -c release --package-path Scripts collect-entity-types "$MINECRAFT_DIR" "$MINECRAFT_JAVA_HOME" \
   "$NEW_EVIDENCE_DIR" 26.3 26.4-snapshot-5
 ```
 
@@ -37,7 +38,7 @@ ownership alone is insufficient for non-mobs. This Mac's SwiftPM/Xcode output pa
 ```sh
 xcrun swiftc -O -swift-version 6 -parse-as-library \
   -I .build/out/Products/Release -I Sources/CZlib \
-  Tools/EntityTypes/VerifyEntityTypes.swift .build/out/Products/Release/libChunkseeKit.a \
+  Scripts/EntityTypes/VerifyEntityTypes.swift .build/out/Products/Release/libChunkseeKit.a \
   -o "$NEW_EVIDENCE_DIR/verify-entity-types"
 "$NEW_EVIDENCE_DIR/verify-entity-types" \
   5023 "$NEW_EVIDENCE_DIR/26.3/entity-types.json" \
