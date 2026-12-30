@@ -121,6 +121,7 @@ import Testing
                 "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
                 "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
                 "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
             ],
             blockCounts1Terrain4: [
                 "a0f3c7f8fb00fca510fb3900aca7c1da7a75a2575bb9425f731ef3a58779a86b",
@@ -138,6 +139,7 @@ import Testing
                 "a2c2538535dcadb1564e394795f40c4ada70f9ee3b2bf0537d43e4f66e65fd75",
                 "c37d3831998a7c41127093764953774b67ffd8fefe9b57d7e362f43fea8ac1f7",
                 "f136b5af4e1d2f3a45ec40dd69936dee0821407d621f771c7ae4c6cf4f8e206c",
+                "a934b661f9310335f2c69eda16eb62ef285262c05925ae58c56c51c5cbd8d72c",
             ],
             // Finished chunks that Minecraft upgraded but hasn't loaded since count as finished, and their biomes
             // come from noise_biomes when 26.4 moved them there. Terrain revision 5 records both; the cached readers
@@ -157,6 +159,8 @@ import Testing
             // or its output changes, so neither revision moves.
             // World.seed() also reads RandomSeed, where worlds from before 1.16 keep it. No regional reader uses the
             // seed, so neither revision moves.
+            // World.gameRules() also reads game_rules in level.dat, where 1.21.11 keeps them. No regional reader uses game
+            // rules, so neither revision moves.
             regionFacts36Terrain5: [
                 "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
                 "61a18b5c5c62eeee708edf71a9380d56b06db46336dd7e2089fa421d4a7bfc01",
@@ -169,6 +173,8 @@ import Testing
                 "9e2650a44ce7439047852a82b58dde508b11216eaa60e196736f580de03845d6",
                 "a14cfea8de9f51a97d7cb39333fd1877260d4a98586f2ffd6bf6b254ac1f9570",
                 "94ea70f9c8b7d75622409dd02dd7237e5c63db95631211a1134daab6b68169f9",
+                "163c3df97b635dde0663c52aef3e2d997b5339a93a4d83b46c33d7457ca2fd03",
+                "55bab3cc9911b6f9522136b9ae348aad9e29ad6308b281ecee64934e5bed9f2d",
             ],
             blockCounts1Terrain5: [
                 "a2977005d8f4eca533ff280422916dc63d624f7ff6af0da47fae43e6078d9e59",
@@ -182,6 +188,8 @@ import Testing
                 "9e2650a44ce7439047852a82b58dde508b11216eaa60e196736f580de03845d6",
                 "a14cfea8de9f51a97d7cb39333fd1877260d4a98586f2ffd6bf6b254ac1f9570",
                 "94ea70f9c8b7d75622409dd02dd7237e5c63db95631211a1134daab6b68169f9",
+                "163c3df97b635dde0663c52aef3e2d997b5339a93a4d83b46c33d7457ca2fd03",
+                "55bab3cc9911b6f9522136b9ae348aad9e29ad6308b281ecee64934e5bed9f2d",
             ],
         ]
     }

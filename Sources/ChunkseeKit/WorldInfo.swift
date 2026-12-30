@@ -71,10 +71,12 @@ extension LevelInfo {
 }
 
 extension World {
-    /// Game rules by id: `minecraft:keep_inventory` in 26.1+ (`data/minecraft/game_rules.dat`), or
+    /// Game rules by id: `minecraft:keep_inventory` in 1.21.11 and later, or
     /// `keepInventory` from `level.dat` in older worlds, where values are stored as strings.
     public func gameRules() throws -> [String: GameRuleValue] {
-        if let rules = try savedData("game_rules")?["data"]?.compound {
+        // 1.21.11 already had today's names and typed values, but still kept them in `level.dat`
+        // (GameRuleRegistryFix). LevelDatToSavedDataFileFix moved them to their own file for 26.1.
+        if let rules = try savedData("game_rules")?["data"]?.compound ?? level.nbt["game_rules"]?.compound {
             return rules.compactMapValues { value in
                 if case .byte(let b) = value { return .bool(b != 0) }
                 return value.int.map(GameRuleValue.int)
