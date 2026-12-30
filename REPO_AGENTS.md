@@ -263,6 +263,22 @@ is under way. Check every row at each game release until the generator supplies 
 Game algorithms, such as random numbers, swamp grass noise, biome cells and slime chunks, are
 rewritten in Swift from the game's code. The jar has no data for them.
 
+### Exception to the shared rules: Java that asks Minecraft
+
+The shared `AGENTS.md` wants a project's scripts and tools written in Swift (§1).
+
+- **What it allows:** ChunkseeKit may keep, change and add Java in its tools, only for asking Minecraft's
+  own code: reading what its classes hold, and passing input through its methods and save upgrades.
+  Making that input, checking the answers, working out facts from them and writing the generated files
+  is Swift's part, see [fahlman/ChunkseeKit#377](https://github.com/fahlman/ChunkseeKit/issues/377).
+- **What is there already:** the Java files from before this exception also make test data and check
+  answers. They may stay as they are. Whatever is changed or added follows the line above.
+- **Why:** some facts exist only while the game's own Java code runs. The library and its clients never
+  use this Java.
+- **Whose decision:** Ryan's, on December 30, 2026. His words are in this project's private evidence,
+  `java-exception-20261230/ryans-words.md`.
+- **When it ends:** when the tools contain no Java any more. It covers no other project and no other rule.
+
 ### Ryan's worlds
 
 Ryan set these rules on 2026-12-13.
