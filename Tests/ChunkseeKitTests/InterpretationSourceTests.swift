@@ -218,6 +218,8 @@ import Testing
                 "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
                 "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
+                "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
+                "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
             ],
             // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
             // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
@@ -246,10 +248,15 @@ import Testing
             // Listing folders through one rule changes neither cached reader: a region folder that can't be listed
             // still has no files and says so. That now includes a link whose target is gone, and a current folder that is
             // blocked is no longer replaced by an older one. What is read from a region file, and how, is the same.
+            // Dimensions that enabled packs define change neither cached reader, which take no dimension
+            // settings; a client's chosen height is part of the stored options.
+            // Packs can define dimensions for a world without a saved list too; neither cached reader takes them.
             regionFacts40Terrain5: [
                 "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
                 "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
+                "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
+                "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
             ],
         ]
     }

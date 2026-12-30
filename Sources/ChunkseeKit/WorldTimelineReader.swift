@@ -7,11 +7,7 @@ struct WorldTimelineReader<Projection: WorldTimelineProjection> {
     private var timelines: [String: ResourceRead<Projection>] = [:]
     private var budget = ResourceReadBudget()
 
-    init(world: World, assets: GameAssets?) throws {
-        try self.init(stack: world.resourcePacks(assets: assets) ?? .unavailable)
-    }
-
-    private init(stack: WorldResourceStack) throws {
+    init(stack: WorldResourceStack) throws {
         timelineResources = try WorldResourcePack.Registry(directory: "timeline", in: stack)
         tagReader = try ResourceTagReader(registry: "timeline", stack: stack)
     }

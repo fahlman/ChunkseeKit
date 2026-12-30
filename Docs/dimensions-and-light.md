@@ -8,7 +8,11 @@ The no-argument dimension queries were removed in v0.71.0: callers must explicit
 assets or `nil` (fahlman/Chunksee#431).
 
 `World.dimensionTypes(assets:)` follows saved dimension-to-type links in modern world-generation data
-or legacy inline settings. Enabled folder packs resolve in reverse priority order; game
+or legacy inline settings. It also reads the dimensions that enabled packs define under
+`data/<namespace>/dimension`, which the save may not list. `WorldDimensions.bake` takes each
+dimension from the packs and falls back to the saved one, so a pack's definition wins, and an
+unreadable one leaves the dimension out. Only definitions that a readable pack lists count; below a pack
+that can't be read, the saved ones stand. Enabled folder packs resolve in reverse priority order; game
 definitions come from the supplied jar. Missing, malformed or unresolved values remain absent.
 Experimental packs, overlays and filters are not resolved, so an unsupported higher-priority
 pack blocks lower fallbacks. This narrow reader does not infer types from dimension IDs, infer roof
@@ -238,7 +242,7 @@ reader still owns payload/invalid-present handling. A prepared `WorldResourcePac
 applies the same listing eligibility to requested biome IDs and dimension-type/noise-settings
 references, correcting their earlier direct-resource lookup. This matches saved-world
 `ResourceManagerRegistryLoadTask`; the direct `getResource` path belongs to network registry
-loading. Each needed category is prepared once per query; inline definitions do not list resources,
+loading. Each needed category is prepared once per query; inline definitions list no type or noise resources,
 and type-only queries do not open generator files. Unknown or changed archives cannot expose lower
 definitions. Nested IDs remain canonical; unrelated resources and invalid names are excluded.
 The app can retain the resolved snapshot and derive tile identity from its values, rereading it

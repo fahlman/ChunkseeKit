@@ -349,6 +349,82 @@ import Testing
         #expect(try world.dimensionTypes(assets: nil) == settings.compactMapValues(\.type))
     }
 
+    /// A dimension that a data pack adds to a world isn't in the world's saved settings.
+    @Test func enabledPacksDefineDimensionsTheSaveDoesNotList() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        func add(_ pack: String, _ files: [String: String]) throws {
+            let folder = root.appendingPathComponent("datapacks/" + pack)
+            try Fixtures.write(Array(#"{"pack":{"min_format":121,"max_format":121,"description":"Test"}}"#.utf8),
+                               to: folder.appendingPathComponent("pack.mcmeta"))
+            for (path, text) in files {
+                try Fixtures.write(Array(text.utf8), to: folder.appendingPathComponent("data/\(path).json"))
+            }
+        }
+        let bounds = #""logical_height":64,"has_ceiling":false"#
+        try add("Map", [
+            "map/dimension/lobby": #"{"type":"tall","generator":{"type":"minecraft:flat","settings":{"layers":[]}}}"#,
+            "map/dimension/copy": #"{"type":"minecraft:tall","generator":{"type":"noise","settings":"minecraft:hills"}}"#,
+            "map/dimension/inline": #"{"type":{"min_y":0,"height":64,\#(bounds)},"generator":{"type":"minecraft:noise","settings":{"noise":{"min_y":0,"height":32}}}}"#,
+            "map/dimension/broken": "{", "map/dimension/typeless": "{}",
+            "example/dimension/both": #"{"type":"minecraft:tall"}"#,
+        ])
+        try add("Low", ["example/dimension/both": #"{"type":"map:unused"}"#])
+        try add("Off", ["map/dimension/disabled": #"{"type":"minecraft:tall"}"#])
+        let assets = try assets([
+            "dimension_type/tall": #"{"min_y":-64,"height":384,\#(bounds)}"#,
+            "worldgen/noise_settings/hills": #"{"noise":{"min_y":-64,"height":128}}"#,
+        ])
+        let saved = ["example:saved": definition(type: type(), noise: noise()),
+                     "example:both": definition(type: type(), noise: noise()),
+                     "map:broken": definition(type: type(), noise: noise())]
+        let world = try world(at: root, definitions: saved, packs: ["vanilla", "file/Low", "file/Map"])
+        let settings = try world.dimensionSettings(assets: assets)
+        #expect(Set(settings.keys) == ["example:saved", "example:both", "map:lobby", "map:copy", "map:inline", "map:typeless"])
+        #expect(settings["map:lobby"]?.type?.buildRange == -64...319 && settings["map:lobby"]?.noiseGeneration == nil)
+        #expect(settings["map:copy"]?.type?.buildRange == -64...319 && settings["map:copy"]?.noiseGeneration?.range == -64..<64)
+        #expect(settings["map:inline"]?.type?.height == 64 && settings["map:inline"]?.noiseGeneration?.range == 0..<32)
+        #expect(settings["map:typeless"]?.type == nil)
+        // A pack's definition replaces the saved one, whole.
+        #expect(settings["example:both"]?.type?.height == 384 && settings["example:both"]?.noiseGeneration == nil)
+        #expect(settings["example:saved"]?.type?.height == 256)
+        #expect(try world.dimensionTypes(assets: assets) == settings.compactMapValues(\.type))
+        // Without a game, a pack's own values stay readable and its references don't.
+        let alone = try world.dimensionSettings(assets: nil)
+        #expect(alone["map:inline"]?.type?.height == 64 && alone["example:saved"]?.type?.height == 256)
+        #expect(alone["map:lobby"] != nil && alone["map:lobby"]?.type == nil)
+    }
+
+    /// A world may have no saved settings, or a modern record without dimensions. The settings in level.dat are out of date beside that record.
+    @Test(arguments: [false, true]) func enabledPacksDefineDimensionsWithoutASavedList(hasModernRecord: Bool) throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try pack("Map", at: root)
+        try Fixtures.write(Array(#"{"type":{"min_y":0,"height":64,"logical_height":64,"has_ceiling":false},"generator":{"type":"minecraft:noise","settings":{"noise":{"min_y":0,"height":32}}}}"#.utf8),
+                           to: root.appendingPathComponent("datapacks/Map/data/map/dimension/inline.json"))
+        var data: [String: NBT] = ["LevelName": .string("No List"), "DataVersion": .int(5023),
+                                  "DataPacks": .compound(["Enabled": .list(.string, [.string("vanilla"), .string("file/Map")])])]
+        if hasModernRecord {
+            data["WorldGenSettings"] = .compound(["dimensions": .compound(["example:stale": definition(type: type(), noise: noise())])])
+            try Fixtures.writeGzippedNBT(.compound(["DataVersion": .int(5023), "data": .compound([:])]),
+                                        to: root.appendingPathComponent("data/minecraft/world_gen_settings.dat"))
+        }
+        try Fixtures.writeGzippedNBT(.compound(["Data": .compound(data)]), to: root.appendingPathComponent("level.dat"))
+        let world = try World(contentsOf: root)
+        let settings = try world.dimensionSettings(assets: nil)
+        #expect(Array(settings.keys) == ["map:inline"])
+        #expect(settings["map:inline"]?.type?.height == 64 && settings["map:inline"]?.noiseGeneration?.range == 0..<32)
+        #expect(try world.dimensionTypes(assets: nil) == settings.compactMapValues(\.type))
+    }
+
+    @Test func savedDimensionsStayReadableBelowAPackThatCannotBeRead() throws {
+        let root = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let world = try world(at: root, definitions: ["example:mine": definition(type: type(), noise: noise())],
+                              packs: ["vanilla", "file/Missing"])
+        #expect(try world.dimensionSettings(assets: nil)["example:mine"]?.type?.height == 256)
+    }
+
     @Test func anExistingModernRecordDoesNotResurrectLegacyGenerationSettings() throws {
         let root = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
