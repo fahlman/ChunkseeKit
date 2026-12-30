@@ -20,12 +20,12 @@ public struct AdvancementDefinition: Sendable, Hashable {
         return Self(title: title.flatMap { try? TextComponent.content($0, budget: &budget) })
     }
 
-    fileprivate static func read(_ identifiers: Set<String>, in packs: [WorldResourcePack]) throws -> [String: Self] {
+    fileprivate static func read(_ identifiers: Set<String>, in stack: WorldResourceStack) throws -> [String: Self] {
         try Task.checkCancellation()
         guard !identifiers.isEmpty, identifiers.count <= 4096 else { return [:] }
         let ids = Set(identifiers.compactMap { GameAssets.resourceID($0)?.description })
         guard !ids.isEmpty else { return [:] }
-        let registry = try WorldResourcePack.Registry(directory: "advancement", in: packs)
+        let registry = try WorldResourcePack.Registry(directory: "advancement", in: stack)
         var budget = ResourceReadBudget(), result: [String: Self] = [:]
         for id in ids.sorted() {
             result[id] = try registry.read(id) { read($0, budget: &budget) }
@@ -38,7 +38,7 @@ extension GameAssets {
     /// Reads only the requested advancement definitions from this jar. IDs are normalized;
     /// missing/malformed definitions are omitted, while unavailable titles remain nil.
     public func advancementDefinitions(for identifiers: Set<String>) throws -> [String: AdvancementDefinition] {
-        try AdvancementDefinition.read(identifiers, in: [.zip(resources)])
+        try AdvancementDefinition.read(identifiers, in: .init(game: self))
     }
 }
 
@@ -50,7 +50,7 @@ extension World {
     public func advancementDefinitions(for identifiers: Set<String>, assets: GameAssets?) throws -> [String: AdvancementDefinition] {
         try Task.checkCancellation()
         guard !identifiers.isEmpty, identifiers.count <= 4096,
-              let packs = try resourcePacks(assets: assets) else { return [:] }
-        return try AdvancementDefinition.read(identifiers, in: packs)
+              let stack = try resourcePacks(assets: assets) else { return [:] }
+        return try AdvancementDefinition.read(identifiers, in: stack)
     }
 }

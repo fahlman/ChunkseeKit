@@ -48,9 +48,9 @@ extension World {
         guard let dimensions = settings?["dimensions"]?.compound else { return [:] }
         let hasTypes = dimensions.values.contains { $0["type"]?.string != nil }
         let hasNoise = includeGeneration && dimensions.values.contains { Self.noiseSettings(in: $0)?.string != nil }
-        let packs = try hasTypes || hasNoise ? resourcePacks(assets: assets) ?? [.unavailable] : []
-        let types = try WorldResourcePack.Registry(directory: "dimension_type", in: hasTypes ? packs : [])
-        let generators = try WorldResourcePack.Registry(directory: "worldgen/noise_settings", in: hasNoise ? packs : [])
+        let stack = try hasTypes || hasNoise ? resourcePacks(assets: assets) ?? .unavailable : .empty
+        let types = try WorldResourcePack.Registry(directory: "dimension_type", in: hasTypes ? stack : .empty)
+        let generators = try WorldResourcePack.Registry(directory: "worldgen/noise_settings", in: hasNoise ? stack : .empty)
         var result: [String: DimensionSettings] = [:]
         var seen = Set<String>()
         var duplicates = Set<String>()

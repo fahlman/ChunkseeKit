@@ -44,8 +44,8 @@ public struct EnchantmentDefinition: Sendable, Hashable, Codable {
         return slots.allSatisfy { EntityEquipment.matches(group: $0, slot: slot) == false }
     }
 
-    fileprivate static func read(in packs: [WorldResourcePack]) throws -> [String: Self] {
-        let registry = try WorldResourcePack.Registry(directory: "enchantment", in: packs)
+    fileprivate static func read(in stack: WorldResourceStack) throws -> [String: Self] {
+        let registry = try WorldResourcePack.Registry(directory: "enchantment", in: stack)
         var remaining = 64 * 1024 * 1024
         // Exhausted description work must not discard otherwise readable definition facts.
         var textBudget = ResourceReadBudget()
@@ -61,7 +61,7 @@ extension GameAssets {
     /// A bounded snapshot of enchantment facts from this jar. Missing or malformed
     /// definitions are omitted; unknown effect formats remain explicit nil facts.
     public func enchantmentDefinitions() throws -> [String: EnchantmentDefinition] {
-        try EnchantmentDefinition.read(in: [.zip(resources)])
+        try EnchantmentDefinition.read(in: .init(game: self))
     }
 }
 
@@ -72,8 +72,8 @@ extension World {
     /// with at most 64 component levels. No game-version-specific definition list is applied.
     /// Retain this immutable snapshot and pass it explicitly when resolving maximum health.
     public func enchantmentDefinitions(assets: GameAssets?) throws -> [String: EnchantmentDefinition] {
-        guard let packs = try resourcePacks(assets: assets) else { return [:] }
-        return try EnchantmentDefinition.read(in: packs)
+        guard let stack = try resourcePacks(assets: assets) else { return [:] }
+        return try EnchantmentDefinition.read(in: stack)
     }
 }
 
