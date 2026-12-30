@@ -847,7 +847,7 @@ Opening a region copies the whole file, which is best for reading most of its ch
 them, such as those along one edge, open it with `reading: .neededChunks`. That copies only the
 header, then reads each chunk when you ask for it. Several tasks can share the open region. If the
 game saves the region in the meantime, reading a chunk throws `RegionError.changedSinceOpened`: open
-the region again.
+the region again. `forEachChunk` stops with the same error, so drop what it has visited and start over.
 
 ```swift
 if let region = try overworld.region(x: 0, z: -1, reading: .neededChunks) {
