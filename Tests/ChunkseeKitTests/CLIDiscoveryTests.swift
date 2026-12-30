@@ -223,6 +223,51 @@ import Testing
         #expect(result.output.contains("ERROR ×1: position mismatch") == (command == "scan"))
     }
 
+    @Test(arguments: ["players", "creatures", "find", "text"])
+    func anUnreadablePlayerIsReportedAfterTheReadableOnes(_ command: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("players/data")
+        try Fixtures.writeGzippedNBT(.compound(["Inventory": .list([book]), "Dimension": .string("minecraft:overworld"),
+            "Pos": .list([.double(1), .double(64), .double(1)]), "ShoulderEntityLeft": Fixtures.mob([
+                "id": .string("minecraft:parrot"), "Pos": .list([.double(0), .double(64), .double(0)])])]),
+            to: folder.appendingPathComponent("01234567-89ab-cdef-0123-456789abcdef.dat"))
+        try Fixtures.write([1, 2, 3], to: folder.appendingPathComponent("11234567-89ab-cdef-0123-456789abcdef.dat"))
+
+        let result = try run(root, command: command)
+        #expect(result.status == 1)
+        #expect(result.output.contains(command == "creatures" ? "1 minecraft:parrot" : "01234567"))
+        #expect(result.standardError == "error: could not read player 11234567-89ab-cdef-0123-456789abcdef\n")
+    }
+
+    @Test(arguments: ["", "players", "creatures", "find", "text"])
+    func aPlayerFolderThatCannotBeListedIsReportedOnce(_ command: String) throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("players/data")
+        try Fixtures.write([1], to: folder)
+
+        let result = try run(root, command: command)
+        #expect(result.status == 1)
+        #expect(result.standardError == "error: could not list player folder: \(folder.path)\n")
+        if command.isEmpty { #expect(result.output.contains("Players with data: ?")) }
+    }
+
+    @Test func anUnreadableMapIsReportedAfterTheReadableOnes() throws {
+        let root = try world()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let maps = root.appendingPathComponent("data/minecraft/maps")
+        try Fixtures.writeGzippedNBT(.compound(["data": .compound(["dimension": .string("minecraft:overworld"),
+            "xCenter": .int(64), "colors": .byteArray([Int8](repeating: 4, count: MapItem.size * MapItem.size))])]),
+            to: maps.appendingPathComponent("1.dat"))
+        for id in [10, 9] { try Fixtures.write([1, 2, 3], to: maps.appendingPathComponent("\(id).dat")) }
+
+        let result = try run(root, command: "maps")
+        #expect(result.status == 1)
+        #expect(result.output.contains("map 1: minecraft:overworld centered 64"))
+        #expect(result.standardError == "error: could not read map 9\ncould not read map 10\n")
+    }
+
     @Test func timeListsChunksWithTheSameTimeByPosition() throws {
         let root = try world()
         defer { try? FileManager.default.removeItem(at: root) }

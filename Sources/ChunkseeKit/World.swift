@@ -120,14 +120,27 @@ public struct World: Sendable {
             : url.appendingPathComponent("playerdata")
     }
 
+    /// The players with a saved file, and whether the folder of player files could be listed.
+    public struct PlayerFileListing: Sendable {
+        public let uuids: [UUID]
+        /// A missing folder is a complete empty listing. Other failures cannot establish removal.
+        public let isComplete: Bool
+    }
+
     /// UUIDs of every player with saved data, including one whose previous save is all that's left.
+    /// A folder that can't be listed gives none; `readPlayerUUIDs` says so.
     public func playerUUIDs() -> [UUID] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: playerDataDirectory.path)) ?? []
-        let uuids = names.compactMap { name -> UUID? in
+        readPlayerUUIDs().uuids
+    }
+
+    /// Lists the same players without treating an unreadable folder as a world with none.
+    public func readPlayerUUIDs() -> PlayerFileListing {
+        let listing = FolderListing(playerDataDirectory)
+        let uuids = listing.names.compactMap { name -> UUID? in
             guard let suffix = [".dat", ".dat_old"].first(where: { name.hasSuffix($0) }) else { return nil }
             return UUID(uuidString: String(name.dropLast(suffix.count)))
         }
-        return Set(uuids).sorted { $0.uuidString < $1.uuidString }
+        return PlayerFileListing(uuids: Set(uuids).sorted { $0.uuidString < $1.uuidString }, isComplete: listing.isComplete)
     }
 
     /// The player's own file, or the game's previous save of it when that one is missing or damaged.

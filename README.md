@@ -1413,6 +1413,10 @@ let overworldBiomes = try world.possibleBiomes(in: "minecraft:overworld", assets
 // unusable level.dat or player file is read from the game's own previous save of it.
 let worlds = World.saved(under: minecraft).compactMap { try? World(contentsOf: $0) }
 
+// An app that refreshes keeps its last good value for a player whose file can't be read, and doesn't take a
+// folder that can't be listed for a world without players. readMapItems() reports maps the same way.
+let read = world.readPlayers()                          // players, unresolvedIDs, isListingComplete
+
 let enchantments = try world.enchantmentDefinitions(assets: assets)
 for player in world.players() {                         // most recently saved first
     print(names[player.uuid]?.name ?? "unknown name")

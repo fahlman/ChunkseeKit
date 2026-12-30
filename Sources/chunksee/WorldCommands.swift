@@ -52,14 +52,14 @@ func summaryCommand(_ world: World, assets: GameAssets? = nil) throws {
         }
         if l.wasModded { print("Modded:          yes (\(l.serverBrands.joined(separator: ", ")))") }
         print("Dimensions:")
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         for d in world.dimensions() {
             guard let regions = discovery.files(in: d) else { continue }
             let border = (try? world.worldBorder(of: d)).flatMap { $0?.isLimited == true ? $0 : nil }
                 .map { ", border \(Int($0.size)) blocks around \(Int($0.centerX)), \(Int($0.centerZ))" } ?? ""
             print("  \(d.id): \(regions.count) region files\(border)")
         }
-        print("Players with data: \(world.playerUUIDs().count)")
+        print("Players with data: \(discovery.playerFileCount(in: world).map(String.init) ?? "?")")
         try discovery.finish()
 }
 
@@ -72,15 +72,18 @@ func rulesCommand(_ world: World, _ arguments: Arguments) throws {
         }
 }
 
-func mapsCommand(_ world: World, _ arguments: Arguments) {
-        for map in world.mapItems() {
+func mapsCommand(_ world: World, _ arguments: Arguments) throws {
+        var discovery = Discovery()
+        for map in discovery.maps(in: world) {
             let place = map.dimension ?? "unknown dimension \(map.unrecognizedDimension ?? "?")"
             let state = map.isBlank ? "blank" : map.isLocked ? "locked" : "drawn"
             print("map \(map.id): \(place) centered \(map.centerX), \(map.centerZ), scale 1:\(map.blocksPerPixel), \(state)\(map.banners.isEmpty ? "" : ", \(map.banners.count) banners")")
         }
+        try discovery.finish()
 }
 
-func playersCommand(_ world: World, _ arguments: Arguments) {
+func playersCommand(_ world: World, _ arguments: Arguments) throws {
+        var discovery = Discovery()
         func show(_ location: PlayerInfo.Location?) -> String {
             guard let l = location else { return "-" }
             guard let position = BlockPosition(x: l.x, y: l.y, z: l.z) else { return "\(l.dimension) (unknown position)" }
@@ -89,7 +92,7 @@ func playersCommand(_ world: World, _ arguments: Arguments) {
         // The game folder holding this world's saves folder keeps the local name cache.
         let gameFolder = world.url.deletingLastPathComponent().deletingLastPathComponent()
         let names = UserCache.names(under: gameFolder, depth: 0)
-        for player in world.players() {
+        for player in discovery.players(in: world) {
             let you = player.uuid == world.level.singleplayerUUID ? " (singleplayer)" : ""
             let name = names[player.uuid].map { " \($0.name)" } ?? ""
             print("\(player.uuid.uuidString.lowercased())\(name)\(you)")
@@ -105,4 +108,5 @@ func playersCommand(_ world: World, _ arguments: Arguments) {
             print("  played:   \(stats?.playTime.map { "\($0 / 72_000) hours" } ?? "?"), \(done.map { "\($0) advancements" } ?? "no advancements file")")
             print("  items:    \(player.inventory.count) inventory stacks, \(player.enderChest.count) in the ender chest\(worn.isEmpty ? "" : "; wearing \(worn)")")
         }
+        try discovery.finish()
 }

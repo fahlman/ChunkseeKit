@@ -32,7 +32,7 @@ func blockCommand(_ world: World, _ arguments: Arguments) throws {
 func timeCommand(_ world: World, _ arguments: Arguments) async throws {
         // Chunks where players spent the most time; regions are read in parallel.
         let dim = arguments.dimension(1, in: world)
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         guard let regions = discovery.files(in: dim) else { return try discovery.finish() }
         let read = await withTaskGroup(of: (region: ListedRegion, chunks: Result<[ChunkTime], any Error>).self) { group in
             for region in regions {
@@ -87,7 +87,7 @@ private func chunkTimes(in region: ListedRegion) throws -> [ChunkTime] {
 
 func structuresCommand(_ world: World, _ arguments: Arguments) throws {
         let dims = arguments.dimensions(1, in: world)
-        var discovery = RegionDiscovery()
+        var discovery = Discovery()
         for dim in dims {
             guard let regions = discovery.files(in: dim) else { continue }
             var byKind: [String: [StructureStart]] = [:]

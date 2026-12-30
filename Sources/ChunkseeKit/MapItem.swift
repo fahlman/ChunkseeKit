@@ -108,15 +108,10 @@ extension World {
         var listingComplete = true
         for (directory, prefix) in [("data/minecraft/maps", ""), ("data", "map_")] {
             let folder = url.appendingPathComponent(directory)
-            let names: [String]
-            do { names = try FileManager.default.contentsOfDirectory(atPath: folder.path) }
-            catch {
-                let code = (error as? CocoaError)?.code
-                if code != .fileReadNoSuchFile && code != .fileNoSuchFile { listingComplete = false }
-                continue
-            }
+            let listing = FolderListing(folder)
+            if !listing.isComplete { listingComplete = false }
             var failed: Set<Int> = [], readHere: Set<Int> = []
-            for name in names {
+            for name in listing.names {
                 guard name.hasPrefix(prefix), name.hasSuffix(".dat") else { continue }
                 let stem = name.dropFirst(prefix.count).dropLast(4)
                 guard let id = Int(stem), stem == String(id), maps[id] == nil else { continue }

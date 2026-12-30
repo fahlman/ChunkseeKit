@@ -83,21 +83,48 @@ public struct PlayerInfo: Sendable {
     }
 }
 
+/// Readable players and the uncertainty needed to distinguish failed reads from removal.
+public struct PlayerRead: Sendable {
+    /// The players that could be read, most recently saved first.
+    public let players: [PlayerInfo]
+    /// Players whose own file could not be read or ruled out. The copy embedded in `level.dat` may still
+    /// appear in `players`; a refreshing client can retain its previous value for these players instead.
+    public let unresolvedIDs: Set<UUID>
+    /// False when the folder of player files could not be listed. Absent players then do not establish
+    /// removal. A missing folder is a successful empty listing, not a failure.
+    public let isListingComplete: Bool
+}
+
 extension World {
     /// Every player with saved data, most recently saved first. A damaged file is read from the game's
     /// previous save of it, and skipped only when that can't be read either. Older singleplayer
     /// worlds without a player file contribute the player embedded in `level.dat`.
     public func players() -> [PlayerInfo] {
-        var players = playerUUIDs().compactMap { uuid -> PlayerInfo? in
-            guard let file = try? playerFile(uuid) else { return nil }
-            return PlayerInfo(uuid: uuid, nbt: file.contents, lastSaved: file.lastSaved)
+        readPlayers().players
+    }
+
+    /// Reads the same players as `players()`, preserving failed discovery and file reads so callers
+    /// can refresh a retained snapshot without treating failure as deletion.
+    public func readPlayers() -> PlayerRead {
+        let listing = readPlayerUUIDs()
+        var players: [PlayerInfo] = [], unresolved: Set<UUID> = []
+        for uuid in listing.uuids {
+            do {
+                // No file means that it was removed after the listing.
+                guard let file = try playerFile(uuid) else { continue }
+                players.append(PlayerInfo(uuid: uuid, nbt: file.contents, lastSaved: file.lastSaved))
+            } catch {
+                unresolved.insert(uuid)
+            }
         }
         if let embedded = level.nbt["Player"], embedded.compound != nil,
            let uuid = embedded.uuid ?? level.singleplayerUUID,
            !players.contains(where: { $0.uuid == uuid }) {
             players.append(PlayerInfo(uuid: uuid, nbt: embedded, lastSaved: level.lastPlayed))
+            if !listing.isComplete { unresolved.insert(uuid) }
         }
-        return players.sorted { ($0.lastSaved ?? .distantPast) > ($1.lastSaved ?? .distantPast) }
+        return PlayerRead(players: players.sorted { ($0.lastSaved ?? .distantPast) > ($1.lastSaved ?? .distantPast) },
+                          unresolvedIDs: unresolved, isListingComplete: listing.isComplete)
     }
 }
 

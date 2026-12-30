@@ -216,6 +216,7 @@ import Testing
                 "b3cd0cdde587d1f09a5fb4ae1f41bbc88f186bc14f7bec529675d60dbe525662",
                 "4b6d038caba015d35c4c84616cc86b19967ca0b132a2a68488a15545f804397a",
                 "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
+                "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
             ],
             // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
             // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
@@ -241,7 +242,12 @@ import Testing
             ],
             // Region facts revision 40 adds End portal frames, portal blocks and gateways
             // (fahlman/Chunksee#32). Block counts read none of them.
-            regionFacts40Terrain5: ["be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a"],
+            // Listing folders through one rule changes neither cached reader: a region folder that can't be listed
+            // still has no files and says so.
+            regionFacts40Terrain5: [
+                "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
+                "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
+            ],
         ]
     }
 
