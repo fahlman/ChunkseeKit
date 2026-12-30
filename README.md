@@ -778,7 +778,7 @@ available since v0.30.0.
 ### Slime chunks
 
 ```swift
-if let seed = try world.seed() {  // modern saved data or the older level.dat layout
+if let seed = try world.seed() {  // modern saved data or either older level.dat layout
     let slimeChunk = World.isSlimeChunk(x: -12, z: 27, seed: seed) // chunk coordinates, Int32
     print(slimeChunk)
 }
