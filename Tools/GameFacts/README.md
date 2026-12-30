@@ -382,7 +382,8 @@ actual game fields. It verifies the NetherPortalBlock dimension-selection instru
 extracts PortalForcer search radii, DimensionType coordinate-scale codec bounds, and WorldBorder
 clamp margin, absolute limit and initial settings. It also runs LegacyWorldBorderFix and
 WorldBorderWarningTimeFix on sample saves for the version and factor that turned warning seconds
-into ticks, and fails if either step starts converting movement time. LevelDatToSavedDataFileFix
+into ticks, and fails if LegacyWorldBorderFix starts converting movement time. It doesn't check that of
+WorldBorderWarningTimeFix, whose code changes only the warning time in 26.4. LevelDatToSavedDataFileFix
 supplies the divisor for the center of a border the Nether shared with the Overworld. Dimension scale values and
 saved borders remain runtime inputs. A changed code format fails regeneration for inspection; no version gate or
 dimension registry is generated.

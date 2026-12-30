@@ -56,11 +56,16 @@ func summaryCommand(_ world: World, assets: GameAssets? = nil) throws {
         for d in world.dimensions() {
             guard let regions = discovery.files(in: d) else { continue }
             let border = (try? world.worldBorder(of: d)).flatMap { $0?.isLimited == true ? $0 : nil }
-                .map { ", border \(Int($0.size)) blocks around \(Int($0.centerX)), \(Int($0.centerZ))" } ?? ""
+                .map { ", border \(wholeBlocks($0.size)) blocks around \(wholeBlocks($0.centerX)), \(wholeBlocks($0.centerZ))" } ?? ""
             print("  \(d.id): \(regions.count) region files\(border)")
         }
         print("Players with data: \(discovery.playerFileCount(in: world).map(String.init) ?? "?")")
         try discovery.finish()
+}
+
+/// "?" for a damaged number that no whole number can stand for.
+private func wholeBlocks(_ saved: Double) -> String {
+        Int(exactly: saved.rounded(.towardZero)).map(String.init) ?? "?"
 }
 
 func rulesCommand(_ world: World, _ arguments: Arguments) throws {

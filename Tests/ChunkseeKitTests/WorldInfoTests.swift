@@ -132,6 +132,29 @@ import Testing
         #expect(try border(level: [:]) == nil)
     }
 
+    /// `applyInitialSettings` starts a movement only with time left. Otherwise the border has its own size, whatever target was saved.
+    @Test(arguments: [(nil, 2000), (0, 2000), (-1, 2000), (6000, 500)] as [(Int64?, Double)])
+    func aBorderMovesOnlyWhileTimeIsLeft(time: Int64?, target: Double) throws {
+        var old: [String: NBT] = ["BorderSize": .double(2000), "BorderSizeLerpTarget": .double(500)]
+        var current: [String: NBT] = ["size": .double(2000), "lerp_target": .double(500)]
+        old["BorderSizeLerpTime"] = time.map(NBT.long)
+        current["lerp_time"] = time.map(NBT.long)
+        for border in [try border(level: old), try border(file: current)] {
+            let border = try #require(border)
+            #expect(border.size == 2000 && border.targetSize == target && border.lerpTime == (target == 500 ? 6000 : 0))
+        }
+    }
+
+    /// `LegacyWorldBorderFix` keeps the settings that are there and gives the missing size its default.
+    @Test func anOlderBorderWithoutASizeKeepsItsOtherSettings() throws {
+        let level: [String: NBT] = ["BorderCenterX": .double(800), "BorderSizeLerpTarget": .double(500), "BorderSizeLerpTime": .long(6000),
+                                    "BorderWarningBlocks": .double(12), "BorderWarningTime": .double(30)]
+        let nether = try #require(try border(level: level, dimension: "DIM-1"))
+        #expect(nether.size == WorldBorder.defaultSize && nether.centerX == 100 && nether.centerZ == 0)
+        #expect(nether.targetSize == 500 && nether.lerpTime == 6000 && nether.warningBlocks == 12 && nether.warningTime == 600)
+        #expect(try border(level: ["BorderSize": .string("damaged")]) == nil)
+    }
+
     /// All three dimensions shared the border in `level.dat`; only its center was scaled, in the Nether.
     @Test func aSharedBordersCenterFollowsTheNethersScale() throws {
         let level: [String: NBT] = ["BorderCenterX": .double(800), "BorderCenterZ": .double(-1600), "BorderSize": .double(2000)]
@@ -153,11 +176,32 @@ import Testing
         #expect(border.centerX == 120 && border.centerZ == -8 && border.size == 640 && border.warningTime == 300)
     }
 
+    /// A damaged number has no whole block to show. The rest of the summary still comes.
+    @Test(arguments: [(120.9, 640, "640 blocks around 120, -8"), (1e300, 640, "640 blocks around ?, -8"), (.nan, 640, "640 blocks around ?, -8"),
+                      (120, -.infinity, "? blocks around 120, -8")] as [(Double, Double, String)])
+    func aSummaryShowsWhatItCanOfADamagedBorder(center: Double, size: Double, text: String) throws {
+        let dir = try Fixtures.tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        _ = try writeBorder(to: dir, version: 4671, file: ["center_x": .double(center), "center_z": .double(-8), "size": .double(size)],
+                            dimension: "DIM-1", isFlat: true)
+        let result = try Fixtures.runCLI(dir, command: "summary")
+        #expect(result.status == 0 && result.output.contains("minecraft:the_nether: 0 region files, border \(text)\n"), "\(result.output)")
+        #expect(result.output.contains("Players with data:"))
+    }
+
     /// `dimension` is an older layout's folder. A file goes in the current layout unless it `isFlat`.
     private func border(level: [String: NBT] = [:], version: Int32? = 5023, file: [String: NBT]? = nil,
                         dimension: String = "", isFlat: Bool = false) throws -> WorldBorder? {
         let dir = try Fixtures.tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
+        let id = try writeBorder(to: dir, level: level, version: version, file: file, dimension: dimension, isFlat: isFlat)
+        let world = try World(contentsOf: dir)
+        return try world.worldBorder(of: #require(world.dimension(id)))
+    }
+
+    /// Returns the ID of the dimension that has it.
+    private func writeBorder(to dir: URL, level: [String: NBT] = [:], version: Int32?, file: [String: NBT]?,
+                             dimension: String, isFlat: Bool) throws -> String {
         try Fixtures.writeGzippedNBT(.compound(["Data": .compound(level)]), to: dir.appendingPathComponent("level.dat"))
         let id = ["DIM-1": "the_nether", "DIM1": "the_end"][dimension] ?? "overworld"
         var folder = dimension
@@ -170,8 +214,7 @@ import Testing
         }
         try FileManager.default.createDirectory(at: dir.appendingPathComponent(folder).appendingPathComponent("region"),
                                                 withIntermediateDirectories: true)
-        let world = try World(contentsOf: dir)
-        return try world.worldBorder(of: #require(world.dimension(id)))
+        return id
     }
 
     /// Ryan's Realm's real file: nobody has been to the End, yet both kill flags are set. The game

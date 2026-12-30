@@ -47,8 +47,9 @@ extension WorldBorder {
         centerX = saved["center_x"]?.double ?? 0
         centerZ = saved["center_z"]?.double ?? 0
         size = saved["size"]?.double ?? Self.defaultSize
-        targetSize = saved["lerp_target"]?.double ?? size
-        lerpTime = saved["lerp_time"]?.int ?? 0
+        lerpTime = max(0, saved["lerp_time"]?.int ?? 0)
+        // applyInitialSettings ignores a saved target once no time is left.
+        targetSize = lerpTime > 0 ? saved["lerp_target"]?.double ?? size : size
         damagePerBlock = saved["damage_per_block"]?.double ?? GeneratedPortalFacts.defaultBorderDamage
         safeZone = saved["safe_zone"]?.double ?? GeneratedPortalFacts.defaultBorderSafeZone
         // Older games wrote both warnings as doubles.
@@ -174,10 +175,12 @@ extension World {
             let version = file?["DataVersion"]?.int ?? GeneratedSavedText.savedDataDefaultVersion
             return WorldBorder(saved, warningTimeIsInSeconds: version < GeneratedPortalFacts.borderWarningTicksVersion)
         }
-        guard level.nbt["BorderSize"]?.double != nil else { return nil }
-        var shared = WorldBorder(.compound(WorldBorder.legacyNames.compactMapValues { level.nbt[$0] }), warningTimeIsInSeconds: true)
+        // LegacyWorldBorderFix gives each setting that is missing its default, the size included.
+        let legacy = WorldBorder.legacyNames.compactMapValues { level.nbt[$0] }.filter { $0.value.double != nil }
+        guard !legacy.isEmpty else { return nil }
+        var shared = WorldBorder(.compound(legacy), warningTimeIsInSeconds: true)
         // Only the center follows the Nether's scale. LevelDatToSavedDataFileFix leaves the size as it is.
-        if dimension.id == "minecraft:the_nether" {
+        if dimension.id == GeneratedPortalFacts.specialDimension {
             shared.centerX /= GeneratedPortalFacts.sharedBorderNetherDivisor
             shared.centerZ /= GeneratedPortalFacts.sharedBorderNetherDivisor
         }
