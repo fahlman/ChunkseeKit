@@ -180,9 +180,7 @@ public struct RegionFile: Sendable {
     public func chunkPayload(localX: Int, localZ: Int) throws -> [UInt8]? {
         let location = headerInt(try Self.headerIndex(localX, localZ))
         let saved = Result { try savedPayload(at: location, localX: localX, localZ: localZ) }
-        // A save can move this chunk or give its sectors to another one. Once the file changes, neither
-        // the bytes, an error found in them nor an empty location says anything about this chunk.
-        if case .file(let file, _) = source, !file.isUnchanged { throw RegionError.changedSinceOpened }
+        try checkUnchanged()
         guard let (typeByte, data) = try saved.get() else { return nil }
 
         guard let compression = ChunkCompression(rawValue: typeByte & 0x7F) else {
@@ -201,6 +199,12 @@ public struct RegionFile: Sendable {
             }
             throw RegionError.unsupportedCustomCompression(name)
         }
+    }
+
+    /// A save can move a chunk or give its sectors to another one. Once an open file changes, neither the
+    /// bytes, an error found in them nor an empty location says anything about a chunk. A copy never changes.
+    private func checkUnchanged() throws {
+        if case .file(let file, _) = source, !file.isUnchanged { throw RegionError.changedSinceOpened }
     }
 
     /// A chunk's compression byte and still compressed data, or `nil` for an empty location.
@@ -238,10 +242,17 @@ public struct RegionFile: Sendable {
 extension RegionFile {
     /// Visits one decoded chunk at a time, with region-local X/Z and raw NBT. Entries named in
     /// `skipping` are omitted, and unreadable individual chunks are skipped. Errors thrown by `body`
-    /// propagate immediately.
+    /// propagate immediately, and so does `RegionError.changedSinceOpened`, which says nothing about one
+    /// chunk: the visit is incomplete, and no chunk is visited twice.
     public func forEachChunk(skipping: Set<String> = [], _ body: (Int, Int, NBT) throws -> Void) throws {
+        try checkUnchanged() // Also for a region that held no chunks when it was opened.
         for (x, z) in chunkCoordinates {
-            guard let nbt = try? chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
+            let nbt: NBT
+            do {
+                guard let value = try chunkNBT(localX: x, localZ: z, skipping: skipping) else { continue }
+                nbt = value
+            } catch RegionError.changedSinceOpened { throw RegionError.changedSinceOpened }
+            catch { continue }
             try body(x, z, nbt)
         }
     }
