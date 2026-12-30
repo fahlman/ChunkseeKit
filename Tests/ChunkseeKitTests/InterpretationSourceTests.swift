@@ -219,6 +219,7 @@ import Testing
                 "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
+                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
             ],
             // Region facts revision 37 was used only while #417 was in review, and its baby state changed twice.
             // Both sources below read a tadpole as an adult. The one between them and the next review, 40a3b9d7 (8ad99011),
@@ -249,11 +250,13 @@ import Testing
             // blocked is no longer replaced by an older one. What is read from a region file, and how, is the same.
             // Dimensions that enabled packs define change neither cached reader, which take no dimension
             // settings; a client's chosen height is part of the stored options.
+            // World-border units (#222); neither cached reader reads the border.
             regionFacts40Terrain5: [
                 "be0468dfee0dd12e5deba607e8e8d2dcf2a766626507f5c8042a4fd4af36434a",
                 "e949950d5a71e1866f7375494d4541df48f9526329ac9206a86c191ba8744c01",
                 "06ffc52854a0395f63776011535c4d8084cf3f2e47b99e5e9cd9496ff6c3df74",
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
+                "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
             ],
         ]
     }

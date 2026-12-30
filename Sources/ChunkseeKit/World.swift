@@ -213,8 +213,8 @@ public struct World: Sendable {
         try Self.readSavedData(name, namespace: namespace, at: url, includingFlatFile: true)
     }
 
-    /// The border/fight file readers support the namespaced layout. They opt out of the older
-    /// world-file fallback rather than reinterpret a flat dimension file.
+    /// `root` is the world's folder or a dimension's. The game never saved the dragon fight as a flat
+    /// file, so that reader opts out of the older location.
     static func readSavedData(_ name: String, namespace: String = "minecraft", at root: URL,
                               includingFlatFile: Bool) throws -> NBT? {
         let modern = "data/\(namespace)/\(name).dat"

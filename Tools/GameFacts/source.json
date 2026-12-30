@@ -32,7 +32,7 @@
   "clientSHA1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
   "extractedSHA256": {
     "entity-types.json": "5927135eead728ba3c82d752eb40bb227d94db06a4ae7d6a9ca7df297af80fb0",
-    "facts.json": "2ae2b7502b8cb3c2c7ebd89f7f63e9da3c4415f9794433793c8e2767cf97add5"
+    "facts.json": "162a0bdf6afd6ae592ec140f316145032d095cc69501ffd73aab0635b84274ea"
   },
   "minecraft": {
     "build_time": "2026-12-08T09:53:28+00:00",
@@ -68,16 +68,16 @@
     "Tools/GameFacts/ExtractEnchantmentEffects.java": "ffaa5e1d13bf377b7b9864f212d92c29d4ef986f944881a840b2e2e111a8d6f8",
     "Tools/GameFacts/ExtractEntityRenames.java": "69e37560a0e7e55b9a65560630ce40314bdeec96a58ee628827b8066f216eeca",
     "Tools/GameFacts/ExtractEquipmentFacts.java": "d606927f602618942d6e0d6f6874f0679f2b3338f957529ec27512876bda5a86",
-    "Tools/GameFacts/ExtractGameFacts.java": "f44141098dd4aef95af97502ef20cba39ad914c9619842689dd6eac87f4de682",
+    "Tools/GameFacts/ExtractGameFacts.java": "5b8cceb3016aa02e29ad5e7f191208a4ba469c40e95478ec2791d1531f2509f2",
     "Tools/GameFacts/ExtractHealthDefaults.java": "021a2763aae089181964c60395139e8c35c957332bff51e94714f93e27b6d5f2",
     "Tools/GameFacts/ExtractItemModelFacts.java": "eb89922e3e4600f2b950357eea289a23a46053f603d7e683628bfb50d3192d61",
-    "Tools/GameFacts/ExtractLegacyChunkFacts.java": "737dbc8fdf56fa445ff4cb33d402d40368efe783f74759f982595e39ee3819fa",
+    "Tools/GameFacts/ExtractLegacyChunkFacts.java": "209ba0b7bf23e5df56ad1f9ce3165242e654f47ff282fc2718340ddbb27d1630",
     "Tools/GameFacts/ExtractLegacyContentIDs.java": "b28fc38571700c94f98d6b3f9612a5c63ec294a3840740dbe8af5f0e47e3c925",
     "Tools/GameFacts/ExtractLightStorage.java": "235efa4b3aa25484327fe2796bb95d39bc0d305f97aba2631a8c652d54c0fa07",
     "Tools/GameFacts/ExtractMapColors.java": "714ee6af7214c2231bf32fc9ff0d0be37bc84a03fc8b2460fcd47c04e473ba50",
     "Tools/GameFacts/ExtractMobSpawnFacts.java": "d8c7d44005b65da58841f70e347b44265376cea9d7dd008d1dd2e3bf02407f35",
     "Tools/GameFacts/ExtractNumericItemIds.java": "c4601e53eb5074d639dd009554e2b55ae187f7e16d9db264cb65fa33e735e83a",
-    "Tools/GameFacts/ExtractPortalFacts.java": "7a2bc0074479417c0db5bcd8b00a1807f283f8a2c0fec78da0cccc44d3178b2a",
+    "Tools/GameFacts/ExtractPortalFacts.java": "8de566b789d77f08e8c232f91630cdb2b70b52dc6f9e4f58d6ce65fe8bcad7ee",
     "Tools/GameFacts/ExtractPotionColors.java": "ee548fc89a1db3ad23c233830cf998d4f6467a5527d22a80242d4838bdaebfa2",
     "Tools/GameFacts/ExtractProgressRenames.java": "a2176da28296a96c3ca83c6ef189ae12f1cb044c65f60245947547e9780b958e",
     "Tools/GameFacts/ExtractSaveRenames.java": "6a9cd9fcb02b0b124538f12f2d41b9956014e7c3de02ae0acab2c5f96cd81336",

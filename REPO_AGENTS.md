@@ -241,11 +241,10 @@ Every game fact here is one of three kinds
   `NotableBlock`.
 
 Some code-only facts are still typed by hand. They are gaps in the rule above, not exceptions to it,
-and moving them to the generator is tracked on #222. The first nine rows are the ones the
+and moving them to the generator is tracked on #222. These are the ones the
 [December 21, 2026 audit](https://github.com/fahlman/ChunkseeKit/issues/222#issuecomment-7930171090)
-compared with Minecraft 26.4's code, and all matched. The world border was left out of that audit
-because [its own fix](https://github.com/fahlman/ChunkseeKit/issues/222#issuecomment-7926977404)
-is under way. Check every row at each game release until the generator supplies it.
+compared with Minecraft 26.4's code, and all matched. Check every row at each game release until the
+generator supplies it.
 
 | Fact | Owner |
 |---|---|
@@ -258,7 +257,6 @@ is under way. Check every row at each game release until the generator supplies 
 | Horizontal limit for light checks | `MonsterSpawnLight` |
 | Range an enchantment definition's `max_level` may have. Levels saved on items aren't limited by it | `EnchantmentDefinition` |
 | Attachment of a banner model that names none | `SpecialItemModel` |
-| World border center, damage, safe zone and warnings when a save leaves them out. The default size is already extracted | `World.worldBorder(of:)` |
 
 Game algorithms, such as random numbers, swamp grass noise, biome cells and slime chunks, are
 rewritten in Swift from the game's code. The jar has no data for them.

@@ -380,6 +380,9 @@ and test commands before publishing it.
 Portal travel facts are extracted by ExtractPortalFacts through the JDK class-file API and
 actual game fields. It verifies the NetherPortalBlock dimension-selection instruction format,
 extracts PortalForcer search radii, DimensionType coordinate-scale codec bounds, and WorldBorder
-clamp margin, absolute limit and default size. Dimension scale values and saved borders remain
-runtime inputs. A changed code format fails regeneration for inspection; no version gate or
+clamp margin, absolute limit and initial settings. It also runs LegacyWorldBorderFix and
+WorldBorderWarningTimeFix on sample saves for the version and factor that turned warning seconds
+into ticks, and fails if either step starts converting movement time. LevelDatToSavedDataFileFix
+supplies the divisor for the center of a border the Nether shared with the Overworld. Dimension scale values and
+saved borders remain runtime inputs. A changed code format fails regeneration for inspection; no version gate or
 dimension registry is generated.

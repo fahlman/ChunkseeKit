@@ -3,6 +3,6 @@
 enum GeneratedInterpretationDigests {
     static let terrain = "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d"
     static let light = "c7882ae33f5d7d389ee6f81807f5a7f0ae6a2f24327b8ac38d7713dd461a2984"
-    static let assets = "43b0cefd156524c8628bb36b5f4233db6f1af5b96ba587c473b010f234c4a6f0"
+    static let assets = "90026e96dc20be5ca4fc5a6cc4668698f3152fa74f7985e0bf750bec216fa839"
     static let regionFacts = "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7"
 }

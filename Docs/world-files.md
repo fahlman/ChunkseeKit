@@ -404,8 +404,11 @@ item reads with the old literal-only rule. No public API or serialized shape cha
 
 World-level saved data and per-dimension world-border/dragon records share the internal
 World.readSavedData path/existence/NBT reader. Public World.savedData retains namespaced-first
-and flat-file fallback; dimension records keep modern-only file lookup and their existing
-level.dat fallback. This does not broaden which legacy files are parsed as modern records.
+and flat-file fallback. A dimension's border also has both: DimensionStorageFileFix moves each
+dimension's flat `data/world_border.dat`, which the releases just before 26.1 wrote, without changing
+it. The dragon record was never flat, so it keeps modern-only lookup. Both keep their level.dat
+fallback, where one border is shared by every dimension. LevelDatToSavedDataFileFix divides its center
+by 8 for the Nether and leaves its size alone; the generator reads that divisor (checked in 26.4).
 
 `World.isSlimeChunk(x:z:seed:)` owns Java Edition's chunk classification for the slime overlay.
 It accepts Int32 chunk coordinates and an Int64 seed; seed mixing and the 48-bit bounded random

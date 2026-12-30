@@ -23,12 +23,12 @@ final class ExtractLegacyChunkFacts {
         return ((List<?>) field.get(fixer)).stream().map(DataFix.class::cast).toList();
     }
 
-    private static int version(Class<?> type) throws Exception {
+    static int version(Class<?> type) throws Exception {
         var matches = fixes().stream().filter(type::isInstance).toList();
-        if (matches.size() != 1) throw new IllegalStateException("Ambiguous chunk fix: " + type);
+        if (matches.size() != 1) throw new IllegalStateException("Ambiguous fix: " + type);
         int key = matches.getFirst().getVersionKey();
         int version = DataFixUtils.getVersion(key);
-        if (key != DataFixUtils.makeKey(version)) throw new IllegalStateException("Chunk fix subversion: " + type);
+        if (key != DataFixUtils.makeKey(version)) throw new IllegalStateException("Fix subversion: " + type);
         return version;
     }
 
