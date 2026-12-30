@@ -156,10 +156,10 @@ import ChunkseeKitTestSupport
     }
 
     @Test func onlyFilesThatCanBeTagsShowAGamesFolderNames() throws {
-        // Neither a file that isn't JSON nor a name Minecraft can't use is a tag.
+        // Neither an empty folder, a file that isn't JSON nor a name Minecraft can't use is a tag.
         let strays = { (folder: String) in
-            ["README.txt", "Not A Tag.json", ".json"].map {
-                TestZIP.Entry(path: "data/minecraft/tags/\(folder)/\($0)", text: "{}")
+            ["", "README.txt", "Not A Tag.json", ".json"].map {
+                TestZIP.Entry(path: "data/minecraft/tags/\(folder)/\($0)", text: $0.isEmpty ? "" : "{}")
             }
         }
         let older = try assets(olderLogTags() + strays("item") + strays("block"))

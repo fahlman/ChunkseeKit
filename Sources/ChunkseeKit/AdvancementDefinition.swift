@@ -25,7 +25,7 @@ public struct AdvancementDefinition: Sendable, Hashable {
         guard !identifiers.isEmpty, identifiers.count <= 4096 else { return [:] }
         let ids = Set(identifiers.compactMap { GameAssets.resourceID($0)?.description })
         guard !ids.isEmpty else { return [:] }
-        let registry = try WorldResourcePack.Registry(directory: "advancement", in: stack)
+        let registry = try WorldResourcePack.Registry(directory: stack.folders.advancementDirectory, in: stack)
         var budget = ResourceReadBudget(), result: [String: Self] = [:]
         for id in ids.sorted() {
             result[id] = try registry.read(id) { read($0, budget: &budget) }
