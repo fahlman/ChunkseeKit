@@ -11,14 +11,16 @@ public struct World: Sendable {
     public let url: URL
     public let level: LevelInfo
 
+    /// Reads `level.dat`, or the game's previous save of it when that file is missing or damaged.
     public init(contentsOf url: URL) throws {
         self.url = url
-        let levelDat = url.appendingPathComponent("level.dat")
-        guard FileManager.default.fileExists(atPath: levelDat.path) else { throw WorldError.missingLevelDat }
-        level = try LevelInfo(NBT.read(contentsOf: levelDat))
+        guard let saved = try BackedUpFile.read(url.appendingPathComponent("level.dat"), as: LevelInfo.init) else {
+            throw WorldError.missingLevelDat
+        }
+        level = saved.contents
     }
 
-    /// The saved worlds under a Minecraft folder: each folder with a `level.dat` inside a `saves`
+    /// The saved worlds under a Minecraft folder: each folder with a `level.dat` or its backup inside a `saves`
     /// folder. The launcher gives every installation its own game folder (`saves` directly under
     /// `~/Library/Application Support/minecraft`, or deeper, such as `vanilla/release/saves`), so
     /// `saves` folders up to `depth` levels below `folder` are found. A `saves` folder chosen
@@ -31,7 +33,7 @@ public struct World: Sendable {
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
         }
         func worlds(in saves: URL) -> [URL] {
-            folders(in: saves).filter { fileManager.fileExists(atPath: $0.appendingPathComponent("level.dat").path) }
+            folders(in: saves).filter { BackedUpFile.exists($0.appendingPathComponent("level.dat")) }
         }
         if folder.lastPathComponent == "saves" { return worlds(in: folder).sorted { $0.path < $1.path } }
         var found: [URL] = []
@@ -118,20 +120,33 @@ public struct World: Sendable {
             : url.appendingPathComponent("playerdata")
     }
 
-    /// UUIDs of every player with saved data.
+    /// UUIDs of every player with saved data, including one whose previous save is all that's left.
     public func playerUUIDs() -> [UUID] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: playerDataDirectory.path)) ?? []
-        return names.compactMap { $0.hasSuffix(".dat") ? UUID(uuidString: String($0.dropLast(4))) : nil }
-            .sorted { $0.uuidString < $1.uuidString }
+        let uuids = names.compactMap { name -> UUID? in
+            guard let suffix = [".dat", ".dat_old"].first(where: { name.hasSuffix($0) }) else { return nil }
+            return UUID(uuidString: String(name.dropLast(suffix.count)))
+        }
+        return Set(uuids).sorted { $0.uuidString < $1.uuidString }
     }
 
-    /// A player's saved data. For older singleplayer worlds without a file, falls back to `level.dat`'s `Player`.
+    /// The player's own file, or the game's previous save of it when that one is missing or damaged.
+    func playerFile(_ uuid: UUID) throws -> (contents: NBT, lastSaved: Date?)? {
+        try BackedUpFile.read(playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")) { nbt in
+            // The game refuses any other root too (`NbtIo.read`).
+            guard nbt.compound != nil else { throw NBTError.invalidRootTag(NBTTagType.list.rawValue) }
+            return nbt
+        }
+    }
+
+    /// A player's saved data. When an older singleplayer world has no usable file for them, falls back to
+    /// `level.dat`'s `Player`, as `players()` does; without that either, a damaged file's error is thrown.
     public func playerData(_ uuid: UUID) throws -> NBT? {
-        let file = playerDataDirectory.appendingPathComponent(uuid.uuidString.lowercased() + ".dat")
-        if FileManager.default.fileExists(atPath: file.path) { return try NBT.read(contentsOf: file) }
+        let file = Result { try playerFile(uuid) }
+        if let saved = try? file.get() { return saved.contents }
         if let embedded = level.nbt["Player"], embedded.compound != nil,
            (embedded.uuid ?? level.singleplayerUUID) == uuid { return embedded }
-        return nil
+        return try file.get()?.contents
     }
 
     /// A player's advancements or statistics JSON (`kind` is `"advancements"` or `"stats"`).
