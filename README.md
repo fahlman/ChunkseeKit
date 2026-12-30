@@ -1069,7 +1069,7 @@ let facts = try overworld.scan(region: .init(x: 0, z: 0))
 for frame in facts.endPortalFrames { print(frame.position, frame.hasEye) } // twelve in a ring make a portal
 print(facts.endPortalBlocks.count)                                         // the blocks inside a lit one
 for gateway in try end.scan(region: .init(x: 0, z: 0)).endGateways {
-    print(gateway.position, gateway.exit.map { "leads to \($0)" } ?? "not used yet")
+    print(gateway.position, gateway.exit.map { "leads to \($0)" } ?? "no readable exit")
 }
 let exitPortal = try world.enderDragonFight()?.exitPortal
 ```

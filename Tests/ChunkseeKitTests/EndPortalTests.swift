@@ -67,6 +67,26 @@ import Testing
         }))
     }
 
+    /// Minecraft reads a missing or empty namespace as its own. Another namespace is another block.
+    @Test func aSavedNameWithoutANamespaceIsTheGamesOwn() throws {
+        let names = ["minecraft:air", "end_portal_frame", ":end_portal_frame", "example:end_portal_frame",
+                     "end_portal", ":end_portal", "example:end_portal"]
+        let palette = names.enumerated().map { index, name in
+            NBT.compound(["Name": .string(name), "Properties": .compound(index == 1 ? ["eye": .string("true")] : [:])])
+        }
+        let blocks = (0..<4096).map { $0 < names.count ? $0 : 0 } // Each name once, along X.
+        let facts = try scan([.init(localX: 0, localZ: 0, nbt: Fixtures.chunk(x: 0, z: 0, sections: [
+            Fixtures.section(y: 0, palette: palette, indices: blocks),
+        ]))], region: .init(x: 0, z: 0))
+        func place(_ x: Int) -> BlockPosition { .init(blockX: x, blockY: 0, blockZ: 0) }
+        #expect(facts.endPortalFrames == [.init(position: place(1), hasEye: true), .init(position: place(2), hasEye: false)])
+        #expect(facts.endPortalBlocks == [place(4), place(5)])
+        #expect(facts.paletteBlockIDs == Set(names))
+        // The looked-up texts follow the same rule as any other ID.
+        #expect(EndPortalFrame.blockIDs.allSatisfy { Identifier($0)?.description == "minecraft:end_portal_frame" })
+        #expect(Chunk.endPortalBlockIDs.allSatisfy { Identifier($0)?.description == "minecraft:end_portal" })
+    }
+
     @Test func gatewaysKeepTheirSavedExit() throws {
         func gateway(_ x: Int32, _ fields: [String: NBT] = [:]) -> NBT {
             .compound(["id": .string("minecraft:end_gateway"), "x": .int(x), "y": .int(75), "z": .int(-3)].merging(fields) { $1 })
