@@ -72,8 +72,12 @@ public struct DimensionType: Sendable, Equatable {
 
     init?(json: Data) {
         guard json.count <= ZipResources.maximumResourceSize,
-              let value = try? AssetJSON.object(from: json),
-              let minY = try? AssetJSON.integer(value["min_y"]),
+              let value = try? AssetJSON.object(from: json) else { return nil }
+        self.init(jsonObject: value)
+    }
+
+    init?(jsonObject value: [String: Any]) {
+        guard let minY = try? AssetJSON.integer(value["min_y"]),
               let height = try? AssetJSON.integer(value["height"]),
               let logicalHeight = try? AssetJSON.integer(value["logical_height"]),
               let hasCeiling = try? AssetJSON.boolean(value["has_ceiling"]) else { return nil }

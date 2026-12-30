@@ -438,7 +438,8 @@ since v0.36.0 and changes no reader behavior or cache version.
 ### Dimension build limits (v0.33.0)
 
 `World.dimensionTypes(assets:)` reads each saved dimension's type from modern world-generation data
-or the older inline `WorldGenSettings`. It resolves inline definitions and references in enabled
+or the older inline `WorldGenSettings`. It adds the dimensions that enabled data packs define, which
+the save may not list, and a pack's definition replaces a saved one with the same ID. It resolves inline definitions and references in enabled
 folder data packs, with later packs taking priority. Supply game assets to resolve the game's
 definitions. A dimension can use a different type from its own ID; neither its
 folder name nor its occupied chunk sections determine the result.
@@ -478,7 +479,7 @@ declarations, archive-writing API or external package is added.
 `World.dimensionSettings(assets:)` is the companion query when both the type and generator context
 are needed. Each value has independently optional `type` and `noiseGeneration` fields. Noise
 settings resolve through the same saved mapping and enabled-pack rules; they are available only
-for a saved `minecraft:noise` generator. Game definitions come from the supplied jar;
+for a `minecraft:noise` generator. Game definitions come from the supplied jar;
 inline/custom bounds are validated without assuming a complete game registry.
 `dimensionTypes(assets:)` remains a type-only read and never opens generator resources.
 

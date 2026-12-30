@@ -39,8 +39,9 @@ extension World {
     /// remain unavailable. Query limits, cancellation and paths share the timeline reader.
     /// Read this clock through clockTimes(); the dimension's default clock is independent.
     public func timelineTiming(_ identifier: String, assets: GameAssets?) throws -> TimelineTiming? {
-        guard allowsResourceQuery, let id = GameAssets.resourceID(identifier) else { return nil }
-        var reader = try WorldTimelineReader<TimelineTiming>(world: self, assets: assets)
+        guard let id = GameAssets.resourceID(identifier),
+              let stack = try resourcePacks(assets: assets) else { return nil }
+        var reader = try WorldTimelineReader<TimelineTiming>(stack: stack)
         return try reader.read(.list([id.description]))?.first
     }
 }

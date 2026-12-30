@@ -35,7 +35,12 @@ public struct NoiseGenerationSettings: Sendable, Equatable {
 
     init?(json: Data) {
         guard json.count <= ZipResources.maximumResourceSize,
-              let value = try? AssetJSON.object(from: json), let noise = value["noise"] as? [String: Any],
+              let value = try? AssetJSON.object(from: json) else { return nil }
+        self.init(jsonObject: value)
+    }
+
+    init?(jsonObject value: [String: Any]) {
+        guard let noise = value["noise"] as? [String: Any],
               let minY = try? AssetJSON.integer(noise["min_y"]),
               let height = try? AssetJSON.integer(noise["height"]) else { return nil }
         // A bad sea level must not discard independently readable generation bounds.

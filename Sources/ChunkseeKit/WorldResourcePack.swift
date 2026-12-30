@@ -1,14 +1,11 @@
 import Foundation
 
 extension World {
-    /// Keep preflight checks cheap for queries that may only need inline definitions.
-    var allowsResourceQuery: Bool { level.enabledDataPacks.count <= 64 }
-
     /// One caller-selected game jar and saved enabled-pack policy for file-backed world resources.
     /// Nil rejects the whole over-budget query instead of silently truncating its packs.
     func resourcePacks(assets: GameAssets?) throws -> WorldResourceStack? {
         try Task.checkCancellation()
-        guard allowsResourceQuery else { return nil }
+        guard level.enabledDataPacks.count <= 64 else { return nil }
         // Minecraft uses the running game's resources even for newer saves. The caller selects
         // the game; resource presence and parsing establish what is available from that choice.
         let vanilla = assets.map { WorldResourcePack.zip($0.resources) } ?? .unavailable
@@ -145,7 +142,8 @@ enum WorldResourcePack {
     struct Registry {
         private let directory: String
         private let sources: [WorldResourcePack]
-        private let identifiers: Set<String>
+        /// Every listed ID, down to the first source whose contents are unknown.
+        let identifiers: Set<String>
 
         init(tagsFor registry: String, in stack: WorldResourceStack) throws {
             try self.init(directory: stack.folders.tagDirectory(for: registry), in: stack)
@@ -166,13 +164,6 @@ enum WorldResourcePack {
             }
             self.sources = sources
             identifiers = ids
-        }
-
-        func read<Value>(_ saved: NBT?, inline: (NBT) -> Value?,
-                         json: (Data) -> Value?) throws -> Value? {
-            guard let saved else { return nil }
-            guard let reference = saved.string else { return inline(saved) }
-            return try read(reference, json: json)
         }
 
         func read<Value>(_ reference: String, json: (Data) -> Value?) throws -> Value? {

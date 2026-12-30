@@ -17,8 +17,8 @@ extension World {
     /// Resources and clocks are shared within this read; no mutable cache or world writes persist.
     public func savedSkyLighting(assets: GameAssets?) throws -> [String: SkyLighting] {
         try Task.checkCancellation()
-        guard allowsResourceQuery else { return [:] }
-        let types = try dimensionTypes(assets: assets)
+        guard let stack = try resourcePacks(assets: assets) else { return [:] }
+        let types = try dimensionTypes(from: stack)
         var reader: WorldTimelineReader<LightingTimeline>?
         var clocks: [String: Int]?
         var result: [String: SkyLighting] = [:]
@@ -27,7 +27,7 @@ extension World {
             guard let type = types[id], let time = type.time, let base = type.baseSkyLighting else { continue }
             if time.timelines == .list([]) { result[id] = base; continue }
             if reader == nil {
-                reader = try WorldTimelineReader(world: self, assets: assets)
+                reader = try WorldTimelineReader(stack: stack)
             }
             guard let timelines = try reader?.read(time.timelines) else { continue }
             var value: SkyLighting? = base

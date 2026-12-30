@@ -13,8 +13,8 @@ extension World {
     /// with savedSkyLighting. Per-query resources only; no chunks, persistent cache or world writes.
     public func nightMonsterLighting(assets: GameAssets?) throws -> [String: MonsterSpawnLight] {
         try Task.checkCancellation()
-        guard allowsResourceQuery else { return [:] }
-        let types = try dimensionTypes(assets: assets)
+        guard let stack = try resourcePacks(assets: assets) else { return [:] }
+        let types = try dimensionTypes(from: stack)
         var reader: WorldTimelineReader<MonsterLightTimeline>?
         var result: [String: MonsterSpawnLight] = [:]
         for id in types.keys.sorted() {
@@ -30,7 +30,7 @@ extension World {
                 continue
             }
             if reader == nil {
-                reader = try WorldTimelineReader(world: self, assets: assets)
+                reader = try WorldTimelineReader(stack: stack)
             }
             guard let timelines = try reader?.read(time.timelines),
                   let value = MonsterLightTimeline.nightLevel(timelines, base: base) else { continue }
