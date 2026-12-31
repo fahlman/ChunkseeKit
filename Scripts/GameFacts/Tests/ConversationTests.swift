@@ -77,6 +77,19 @@ import ToolSupport
         #expect(time < .seconds(2))
     }
 
+    /// However fast it comes, it isn't all kept in memory.
+    @Test(arguments: [nil, "never stops talking"] as [String?])
+    func aReplyThatIsTooLongIsRefused(behavior: String?) throws {
+        var limits = short
+        limits.toAnswer = .seconds(10)
+        limits.ofReply = 100_000
+        let long = String(repeating: "x", count: 300_000)
+        let error = #expect(throws: ToolError.self) {
+            try hold(behavior, limits: limits) { game, _ in _ = try game.value(long) }
+        }
+        #expect(error?.description.contains("too long") == true)
+    }
+
     @Test func slowIsFineWithinTheLimits() throws {
         #expect(try hold("answers late") { game, _ in try game.value("a.B")["class"] } == .string("a.B"))
         #expect(try hold("ends late") { game, _ in try game.value("a.B")["class"] } == .string("a.B"))

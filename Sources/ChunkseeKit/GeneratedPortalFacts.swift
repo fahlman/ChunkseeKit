@@ -18,4 +18,5 @@ enum GeneratedPortalFacts {
     static let borderWarningTicksVersion = 4657
     static let borderWarningTicksPerSecond = 20
     static let sharedBorderNetherDivisor = 8.0
+    static let sharedBorderMissingTarget = 0.0
 }

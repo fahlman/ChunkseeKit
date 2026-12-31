@@ -227,7 +227,7 @@ func portalFacts(_ extraction: Extraction) throws -> [SourceFile] {
             let constant = switch value {
             case .string: try identifier(value)
             case .int(let number) where number > 0: String(number)
-            case .decimal(let number) where number > 0: try double(value)
+            case .decimal(let number) where number >= 0: try double(value)
             default: throw ToolError("Not a portal fact: \(name)")
             }
             file.add("    static let \(name) = \(constant)")

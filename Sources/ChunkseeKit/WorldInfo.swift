@@ -48,7 +48,8 @@ extension WorldBorder {
         centerZ = saved["center_z"]?.double ?? 0
         size = saved["size"]?.double ?? Self.defaultSize
         lerpTime = max(0, saved["lerp_time"]?.int ?? 0)
-        // applyInitialSettings ignores a saved target once no time is left.
+        // applyInitialSettings ignores a saved target once no time is left. The game always saves one here and reads
+        // no border without it, so a damaged file that lost it is shown standing still.
         targetSize = lerpTime > 0 ? saved["lerp_target"]?.double ?? size : size
         damagePerBlock = saved["damage_per_block"]?.double ?? GeneratedPortalFacts.defaultBorderDamage
         safeZone = saved["safe_zone"]?.double ?? GeneratedPortalFacts.defaultBorderSafeZone
@@ -175,9 +176,11 @@ extension World {
             let version = file?["DataVersion"]?.int ?? GeneratedSavedText.savedDataDefaultVersion
             return WorldBorder(saved, warningTimeIsInSeconds: version < GeneratedPortalFacts.borderWarningTicksVersion)
         }
-        // LegacyWorldBorderFix gives each setting that is missing its default, the size included.
-        let legacy = WorldBorder.legacyNames.compactMapValues { level.nbt[$0] }.filter { $0.value.double != nil }
+        // LegacyWorldBorderFix gives each setting that is missing its default, the size included. The target's is a
+        // number of its own, whatever the size is.
+        var legacy = WorldBorder.legacyNames.compactMapValues { level.nbt[$0] }.filter { $0.value.double != nil }
         guard !legacy.isEmpty else { return nil }
+        legacy["lerp_target"] = legacy["lerp_target"] ?? .double(GeneratedPortalFacts.sharedBorderMissingTarget)
         var shared = WorldBorder(.compound(legacy), warningTimeIsInSeconds: true)
         // Only the center follows the Nether's scale. LevelDatToSavedDataFileFix leaves the size as it is.
         if dimension.id == GeneratedPortalFacts.specialDimension {

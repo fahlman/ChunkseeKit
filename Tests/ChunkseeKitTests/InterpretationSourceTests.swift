@@ -275,13 +275,16 @@ import Testing
             // A stored archive holds the identities it was made with, so both archives' digests in
             // `InterpretationOutputTests` change too, and one from before is refused.
             // World-border units (#222); neither cached reader reads the border.
+            // An older border without a saved target (#222); neither cached reader reads the border.
             regionFacts40Terrain5b: [
                 "7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad",
                 "899432807628383c83255eec68f10bbe61c8583e9ba683e00a6bdf67995a08b6",
+                "3fb3cafe41b1236e6eecb9289bd82506945555905fa73c7ece1dcac0f83900d3",
             ],
             blockCounts1Terrain5b: [
                 "7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad",
                 "899432807628383c83255eec68f10bbe61c8583e9ba683e00a6bdf67995a08b6",
+                "3fb3cafe41b1236e6eecb9289bd82506945555905fa73c7ece1dcac0f83900d3",
             ],
         ]
     }

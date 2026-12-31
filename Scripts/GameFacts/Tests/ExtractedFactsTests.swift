@@ -42,4 +42,17 @@ import ToolSupport
     func otherRenameVersionsAreRefused(steps: [Int], attributeSteps: [Int]) {
         #expect(throws: ToolError.self) { try renames(steps: steps, attributeSteps: attributeSteps) }
     }
+
+    /// The size that an old border moves to when its save doesn't say is 0.
+    @Test func aDecimalBorderFactCanBeZero() throws {
+        func written(_ size: String) throws -> String {
+            let extraction = try Extraction(facts: parse(#"{"portals":{}}"#), entities: .object([:]),
+                                            asked: parse(#"{"worldBorder":{"someSize":\#(size)}}"#))
+            return try portalFacts(extraction)[0].text
+        }
+        #expect(try written("0.0").contains("static let someSize = 0.0\n"))
+        for refused in ["-1.0", "0", "null"] {
+            #expect(throws: ToolError.self) { try written(refused) }
+        }
+    }
 }

@@ -3,11 +3,15 @@ import ToolSupport
 /// A border's initial settings, and how older saves of one differ, from the game's own code. The upgrades run on made-up
 /// saves, so a new unit or conversion stops the run instead of being assumed.
 func borderFacts(asking game: Minecraft, currentVersion: Int) throws -> JSON.Object {
-    func initial(_ setting: String) throws -> JSON {
-        try game.value("net.minecraft.world.level.border.WorldBorder$Settings", "DEFAULT", setting)
+    // What each setting starts at, by its name in a save.
+    var initial = JSON.Object()
+    for (name, field) in [("center_x", "centerX"), ("center_z", "centerZ"), ("size", "size"), ("lerp_time", "lerpTime"),
+                          ("damage_per_block", "damagePerBlock"), ("safe_zone", "safeZone"),
+                          ("warning_blocks", "warningBlocks"), ("warning_time", "warningTime")] {
+        _ = initial.append(name, try game.value("net.minecraft.world.level.border.WorldBorder$Settings", "DEFAULT", field))
     }
-    for setting in ["centerX", "centerZ", "lerpTime"] {
-        try check(initial(setting).number == 0, "\(setting) starts at 0")
+    for name in ["center_x", "center_z", "lerp_time"] {
+        try check(initial[name]?.number == 0, "\(name) starts at 0")
     }
 
     let steps = try game.steps()
@@ -20,10 +24,14 @@ func borderFacts(asking game: Minecraft, currentVersion: Int) throws -> JSON.Obj
     try check(ownFormat < ticks, "a border got its own format before its warning time was in ticks")
 
     // The movement time stays the same number through both steps, although it changed from milliseconds to ticks.
-    let level: SavedTag = ["BorderSizeLerpTime": .long(12_345), "BorderWarningTime": .double(7.9), "BorderWarningBlocks": .double(9.9)]
-    let border = try game.upgrade(level, as: "LEVEL", from: ownFormat - 1, to: ownFormat)["world_border"]
-    try check(border["lerp_time"].number == 12_345, "LegacyWorldBorderFix keeps the movement time")
-    try check(border["warning_time"] == .int(7) && border["warning_blocks"] == .int(9), "LegacyWorldBorderFix cuts warnings to whole numbers")
+    func givenItsOwnFormat(_ level: SavedTag) throws -> JSON {
+        let border = try game.upgrade(level, as: "LEVEL", from: ownFormat - 1, to: ownFormat)["world_border"]
+        try check(border["lerp_time"].number == 12_345, "LegacyWorldBorderFix keeps the movement time")
+        return border
+    }
+    let sized = try givenItsOwnFormat(["BorderSize": .double(2_000), "BorderSizeLerpTime": .long(12_345),
+                                       "BorderWarningTime": .double(7.9), "BorderWarningBlocks": .double(9.9)])
+    try check(sized["warning_time"] == .int(7) && sized["warning_blocks"] == .int(9), "LegacyWorldBorderFix cuts warnings to whole numbers")
 
     func upgraded(warningTime: Int32, from: Int, to: Int) throws -> Int {
         let saved: SavedTag = ["data": ["warning_time": .int(warningTime), "lerp_time": .long(12_345)]]
@@ -35,16 +43,27 @@ func borderFacts(asking game: Minecraft, currentVersion: Int) throws -> JSON.Obj
     try check(perSecond > 1 && upgraded(warningTime: 7, from: ticks - 1, to: ticks) == 7 * perSecond, "a warning's seconds become ticks")
     try check(upgraded(warningTime: 7, from: ticks, to: currentVersion) == 7, "a warning's ticks stay ticks")
 
+    // The size a border moves to is the one setting that an older save without it doesn't get from today's initial settings
+    // or from its own size. A border that has time left closes towards it.
+    let bare = try givenItsOwnFormat(["BorderSizeLerpTime": .long(12_345)])
+    let missingTarget = try bare["lerp_target"].number
+    try check(sized["size"].number == 2_000 && sized["lerp_target"].number == missingTarget, "a missing target doesn't follow the size")
+    for name in ["center_x", "center_z", "size", "damage_per_block", "safe_zone", "warning_blocks"] {
+        try check(bare[name].number == initial[name]?.number, "LegacyWorldBorderFix gives a missing \(name) its initial value")
+    }
+    try check(bare["warning_time"].int * perSecond == initial["warning_time"]?.int, "LegacyWorldBorderFix gives a missing warning_time its initial value")
+
     let divisors = try sharedCenterDivisors(asking: game)
     try check(divisors[0] == 1 && divisors[1] > 1 && divisors[2] == 1, "only the second border's center is divided")
     return [
-        "defaultBorderDamage": try initial("damagePerBlock"),
-        "defaultBorderSafeZone": try initial("safeZone"),
-        "defaultBorderWarningBlocks": try initial("warningBlocks"),
-        "defaultBorderWarningTime": try initial("warningTime"),
+        "defaultBorderDamage": initial["damage_per_block"]!,
+        "defaultBorderSafeZone": initial["safe_zone"]!,
+        "defaultBorderWarningBlocks": initial["warning_blocks"]!,
+        "defaultBorderWarningTime": initial["warning_time"]!,
         "borderWarningTicksVersion": .int(ticks),
         "borderWarningTicksPerSecond": .int(perSecond),
         "sharedBorderNetherDivisor": .decimal(divisors[1]),
+        "sharedBorderMissingTarget": .decimal(missingTarget),
     ]
 }
 

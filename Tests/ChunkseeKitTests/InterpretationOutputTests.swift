@@ -38,6 +38,8 @@ import Testing
         generatedFacts: "90026e96dc20be5ca4fc5a6cc4668698f3152fa74f7985e0bf750bec216fa839", dependencies: [])
     private let assets3d = InterpretationVersion(domain: "assets", revision: 3,
         generatedFacts: "a71eef98bbbe1aad448e8238347cd21be626a964e0db65fb0bd8f1612e91deba", dependencies: [])
+    private let assets3e = InterpretationVersion(domain: "assets", revision: 3,
+        generatedFacts: "9ffaed4627791b980b7b22f4ef57cdd2e3b7f019786d4113f5b495253f05ad02", dependencies: [])
     private var light1: InterpretationVersion {
         .init(domain: "light", revision: 1,
             generatedFacts: "e665beb8560af59ac4835d84dcd2a21b455e44c097d2e82853c5fb88bc626ccc", dependencies: [terrain1])
@@ -545,11 +547,13 @@ import Testing
                               assets3: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
                               assets3b: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
                               assets3c: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
-                              assets3d: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4"],
+                              assets3d: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4",
+                              assets3e: "21b2a5cfcac1160d1035ff73771e624da71c7db8c44def3326cdb04657f8dae4"],
                   propertyListBaselines: [assets2VillagerDefaults: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
                                           assets3: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
                                           assets3b: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
                                           assets3c: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
-                                          assets3d: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59"])
+                                          assets3d: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59",
+                                          assets3e: "b9fafe7a17f775ca987442a329517cb6d37a0296da846902ebd13a233ab7ea59"])
     }
 }

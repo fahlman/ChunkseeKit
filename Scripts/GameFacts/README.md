@@ -403,9 +403,11 @@ dimension registry is generated.
 
 `WorldBorder.swift` supplies a border's other initial settings. It also runs LegacyWorldBorderFix and
 WorldBorderWarningTimeFix on made-up saves, for the version and factor that turned warning seconds into ticks,
-and fails if either one starts converting movement time. LevelDatToSavedDataFileFix supplies the divisor
-for the center of a border that the Nether shared with the Overworld. Which of that fix's three files is the
-Nether's isn't checked. Read it in `makeFixer` for each release; the last one read is 26.4.
+and fails if either one starts converting movement time. LegacyWorldBorderFix also supplies the size that a
+border moves to when its save doesn't say, and the run fails if any other missing setting stops getting its
+initial value. LevelDatToSavedDataFileFix supplies the divisor for the center of a border that the Nether
+shared with the Overworld. Which of that fix's three files is the Nether's isn't checked. Read it in
+`makeFixer` for each release; the last one read is 26.4.
 
 ## Asking Minecraft from Swift
 

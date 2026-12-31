@@ -155,6 +155,32 @@ import Testing
         #expect(try border(level: ["BorderSize": .string("damaged")]) == nil)
     }
 
+    /// `LegacyWorldBorderFix` writes a target of 0 for a save without one. The converted borders are what it makes of these.
+    @Test(arguments: [(2000, 6000, 0), (nil, 6000, 0), (2000, 0, 2000), (nil, 0, WorldBorder.defaultSize)] as [(Double?, Int64, Double)])
+    func anOlderBorderWithoutATargetReadsTheSameAfterTheUpgrade(size: Double?, time: Int64, target: Double) throws {
+        var original: [String: NBT] = ["BorderSizeLerpTime": .long(time)]
+        original["BorderSize"] = size.map(NBT.double)
+        let saved = size ?? WorldBorder.defaultSize
+        let converted: [String: NBT] = [
+            "center_x": .double(0), "center_z": .double(0), "size": .double(saved), "lerp_target": .double(0),
+            "lerp_time": .long(time), "damage_per_block": .double(0.2), "safe_zone": .double(5),
+            "warning_blocks": .int(5), "warning_time": .int(15),
+        ]
+        let before = try #require(try border(level: original))
+        #expect(before.size == saved && before.targetSize == target && before.lerpTime == Int(time))
+        #expect(try border(version: 4544, file: converted) == before)
+        #expect(try border(version: 4544, file: converted, isFlat: true) == before)
+    }
+
+    /// The game never saves today's format without a target, so this one is damaged. Nothing says that it closes towards 0.
+    @Test(arguments: [(2000, 2000), (nil, WorldBorder.defaultSize)] as [(Double?, Double)])
+    func aDamagedCurrentBorderWithoutATargetStaysItsSize(size: Double?, target: Double) throws {
+        var file: [String: NBT] = ["center_x": .double(8), "lerp_time": .long(6000)]
+        file["size"] = size.map(NBT.double)
+        let border = try #require(try border(file: file))
+        #expect(border.size == target && border.targetSize == target && border.lerpTime == 6000)
+    }
+
     /// All three dimensions shared the border in `level.dat`; only its center was scaled, in the Nether.
     @Test func aSharedBordersCenterFollowsTheNethersScale() throws {
         let level: [String: NBT] = ["BorderCenterX": .double(800), "BorderCenterZ": .double(-1600), "BorderSize": .double(2000)]

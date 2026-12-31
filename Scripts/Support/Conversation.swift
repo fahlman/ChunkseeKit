@@ -10,6 +10,8 @@ package final class Conversation {
     package struct Limits {
         /// From the first byte of a question to the last of its reply.
         package var toAnswer = Duration.seconds(180)
+        /// How many bytes of a reply are taken in before it counts as one that never ends.
+        package var ofReply = 1 << 26
         /// To exit after its input ends, and again after it's stopped.
         package var toEnd = Duration.seconds(10)
         /// Tests can make this fail.
@@ -95,6 +97,7 @@ package final class Conversation {
         try questionRecord.write(contentsOf: line)
         try send(line, by: deadline)
         while !received.contains(UInt8(ascii: "\n")) {
+            guard received.count <= limits.ofReply else { throw problem("gave a reply that's too long to question \(number)") }
             // A last line without an end isn't a reply.
             guard try receive(by: deadline) else { throw problem("ended without a reply to question \(number)") }
         }
@@ -164,8 +167,10 @@ package final class Conversation {
     private func checkEnd() throws {
         guard process.terminationReason == .exit, process.terminationStatus == 0 else { throw problem("didn't end well") }
         let deadline = ContinuousClock.now + limits.toEnd
-        while try receive(by: deadline) {}
-        guard received.isEmpty else { throw problem("said more than it was asked: \(String(decoding: received.prefix(80), as: UTF8.self))") }
+        // The first byte is one too many. What comes after it isn't waited for.
+        guard try received.isEmpty && !receive(by: deadline) else {
+            throw problem("said more than it was asked: \(String(decoding: received.prefix(80), as: UTF8.self))")
+        }
     }
 
     private func problem(_ what: String) -> ToolError {

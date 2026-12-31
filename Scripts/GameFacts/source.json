@@ -31,7 +31,7 @@
   ],
   "clientSHA1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
   "extractedSHA256": {
-    "asked.json": "cabe520c6ca692d023310202083450b4ca731db9bc9ec38d83dfe7fc3437412f",
+    "asked.json": "e519e3a29d67b4bc3a61e159bf524d6e5eb847dbecf6ad69c64f9ed1b3eae95c",
     "entity-types.json": "5927135eead728ba3c82d752eb40bb227d94db06a4ae7d6a9ca7df297af80fb0",
     "facts.json": "2ae2b7502b8cb3c2c7ebd89f7f63e9da3c4415f9794433793c8e2767cf97add5"
   },
@@ -99,10 +99,10 @@
     "Scripts/GameFacts/Generator/SourceFile.swift": "546014a000e9cc4ba418d2a66580739172168fc6f6c41eabb485f4d1bc51f512",
     "Scripts/GameFacts/Generator/SpecialItemModels.swift": "ba7bea1534a00578872cac27ab45f2272726ef3ad42171a5408dbab1ed61f528",
     "Scripts/GameFacts/Generator/ToolFiles.swift": "aa53bd36995708879d505c677ed488d811d4c4a55b49f60bedd02b28b05758b8",
-    "Scripts/GameFacts/Generator/World.swift": "105132c465c7adadd151502bd455463d9a302d22cea060ce53004fbdd3181e3f",
-    "Scripts/GameFacts/Generator/WorldBorder.swift": "ea9a939691ecc3b92017c95d536e0d7ac5399417a66ff730e6698cfebc44487d",
+    "Scripts/GameFacts/Generator/World.swift": "855e8401746f477b8263d3efb0be3108576a5a190e854bffa09bebecd23acaaa",
+    "Scripts/GameFacts/Generator/WorldBorder.swift": "35719fe81146e8e4fa900b625b9477a1f9b7c54ef98f5176c58a87ba63e6bce1",
     "Scripts/Package.swift": "0048cebc1b3f2ccd5e8ef80e56a66cebb55d51ca3045fbce279429a21a24c5d1",
-    "Scripts/Support/Conversation.swift": "0cb5964b5294c1fbbe6f54efa59147e33b2274d413651e866bc46b4242a81fba",
+    "Scripts/Support/Conversation.swift": "b16441d4b3cba5317d85595af2b424708e7a8393d2519e3479141b3d236e6c42",
     "Scripts/Support/Evidence.swift": "a16ffdc7a7b415c7df972684ecb6e9223c2c214121e89f49a96ff64088bb5e9f",
     "Scripts/Support/InstalledRelease.swift": "243152d70a82d868e733b4fa7d7eaff7087d11eda49c0134347a87acab879bb5",
     "Scripts/Support/JSON.swift": "f0271e1006cc6c06ac7dd7194715049c3322e3d651d676d9d4eebc1373519b6a",

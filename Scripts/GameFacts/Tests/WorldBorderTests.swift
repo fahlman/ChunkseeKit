@@ -61,8 +61,28 @@ import ToolSupport
             + #"{"class":"net.minecraft.util.datafix.fixes.WorldBorderWarningTimeFix","version":110,"part":0}]"#
     }
 
-    private static let legacy = #"{"ask":"upgrade","from":99,"save":"{\"BorderSizeLerpTime\":12345L,\"BorderWarningTime\":7.9d,\"BorderWarningBlocks\":9.9d}","#
-        + #""to":100,"type":"LEVEL"}"#
+    private static func legacy(_ settings: String) -> String {
+        #"{"ask":"upgrade","from":99,"save":"{\#(settings)}","to":100,"type":"LEVEL"}"#
+    }
+
+    /// An old border with only a movement time, and one with a size and warnings too.
+    private static let bare = legacy(#"\"BorderSizeLerpTime\":12345L"#)
+    private static let sized = legacy(#"\"BorderSize\":2000.0d,\"BorderSizeLerpTime\":12345L,\"BorderWarningTime\":7.9d,\"BorderWarningBlocks\":9.9d"#)
+
+    /// What an upgrade made of one, with some values changed.
+    private static func border(_ values: [String: String], _ changes: [String: String]) -> String {
+        let members = values.merging(changes) { $1 }.sorted { $0.key < $1.key }.map { "\"\($0)\":\($1)" }
+        return "{\"world_border\":{\(members.joined(separator: ","))}}"
+    }
+
+    private static func fromBare(_ changes: [String: String] = [:]) -> String {
+        border(["center_x": "0.0", "center_z": "0.0", "size": "700.0", "lerp_target": "2.5", "lerp_time": "12345",
+                "damage_per_block": "0.3", "safe_zone": "6.0", "warning_blocks": "4", "warning_time": "3"], changes)
+    }
+
+    private static func fromSized(_ changes: [String: String] = [:]) -> String {
+        border(["size": "2000.0", "lerp_target": "2.5", "lerp_time": "12345", "warning_blocks": "9", "warning_time": "7"], changes)
+    }
 
     private static func upgrade(_ time: Int, _ from: Int, _ to: Int) -> String {
         #"{"ask":"upgrade","from":\#(from),"save":"{\"data\":{\"warning_time\":\#(time),\"lerp_time\":12345L}}","to":\#(to),"type":"SAVED_DATA_WORLD_BORDER"}"#
@@ -74,10 +94,10 @@ import ToolSupport
 
     /// Made-up replies in place of the game's. The numbers aren't the game's either.
     private static let replies: Replies = [
-        setting("centerX"): "0.0", setting("centerZ"): "0.0", setting("lerpTime"): "0",
+        setting("centerX"): "0.0", setting("centerZ"): "0.0", setting("size"): "700.0", setting("lerpTime"): "0",
         setting("damagePerBlock"): "0.3", setting("safeZone"): "6.0", setting("warningBlocks"): "4", setting("warningTime"): "90",
         #"{"ask":"steps"}"#: steps(),
-        legacy: #"{"world_border":{"lerp_time":12345,"warning_time":7,"warning_blocks":9}}"#,
+        bare: fromBare(), sized: fromSized(),
         upgrade(1, 109, 110): data(30), upgrade(7, 109, 110): data(210), upgrade(7, 110, 120): data(7),
         question(writeAll): code(writeAll, files([constant("1.0"), constant("4.0"), constant("1.0")])),
         question(writeOne): code(writeOne, [load("ALOAD", 1)] + update("center_x", with: divideX) + update("center_z", with: divideZ)),
@@ -100,16 +120,23 @@ import ToolSupport
     @Test func factsComeFromTheReplies() throws {
         let found = try facts()
         #expect(found.names == ["defaultBorderDamage", "defaultBorderSafeZone", "defaultBorderWarningBlocks", "defaultBorderWarningTime",
-                                "borderWarningTicksVersion", "borderWarningTicksPerSecond", "sharedBorderNetherDivisor"])
-        #expect(found.names.compactMap { found[$0] } == [.decimal(0.3), .decimal(6), .int(4), .int(90), .int(110), .int(30), .decimal(4)])
+                                "borderWarningTicksVersion", "borderWarningTicksPerSecond", "sharedBorderNetherDivisor",
+                                "sharedBorderMissingTarget"])
+        #expect(found.names.compactMap { found[$0] }
+            == [.decimal(0.3), .decimal(6), .int(4), .int(90), .int(110), .int(30), .decimal(4), .decimal(2.5)])
     }
 
     /// Each is one way in which the game could change and the reader would be wrong.
     private static let changedRules: [Replies] = [
         [setting("centerX"): "0.5"], [setting("centerZ"): "0.5"], [setting("lerpTime"): "1"],
         [#"{"ask":"steps"}"#: "[]"], [#"{"ask":"steps"}"#: steps(legacyPart: 2)],
-        [legacy: #"{"world_border":{"lerp_time":246,"warning_time":7,"warning_blocks":9}}"#],
-        [legacy: #"{"world_border":{"lerp_time":12345,"warning_time":7.9,"warning_blocks":9}}"#], [legacy: #"{"world_border":{"lerp_time":12345,"warning_time":7,"warning_blocks":9.0}}"#],
+        [bare: fromBare(["lerp_time": "246"])], [sized: fromSized(["lerp_time": "246"])],
+        [sized: fromSized(["warning_time": "7.9"])], [sized: fromSized(["warning_blocks": "9.0"])],
+        // A missing target that follows the size, and other settings that no longer start at the initial ones.
+        [bare: fromBare(["lerp_target": "700.0"]), sized: fromSized(["lerp_target": "2000.0"])], [sized: fromSized(["size": "700.0"])],
+        [bare: fromBare(["center_x": "0.5"])], [bare: fromBare(["center_z": "0.5"])], [bare: fromBare(["size": "701.0"])],
+        [bare: fromBare(["damage_per_block": "0.2"])], [bare: fromBare(["safe_zone": "5.0"])],
+        [bare: fromBare(["warning_blocks": "5"])], [bare: fromBare(["warning_time": "90"])],
         [upgrade(1, 109, 110): data(30, movement: 246)], [upgrade(7, 110, 120): data(7, movement: 246)],
         [upgrade(7, 109, 110): data(211)], [upgrade(1, 109, 110): data(1), upgrade(7, 109, 110): data(7)], [upgrade(7, 110, 120): data(8)],
     ]
