@@ -18,15 +18,20 @@ Enchantment IDs/contents and item-model definitions are always read at runtime f
 The rest of the migration is tracked on fahlman/ChunkseeKit#222. This tool is used during
 development/release preparation; ChunkseeKit has no Java or new package dependency at runtime.
 
-Pass the Minecraft installation, its Java home, a **new** evidence directory, and an installed
-stable release ID:
+The tool is written in Swift, in the package at `Scripts/Package.swift`. That package is separate
+from ChunkseeKit's: nothing that uses the library builds it, and it doesn't use the library, so
+a damaged generated file can't stop the tool that would replace it from building.
+
+Run it from the repository's top folder. Pass the Minecraft installation, its Java home, a
+**new** evidence directory, and an installed stable release ID:
 
 ```sh
-python3 Tools/GameFacts/regenerate.py "$MINECRAFT_DIR" "$MINECRAFT_JAVA" "$EVIDENCE_DIR" "$RELEASE_ID"
+swift run -c release --package-path Scripts regenerate-game-facts \
+  "$MINECRAFT_DIR" "$MINECRAFT_JAVA" "$EVIDENCE_DIR" "$RELEASE_ID"
 ```
 
 The tool checks the client SHA-1 against the launcher's download metadata and rejects snapshots.
-It compiles the extractor, bootstraps the official registries without creating a world, and
+It compiles every extractor in this folder and the folders inside it, bootstraps the official registries without creating a world, and
 writes `DyeColor.swift`, `GeneratedMobAppearance.swift`, `GeneratedCreatureColors.swift`, `GeneratedEnchantmentEffects.swift`,
 `GeneratedItemModelFacts.swift`, `GeneratedBlockDefaults.swift`, `GeneratedSpawnEggs.swift`, `GeneratedBlockItems.swift`,
 `GeneratedEquipmentFacts.swift`, `GeneratedBlockModelSeeds.swift`, `GeneratedBlockTints.swift`, `GeneratedBlockFluids.swift`, `GeneratedAirBlocks.swift`, `GeneratedBlockEntityRenderers.swift`, `GeneratedSpecialItemModels.swift`, `GeneratedTradingFacts.swift`, `GeneratedMobSpawnFacts.swift`, `GeneratedNonBlockDefinitions.swift`, `GeneratedSaveRenames.swift`, `GeneratedSavedText.swift`, and test-only `GeneratedSaveRenameProofs.swift` and `GeneratedSavedTextProofs.swift`
@@ -38,28 +43,40 @@ plus `GeneratedLegacyChunkFacts.swift`, the test-only `GeneratedCreatureColorPro
 `GeneratedLightStorageProofs.swift`, `GeneratedMapColors.swift`, the test-only
 `GeneratedMapColorProofs.swift`, `GeneratedLegacyContentIDs.swift`, the test-only
 `GeneratedLegacyContentProofs.swift`, `GeneratedInterpretationDigests.swift`, and
-`Tools/GameFacts/source.json`.
+`Scripts/GameFacts/source.json`.
 Use another new evidence directory with `--check` to regenerate and compare every output byte
 without changing tracked files. Java compilation/extraction commands and logs, library hashes,
 raw extracted JSON and generated copies stay in each evidence directory, including failed runs.
-No world or installed game file is written. Run this only when the shared Mac is not reserved.
+No world or installed game file is written.
+
+After a change, run the tool to write its files, commit them, and only then run `--check`, in a clean
+checkout of that commit. Both runs read the installed game and run its code. Follow the shared Mac
+reservation guide for each of them. Run either one alongside another reservation only when that is
+explicitly permitted for this work.
 
 The extractor's original output is retained as `facts.raw.json` and `entity-types.raw.json`.
 Their `facts.json` and `entity-types.json` counterparts use sorted JSON object keys before
 `source.json` records their SHA-256 hashes. Object iteration order from the game's fixers is
 not stable; array order and all values are preserved, so meaningful extraction changes still
-fail `--check`. The focused provenance regression checks run with
-`python3 -m unittest discover -s Tools/GameFacts -p 'test_*.py'`.
+fail `--check`. The tool's own tests need neither Minecraft nor Java. They fail if a file of the tool has
+changed since the run that `source.json` records:
+
+```sh
+swift test --package-path Scripts
+```
+
+Each category's facts become Swift in one function under `Generator/`, listed in
+`GeneratedFiles.swift`.
 
 The release tool also emits SHA-256 identities for the generated production facts used by
-terrain/surface, light, assets and region-facts caches. `interpretation_digests.py` records those
-code dependencies, not game-content lists. Every production output must explicitly name its
-domains (or state that none of these caches uses it); adding an unclassified output fails.
+terrain/surface, light, assets and region-facts caches. `InterpretationDigests.swift` records
+those code dependencies, not game-content lists. Every production output must explicitly name its
+domains (or state that none of these caches uses it); an unclassified output doesn't compile.
 Digests cover the actual generated production sources, so changes in extraction or conversion
 cannot silently preserve an old identity. Source formatting can conservatively invalidate a
 cache. Test proofs, extraction provenance and tool hashes do not enter these identities, and
-dictionary/output order has no effect. Reader-code revisions remain owned beside their Swift
-readers. The Python checks also compare the checked-in digests with all covered source files.
+output order has no effect. Reader-code revisions remain owned beside their Swift readers. The
+tool's tests also compare the checked-in digests with all covered source files.
 
 Sources and interpretation:
 
@@ -232,7 +249,7 @@ Sources and interpretation:
   represented by absent markings. Horse's saved integer packs coat and markings into bytes.
 - Each class's `addAdditionalSaveData` establishes the saved field: `Variant` for those animals,
   `Color` for sheep. The adapters name formats/classes; IDs are derived from the actual entity
-  registry and inheritance via the existing `Tools/EntityTypes` extractor.
+  registry and inheritance via the existing `Scripts/EntityTypes` extractor.
 - Legacy `CatType` integer keys come from the game's `EntityVariantFix` conversion map.
   The game then runs the complete data-fix chain for each key through the selected release,
   preserving later registry-ID renames. There is no copied alias table.

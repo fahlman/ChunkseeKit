@@ -29,9 +29,9 @@ repository and depends on this package, the way Euchre depends on EuchreKit. Dep
 **Key documents**
 
 - [README.md](README.md): the public API, the format notes and what each release added.
-- [Tools/GameFacts](Tools/GameFacts/README.md): the generator that extracts facts from the game's
+- [Scripts/GameFacts](Scripts/GameFacts/README.md): the generator that extracts facts from the game's
   code. Read it before running or changing it.
-- [Tools/EntityTypes](Tools/EntityTypes/README.md): the evidence for which records are mobs.
+- [Scripts/EntityTypes](Scripts/EntityTypes/README.md): the evidence for which records are mobs.
 - [Docs/](Docs): the notes for each part of the library, listed under [Modules](#modules).
 
 ## Toolchain
@@ -76,7 +76,7 @@ Then run it on a world folder. It only reads:
 The README's [Command-line tool](README.md#command-line-tool) section lists its other options.
 
 To regenerate the facts extracted from the game's code, follow
-[Tools/GameFacts](Tools/GameFacts/README.md).
+[Scripts/GameFacts](Scripts/GameFacts/README.md).
 
 ## Checks
 
@@ -100,6 +100,13 @@ To regenerate the facts extracted from the game's code, follow
     its meaning changed, and keep the earlier fingerprints. Before such a change, read
     `InterpretationSourceTests` in [World files](Docs/world-files.md) and in
     [Index library](Docs/index-library.md), whichever part you are changing.
+  - **Changes under `Scripts/`** also run `swift test --package-path Scripts`. Like the required
+    checks, it needs no Minecraft files and no Java.
+  - **Changes to the fact generator, or to what it reads or writes,** also run the generator, as
+    [its README](Scripts/GameFacts/README.md) describes: once to write its files, then with `--check`
+    in a clean checkout of the commit that has them. This is the one check that isn't ordinary. It reads
+    the installed Minecraft release and runs its code with Java, so it needs every tool under
+    [Tools](#tools).
   - **Tags:** every tag candidate runs the required checks on its exact commit, even when the
     merges since the last tag were documentation-only, because a release ships everything since
     that tag. Passing them doesn't replace Ryan's release approval (see Releases).
@@ -134,6 +141,18 @@ To regenerate the facts extracted from the game's code, follow
 - **Dependencies:** Foundation, Apple's CryptoKit and system zlib through `CZlib`. There are no package
   dependencies, so there is no `Package.resolved` to track (it is git-ignored).
 
+The release tools are a package of their own, `Scripts/Package.swift`, with no package dependencies either.
+Neither package depends on the other: nothing that uses the library builds the tools, and a damaged
+generated file can't stop the tool that would replace it from building.
+
+| Module in `Scripts/` | Owns | May depend on |
+|---|---|---|
+| `ToolSupport` | What the tools share: JSON, the folder that keeps one run's evidence, an installed release checked against its download, and how a failure is reported | Foundation, CryptoKit |
+| `GameFacts` | The generated files, from what the extractors read in the game, and the list of the generator's own files | Foundation, `ToolSupport` |
+| `regenerate-game-facts` | The generator's command | Foundation, `GameFacts`, `ToolSupport` |
+| `collect-entity-types` | The command that collects the evidence for which records are mobs | Foundation, `ToolSupport` |
+| `GameFactsTests` | Tests of `GameFacts` and `ToolSupport`, from made-up facts and files | Foundation, `GameFacts`, `ToolSupport` |
+
 The notes for each part say which type owns which rule, where the game's code shows it, and what
 each change did to stored results. Read the one for the part you are changing or reviewing. What it
 says is still a rule.
@@ -151,11 +170,13 @@ says is still a rule.
 
 | Tool | Where it is | If it goes missing |
 |---|---|---|
-| Swift, `swiftc`, Git and Python 3 | In Xcode, at `/Applications/Xcode.app`. `/usr/bin` runs the ones from the selected Xcode | Install Xcode from the Mac App Store, then select it with `sudo xcode-select -s /Applications/Xcode.app` |
-| Minecraft's jars, for the tools in `Tools/` | `versions/<release>/` in `~/Library/Application Support/minecraft` | Install and start that release once in the Minecraft Launcher |
-| Java, for the tools in `Tools/` | `runtime/` in the same folder. Use the one the release's own `.json` names | The launcher downloads it with the release |
+| Swift, `swiftc` and Git | In Xcode, at `/Applications/Xcode.app`. `/usr/bin` runs the ones from the selected Xcode | Install Xcode from the Mac App Store, then select it with `sudo xcode-select -s /Applications/Xcode.app` |
+| Minecraft's jars, to run the tools in `Scripts/` | `versions/<release>/` in `~/Library/Application Support/minecraft` | Install and start that release once in the Minecraft Launcher |
+| Java, to run the tools in `Scripts/` | `runtime/` in the same folder. Use the one the release's own `.json` names | The launcher downloads it with the release |
+| `unzip`, to run the tools in `Scripts/` | `/usr/bin/unzip`, a part of macOS | Reinstall macOS from macOS Recovery. That keeps the files on the Mac |
 
-Building and testing need only Xcode.
+Building and testing need only Xcode, in both packages. The other three are for running the tools, which
+includes the generator's `--check`.
 
 ## Releases
 
@@ -233,7 +254,7 @@ Every game fact here is one of three kinds
 
 - **Read** from the game's own files: the selected jar, the world's data packs, or the launcher's
   assets. Names, tags, biomes, dimensions, enchantments, models and trades are read this way.
-- **Extracted** from the game's code by `Tools/GameFacts`, for facts the game doesn't ship as data.
+- **Extracted** from the game's code by `Scripts/GameFacts`, for facts the game doesn't ship as data.
   Kit may still compute from them: it mixes a potion's tint from extracted effect colors.
   [fahlman/ChunkseeKit#227](https://github.com/fahlman/ChunkseeKit/issues/227) records why default
   block properties come from the generator and not from item models.

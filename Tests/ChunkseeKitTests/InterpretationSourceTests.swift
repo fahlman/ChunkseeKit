@@ -53,6 +53,9 @@ import Testing
         let terrain5 = InterpretationVersion(domain: "terrain", revision: 5,
             generatedFacts: "85f78aa8d35baa1b1dd6d6bffd3842a1dd1e775015be541114fb51763860482d",
             dependencies: [])
+        let terrain5b = InterpretationVersion(domain: "terrain", revision: 5,
+            generatedFacts: "bc2f5959b7f482b516b8f2077cc3c21b4956b8e67d65c427962eae9b79e8a40b",
+            dependencies: [])
         let regionFacts36Terrain4 = InterpretationVersion(domain: "regionFacts", revision: 36,
             generatedFacts: "412ce1fc4aa40d28c2918dd6a89949f11fb9903fad7e28d318d6543a2da6484e",
             dependencies: [terrain4])
@@ -77,10 +80,15 @@ import Testing
         let regionFacts40Terrain5 = InterpretationVersion(domain: "regionFacts", revision: 40,
             generatedFacts: "dd3c6821ea335e14f2b28ecc0ed030ca1c46f2972f47a9022337b65426680aa7",
             dependencies: [terrain5])
+        let regionFacts40Terrain5b = InterpretationVersion(domain: "regionFacts", revision: 40,
+            generatedFacts: "0b2db5954a90d6542fe5cdfb51b0b1cd22e6b6f9b27a206e0f123eb715f6e9d7",
+            dependencies: [terrain5b])
         let blockCounts1Terrain4 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain4])
         let blockCounts1Terrain5 = InterpretationVersion(domain: "blockCounts", revision: 1,
             generatedFacts: "", dependencies: [terrain5])
+        let blockCounts1Terrain5b = InterpretationVersion(domain: "blockCounts", revision: 1,
+            generatedFacts: "", dependencies: [terrain5b])
         return [
             // Published source 30e2b22861a92da0fed92aa518340d617b850da9.
             regionFacts: ["c05630d57eee90a0d9d3ae21a7469f1207d793fa99b4762f9258fa665fa94cd0"],
@@ -258,6 +266,12 @@ import Testing
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
             ],
+            // Generated files name the tool's folder instead of the removed Python script (#377). No game fact
+            // changes, so both cached readers find the same as before. The generated files' identities do change.
+            // A stored archive holds the identities it was made with, so both archives' digests in
+            // `InterpretationOutputTests` change too, and one from before is refused.
+            regionFacts40Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
+            blockCounts1Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
         ]
     }
 

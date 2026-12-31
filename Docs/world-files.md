@@ -145,7 +145,7 @@ facts. DimensionType.coordinateScale is independently optional, validated with g
 bounds; runtime jar/folder/ZIP/inline values own every scale. Portal coordinates use source/target
 scale, the destination border's current saved size, the game's clamp margin and floor conversion.
 The same border bounds exclude candidate portals outside the border. Code-only pairing/search
-radii and border limits/default size come from Tools/GameFacts; any non-Nether dimension routes
+radii and border limits/default size come from Scripts/GameFacts; any non-Nether dimension routes
 to the Nether, and the return routes to the Overworld. Unknown outward facts return nil; a known
 outward link with unavailable return facts is retained by RoundTrip.returnUnknown. Empty source
 portal arrays cannot trap link prediction. The CLI accepts an optional game jar and uses the same
