@@ -51,4 +51,16 @@ import ToolSupport
     func brokenTextIsRefused(_ text: String) {
         #expect(throws: ToolError.self) { try parse(text) }
     }
+
+    /// Swift's own conversions would take some of these.
+    @Test(arguments: ["01", "-01", "+1", "1.", ".5", "-", "1e", "1e+", "1e999", "-1e999", "99999999999999999999", "[0,00]", #"{"a":{"b":+1.0}}"#, "Infinity",
+                      #""\u+123""#, #""\u-000""#, #""\u00g0""#, #""\u 041""#])
+    func numbersAndEscapesThatJSONDoesNotHaveAreRefused(_ text: String) {
+        #expect(throws: ToolError.self) { try parse(text) }
+    }
+
+    @Test func wholeAndDecimalNumbersStayApart() throws {
+        #expect(try parse("[0,-0,10,-7,0.0,0e0,1.50,1E5,1e+2,2e-3,5.9999968E7]").array
+            == [.int(0), .int(0), .int(10), .int(-7), .decimal(0), .decimal(0), .decimal(1.5), .decimal(100_000), .decimal(100), .decimal(0.002), .decimal(59_999_968)])
+    }
 }

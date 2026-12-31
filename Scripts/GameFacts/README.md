@@ -31,7 +31,7 @@ swift run -c release --package-path Scripts regenerate-game-facts \
 ```
 
 The tool checks the client SHA-1 against the launcher's download metadata and rejects snapshots.
-It compiles every extractor in this folder, bootstraps the official registries without creating a world, and
+It compiles every extractor in this folder and the folders inside it, bootstraps the official registries without creating a world, and
 writes `DyeColor.swift`, `GeneratedMobAppearance.swift`, `GeneratedCreatureColors.swift`, `GeneratedEnchantmentEffects.swift`,
 `GeneratedItemModelFacts.swift`, `GeneratedBlockDefaults.swift`, `GeneratedSpawnEggs.swift`, `GeneratedBlockItems.swift`,
 `GeneratedEquipmentFacts.swift`, `GeneratedBlockModelSeeds.swift`, `GeneratedBlockTints.swift`, `GeneratedBlockFluids.swift`, `GeneratedAirBlocks.swift`, `GeneratedBlockEntityRenderers.swift`, `GeneratedSpecialItemModels.swift`, `GeneratedTradingFacts.swift`, `GeneratedMobSpawnFacts.swift`, `GeneratedNonBlockDefinitions.swift`, `GeneratedSaveRenames.swift`, `GeneratedSavedText.swift`, and test-only `GeneratedSaveRenameProofs.swift` and `GeneratedSavedTextProofs.swift`
@@ -47,13 +47,19 @@ plus `GeneratedLegacyChunkFacts.swift`, the test-only `GeneratedCreatureColorPro
 Use another new evidence directory with `--check` to regenerate and compare every output byte
 without changing tracked files. Java compilation/extraction commands and logs, library hashes,
 raw extracted JSON and generated copies stay in each evidence directory, including failed runs.
-No world or installed game file is written. Run this only when the shared Mac is not reserved.
+No world or installed game file is written.
+
+After a change, run the tool to write its files, commit them, and only then run `--check`, in a clean
+checkout of that commit. Both runs read the installed game and run its code. Follow the shared Mac
+reservation guide for each of them. Run either one alongside another reservation only when that is
+explicitly permitted for this work.
 
 The extractor's original output is retained as `facts.raw.json` and `entity-types.raw.json`.
 Their `facts.json` and `entity-types.json` counterparts use sorted JSON object keys before
 `source.json` records their SHA-256 hashes. Object iteration order from the game's fixers is
 not stable; array order and all values are preserved, so meaningful extraction changes still
-fail `--check`. The tool's own tests need neither Minecraft nor Java:
+fail `--check`. The tool's own tests need neither Minecraft nor Java. They fail if a file of the tool has
+changed since the run that `source.json` records:
 
 ```sh
 swift test --package-path Scripts

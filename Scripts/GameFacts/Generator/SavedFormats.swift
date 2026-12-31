@@ -40,13 +40,17 @@ func saveRenames(_ extraction: Extraction) throws -> [SourceFile] {
     return [try saveRenameTables(facts), try saveRenameProofs(facts)]
 }
 
-private func saveRenameTables(_ facts: JSON) throws -> SourceFile {
+/// The steps' versions, which can repeat but never go back. The first can be -1, no lower.
+private func orderedVersions(of steps: [JSON]) throws -> [Int] {
+    let versions = try steps.map { try $0["version"].int }
+    guard zip([-1] + versions, versions).allSatisfy({ $0 <= $1 }) else { throw ToolError("Save renames are out of order") }
+    return versions
+}
+
+func saveRenameTables(_ facts: JSON) throws -> SourceFile {
     let steps = try facts["steps"].array, attributeSteps = try facts["attributeSteps"].array
-    let versions = try steps.map { try $0["version"].int }, attributeVersions = try attributeSteps.map { try $0["version"].int }
-    guard versions == versions.sorted(), attributeVersions == attributeVersions.sorted(),
-          let last = (versions + attributeVersions).max(), !steps.isEmpty else {
-        throw ToolError("Save renames are missing or out of order")
-    }
+    let versions = try orderedVersions(of: steps), attributeVersions = try orderedVersions(of: attributeSteps)
+    guard !steps.isEmpty, let last = (versions + attributeVersions).max() else { throw ToolError("No save renames") }
     func source(_ step: JSON) throws -> String { "// \(try step["source"].string): \(try step["name"].string)." }
 
     var file = SourceFile(.saveRenames)

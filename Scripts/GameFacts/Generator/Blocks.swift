@@ -3,6 +3,8 @@ import ToolSupport
 func blockDefaults(_ extraction: Extraction) throws -> [SourceFile] {
     let blocks = try extraction.facts["blockDefaults"].object
     guard !blocks.isEmpty else { throw ToolError("No registered blocks") }
+    // Also the names of blocks that get no entry below.
+    for name in blocks.names { _ = try identifier(name) }
     // The reader already treats a block without an entry as having no default properties.
     let properties = try blocks.sorted.map { (name: $0.name, value: try $0.value["properties"]) }
         .filter { try !$0.value.object.isEmpty }

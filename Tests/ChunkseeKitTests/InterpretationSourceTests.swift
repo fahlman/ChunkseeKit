@@ -266,8 +266,10 @@ import Testing
                 "f5fa9c5e41ea3280d3f72dfc1a75a9255c379266d9d78dd444ac5616c913fcbd",
                 "4c1651b3d18d9c472030475ab15533c812269d27fa8cfb325bc82014a1684ee9",
             ],
-            // Generated files name the tool's folder instead of the removed Python script (#377). Only their first line
-            // changes, so neither cached reader's output does.
+            // Generated files name the tool's folder instead of the removed Python script (#377). No game fact
+            // changes, so both cached readers find the same as before. The generated files' identities do change.
+            // A stored archive holds the identities it was made with, so both archives' digests in
+            // `InterpretationOutputTests` change too, and one from before is refused.
             regionFacts40Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
             blockCounts1Terrain5b: ["7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad"],
         ]

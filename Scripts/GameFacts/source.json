@@ -55,7 +55,7 @@
   "toolSHA256": {
     "Scripts/EntityTypes/ExtractEntityTypes.java": "034ef2aa06a3d896a8a5d400f43931808f84a2651e3c1767f6ae8827312d320e",
     "Scripts/GameFacts/BlockStateValues.java": "07fc3016c52641c983aa4fb0cfd38ff17d5783cb709a19f407fda918decca8dd",
-    "Scripts/GameFacts/Command/main.swift": "175146e0d68a85c91b0c110309f0dceee402d1d20bf65f818f14141457950824",
+    "Scripts/GameFacts/Command/main.swift": "c4cf7b6beaf2b3e410bbd619f5e2dcb3a333b0ca08634e00f44c807651328ae4",
     "Scripts/GameFacts/ExtractAirBlocks.java": "599c41bc387d10c3eefb418b9392c20cd75eec457e5c2617c469c6a8661137a7",
     "Scripts/GameFacts/ExtractBlockDefaults.java": "aeaf59aeed1cd8f0fdd041d4342a1e42c58f0e9696094a0057650957e8250272",
     "Scripts/GameFacts/ExtractBlockDefinitionFacts.java": "88c1ee549a2aea353dbfdb4beca7974f958c36c49b951c3eb77fe284df231c17",
@@ -88,18 +88,19 @@
     "Scripts/GameFacts/ExtractStatisticUnits.java": "f4554079f8d2d7d2599326b58bb6ae10b48fdb61b6a9e687b79fb36315645633",
     "Scripts/GameFacts/ExtractTradingFacts.java": "14569eeaa773d7fa58bc3c1ba52075992f57be99a40c48cc8d8768cefd78a8a7",
     "Scripts/GameFacts/Generator/Appearance.swift": "258e200f7cd0259b45115b93b7da1d85543af1b2941be7718eee75b66513f54c",
-    "Scripts/GameFacts/Generator/Blocks.swift": "a4d4fe7889138ef011a08159e3748fc22b46a64b2667aded9c5e7dc43e3524c5",
+    "Scripts/GameFacts/Generator/Blocks.swift": "dd68a10c72149d1479501074b578c4ea5c26406cb46c3a03b2b710788b7eb47c",
     "Scripts/GameFacts/Generator/GeneratedFiles.swift": "88e0eee016a52186037054f8784e236302e8f1d63cd1311b825dc61d4cf4818a",
     "Scripts/GameFacts/Generator/InterpretationDigests.swift": "60cb40584bed87b15aa1c63cf54d6e374c9c67e4cbf590c534ee94ec421a6890",
     "Scripts/GameFacts/Generator/Items.swift": "2f8d89c98b7325b1a1f2d6f7d65b16b20dc3227a521e8eb7d8672bd62f11ed5b",
-    "Scripts/GameFacts/Generator/SavedFormats.swift": "ae3b9660dfa97fc7054f9f308b069313d2ec14676629f7b8b8271fd8e0a6a37d",
+    "Scripts/GameFacts/Generator/SavedFormats.swift": "90868c9a73a9b9ac1e2db61e4c58e478f35903e628426946e150af584d35ee91",
     "Scripts/GameFacts/Generator/SourceFile.swift": "546014a000e9cc4ba418d2a66580739172168fc6f6c41eabb485f4d1bc51f512",
     "Scripts/GameFacts/Generator/SpecialItemModels.swift": "ba7bea1534a00578872cac27ab45f2272726ef3ad42171a5408dbab1ed61f528",
+    "Scripts/GameFacts/Generator/ToolFiles.swift": "aa53bd36995708879d505c677ed488d811d4c4a55b49f60bedd02b28b05758b8",
     "Scripts/GameFacts/Generator/World.swift": "a8fe61d6221d0a3f2e364603868b3d8733623c4aa5ea27a1e687c4e0c5e017fa",
     "Scripts/Package.swift": "4c3a7bb4261fca8f14f09f6ed4005b96dcb40b7ea03500d678055fa2dd8a4118",
     "Scripts/Support/Evidence.swift": "a16ffdc7a7b415c7df972684ecb6e9223c2c214121e89f49a96ff64088bb5e9f",
     "Scripts/Support/InstalledRelease.swift": "243152d70a82d868e733b4fa7d7eaff7087d11eda49c0134347a87acab879bb5",
-    "Scripts/Support/JSON.swift": "1e9a0fbbadb6c24a18ce10992367b86cac2f8bfe8e8b5da14ea4c173a744d9b5",
+    "Scripts/Support/JSON.swift": "f0271e1006cc6c06ac7dd7194715049c3322e3d651d676d9d4eebc1373519b6a",
     "Scripts/Support/ToolError.swift": "c97b8d05e20513343bfc63aaf5bc3e3cde8b9adafb4145750d099006f629ef68"
   }
 }
