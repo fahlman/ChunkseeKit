@@ -270,8 +270,10 @@ import Testing
                 "c09a1283532a834a03af155da72970c122522960ecf737fa1017945937e6fcec",
                 "dedebbe2b9ea9625461fcbe90284f7bf3ccea6ba652dbc9c4ccb05ba7ea8d862",
             ],
-            // Generated files name the tool's folder instead of the removed Python script (#377). Only their first line
-            // changes, so neither cached reader's output does.
+            // Generated files name the tool's folder instead of the removed Python script (#377). No game fact
+            // changes, so both cached readers find the same as before. The generated files' identities do change.
+            // A stored archive holds the identities it was made with, so both archives' digests in
+            // `InterpretationOutputTests` change too, and one from before is refused.
             // World-border units (#222); neither cached reader reads the border.
             regionFacts40Terrain5b: [
                 "7bebdb5c7acdba1c6b8ae8d7851fa202d829e2167f3058d106268c38e01fbdad",

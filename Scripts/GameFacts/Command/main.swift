@@ -15,13 +15,7 @@ runTool {
     }
     let folders = arguments.prefix(3).map { URL(filePath: $0, directoryHint: .isDirectory).standardizedFileURL }
     let root = URL.currentDirectory()
-
-    // Every extractor in the folder is compiled, so a new one can't be left out of the record.
-    let extractors = try files(in: "Scripts/GameFacts", under: root, ending: ".java")
-        + ["Scripts/EntityTypes/ExtractEntityTypes.java"]
-    let tools = try ["Scripts/Support", "Scripts/GameFacts/Generator", "Scripts/GameFacts/Command"].flatMap {
-        try files(in: $0, under: root, ending: ".swift")
-    } + ["Scripts/Package.swift"]
+    let tools = try ToolFiles(under: root)
 
     let release = try InstalledRelease(arguments[3], in: folders[0])
     guard try release.version["stable"].bool else { throw ToolError("Facts are only generated from a stable release.") }
@@ -29,7 +23,7 @@ runTool {
     var provenance: JSON.Object = [
         "minecraft": release.version,
         "clientSHA1": .string(release.clientSHA1),
-        "toolSHA256": try hashes((extractors + tools).map { ($0, root.appending(path: $0)) }),
+        "toolSHA256": try hashes((tools.extractors + tools.swift).map { ($0, root.appending(path: $0)) }),
         "categories": .array(factCategoryNames.map(JSON.string)),
     ]
     try evidence.write(JSON.object(provenance).text(indented: true) + "\n", to: "inputs.json")
@@ -44,7 +38,7 @@ runTool {
     }
     try evidence.run([
         [tool("javac"), "-cp", release.classpath, "-d", classes]
-            + extractors.map { root.appending(path: $0).path(percentEncoded: false) },
+            + tools.extractors.map { root.appending(path: $0).path(percentEncoded: false) },
         inGame("ExtractGameFacts", evidence.path("facts.raw.json"), evidence.path("entity-types.raw.json"), String(dataVersion)),
     ])
     let asked = try Conversation.hold(with: inGame("AskMinecraft"), in: evidence) {
@@ -79,15 +73,6 @@ runTool {
     }
     print("\(try release.version["name"].string): \(checksOnly ? "checked" : "generated") \(outputs.count) files; "
           + "client SHA-1 \(release.clientSHA1)")
-}
-
-/// Paths from the repository's top folder, in name order.
-private func files(in folder: String, under root: URL, ending suffix: String) throws -> [String] {
-    let path = root.appending(path: folder).path(percentEncoded: false)
-    guard let names = try? FileManager.default.contentsOfDirectory(atPath: path) else {
-        throw ToolError("There is no \(folder) here. Run this from ChunkseeKit's top folder.")
-    }
-    return names.filter { $0.hasSuffix(suffix) }.sorted(by: inCodeOrder).map { folder + "/" + $0 }
 }
 
 private func hashes(_ files: [(name: String, file: URL)]) throws -> JSON {
