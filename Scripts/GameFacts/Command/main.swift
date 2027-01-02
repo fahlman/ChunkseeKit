@@ -32,25 +32,30 @@ runTool {
 
     let java = folders[1].appending(path: "bin")
     func tool(_ name: String) -> String { java.appending(path: name).path(percentEncoded: false) }
-    let classes = evidence.folder.path(percentEncoded: false)
+    let classes = evidence.folder.path(percentEncoded: false), dataVersion = try release.version["world_version"].int
+    func inGame(_ arguments: String...) -> [String] {
+        [tool("java"), "-Djava.awt.headless=true", "-cp", classes + ":" + release.classpath] + arguments
+    }
     try evidence.run([
         [tool("javac"), "-cp", release.classpath, "-d", classes]
             + tools.extractors.map { root.appending(path: $0).path(percentEncoded: false) },
-        [tool("java"), "-Djava.awt.headless=true", "-cp", classes + ":" + release.classpath, "ExtractGameFacts",
-         evidence.path("facts.raw.json"), evidence.path("entity-types.raw.json"),
-         String(try release.version["world_version"].int)],
+        inGame("ExtractGameFacts", evidence.path("facts.raw.json"), evidence.path("entity-types.raw.json"), String(dataVersion)),
     ])
+    let asked = try Conversation.hold(with: inGame("AskMinecraft"), in: evidence) {
+        try askedFacts(from: $0, currentVersion: dataVersion)
+    }
 
     // The game's own maps don't promise an order, so the recorded hashes are of sorted copies.
     var extractedHashes = JSON.Object()
-    func extracted(_ name: String) throws -> JSON {
-        let value = try JSON(contentsOf: evidence.file(name + ".raw.json"))
+    func recorded(_ value: JSON, as name: String) throws -> JSON {
         let text = value.text(indented: true) + "\n"
-        try evidence.write(text, to: name + ".json")
-        _ = extractedHashes.append(name + ".json", .string(sha256(Data(text.utf8))))
+        try evidence.write(text, to: name)
+        _ = extractedHashes.append(name, .string(sha256(Data(text.utf8))))
         return value
     }
-    let extraction = try Extraction(facts: extracted("facts"), entities: extracted("entity-types"))
+    let extraction = try Extraction(facts: recorded(JSON(contentsOf: evidence.file("facts.raw.json")), as: "facts.json"),
+                                    entities: recorded(JSON(contentsOf: evidence.file("entity-types.raw.json")), as: "entity-types.json"),
+                                    asked: recorded(.object(asked), as: "asked.json"))
     _ = provenance.append("extractedSHA256", .object(extractedHashes))
 
     var outputs = try generatedFiles(from: extraction).map { (path: $0.path, text: $0.text) }

@@ -11,4 +11,12 @@ enum GeneratedPortalFacts {
     static let absoluteBorderLimit = 29999984
     static let borderInset = 9.999999747378752e-06
     static let defaultBorderSize = 59999968.0
+    static let defaultBorderDamage = 0.2
+    static let defaultBorderSafeZone = 5.0
+    static let defaultBorderWarningBlocks = 5
+    static let defaultBorderWarningTime = 300
+    static let borderWarningTicksVersion = 4657
+    static let borderWarningTicksPerSecond = 20
+    static let sharedBorderNetherDivisor = 8.0
+    static let sharedBorderMissingTarget = 0.0
 }

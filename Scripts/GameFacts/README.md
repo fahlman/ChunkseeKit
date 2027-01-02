@@ -54,8 +54,8 @@ checkout of that commit. Both runs read the installed game and run its code. Fol
 reservation guide for each of them. Run either one alongside another reservation only when that is
 explicitly permitted for this work.
 
-The extractor's original output is retained as `facts.raw.json` and `entity-types.raw.json`.
-Their `facts.json` and `entity-types.json` counterparts use sorted JSON object keys before
+The extractors' original output is retained as `facts.raw.json` and `entity-types.raw.json`.
+`facts.json`, `entity-types.json` and `asked.json`, with the facts that Swift worked out itself, use sorted JSON object keys before
 `source.json` records their SHA-256 hashes. Object iteration order from the game's fixers is
 not stable; array order and all values are preserved, so meaningful extraction changes still
 fail `--check`. The tool's own tests need neither Minecraft nor Java. They fail if a file of the tool has
@@ -400,3 +400,24 @@ extracts PortalForcer search radii, DimensionType coordinate-scale codec bounds,
 clamp margin, absolute limit and default size. Dimension scale values and saved borders remain
 runtime inputs. A changed code format fails regeneration for inspection; no version gate or
 dimension registry is generated.
+
+`WorldBorder.swift` supplies a border's other initial settings. It also runs LegacyWorldBorderFix and
+WorldBorderWarningTimeFix on made-up saves, for the version and factor that turned warning seconds into ticks,
+and fails if either one starts converting movement time. LegacyWorldBorderFix also supplies the size that a
+border moves to when its save doesn't say, and the run fails if any other missing setting stops getting its
+initial value. LevelDatToSavedDataFileFix supplies the divisor for the center of a border that the Nether
+shared with the Overworld. Which of that fix's three files is the Nether's isn't checked. Read it in
+`makeFixer` for each release; the last one read is 26.4.
+
+## Asking Minecraft from Swift
+
+New facts are worked out in Swift, which asks the game through `AskMinecraft.java`. That program knows how
+to ask, but not what: it reads a field, lists a method's instructions, lists the upgrade steps, or passes a save
+through the game's upgrades. Made-up saves, checks and conclusions belong in Swift, as
+[`REPO_AGENTS.md`](../../REPO_AGENTS.md) says. The older extractors stay as they are.
+
+Questions and replies are lines of JSON. The evidence folder keeps every question in `questions.jsonl`, and every
+complete reply that the tool took in, right or wrong, in `replies.jsonl`, also from a run that failed. A reply that
+was cut off isn't kept, and neither is anything the program says after the last reply. `minecraft-command.json` has
+the exact command that started the program, and what the game prints goes to `minecraft.log`. The tool's own tests
+play the program in Swift.

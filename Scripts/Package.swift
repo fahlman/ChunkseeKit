@@ -12,7 +12,10 @@ let package = Package(
         .executableTarget(name: "regenerate-game-facts", dependencies: ["GameFacts", "ToolSupport"],
                           path: "GameFacts/Command"),
         .executableTarget(name: "collect-entity-types", dependencies: ["ToolSupport"], path: "EntityTypes/Collector"),
-        .testTarget(name: "GameFactsTests", dependencies: ["GameFacts", "ToolSupport"], path: "GameFacts/Tests"),
+        // Plays the program that asks Minecraft, so that tests need no Java.
+        .executableTarget(name: "conversation-stand-in", dependencies: ["ToolSupport"], path: "GameFacts/StandIn"),
+        .testTarget(name: "GameFactsTests", dependencies: ["GameFacts", "ToolSupport", "conversation-stand-in"],
+                    path: "GameFacts/Tests"),
     ],
     swiftLanguageModes: [.v6]
 )

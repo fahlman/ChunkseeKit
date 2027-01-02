@@ -220,17 +220,18 @@ func portalFacts(_ extraction: Extraction) throws -> [SourceFile] {
     file.add("// NetherPortalBlock, PortalForcer, DimensionType codec and WorldBorder methods.")
     file.add("// Runtime dimension scales and saved borders are never bundled.")
     file.add("enum GeneratedPortalFacts {")
-    let facts = try extraction.facts["portals"].object
-    // The extractor names each constant and chooses its order.
-    for name in facts.names {
-        let value = facts[name]!
-        let constant = switch value {
-        case .string: try identifier(value)
-        case .int(let number) where number > 0: String(number)
-        case .decimal(let number) where number > 0: try double(value)
-        default: throw ToolError("Not a portal fact: \(name)")
+    // Whoever reads a constant from the game also names it and chooses its order.
+    for facts in try [extraction.facts["portals"].object, extraction.asked["worldBorder"].object] {
+        for name in facts.names {
+            let value = facts[name]!
+            let constant = switch value {
+            case .string: try identifier(value)
+            case .int(let number) where number > 0: String(number)
+            case .decimal(let number) where number >= 0: try double(value)
+            default: throw ToolError("Not a portal fact: \(name)")
+            }
+            file.add("    static let \(name) = \(constant)")
         }
-        file.add("    static let \(name) = \(constant)")
     }
     file.add("}")
     return [file]
